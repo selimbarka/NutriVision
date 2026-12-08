@@ -1,0 +1,21 @@
+# Chaque projet a son propre .gitignore :
+#   fr.epita.NutriVision.itadaki/.gitignore (Maven, IntelliJ, uploads/)
+#   itadaki-front/.gitignore (node_modules, dist, .angular)
+
+### IDE ouverts a la racine ###
+/.idea/
+/.vscode/
+*.iml
+
+### Systeme ###
+.DS_Store
+Thumbs.db
+
+### Secrets et configuration locale (ne jamais versionner) ###
+.env
+.env.*
+!.env.example
+application-local.*
+
+### package-lock.json vide cree par un npm install lance a la racine (le vrai est dans itadaki-front/) ###
+/package-lock.json

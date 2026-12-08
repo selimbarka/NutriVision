@@ -1,0 +1,76 @@
+<section class="carte">
+  <h2>Analyser un plat</h2>
+
+  <label class="choix-fichier">
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/gif"
+      [disabled]="enCours() !== null"
+      (change)="choisirFichier($event)"
+    />
+  </label>
+
+  @if (previewUrl(); as url) {
+    <img class="preview" [src]="url" [alt]="'Aperçu de ' + fichier()?.name" />
+  }
+
+  <!-- Désactivé une fois analysé : ré-envoyer la même photo créerait un doublon dans l'historique. -->
+  <button
+    type="button"
+    (click)="analyser()"
+    [disabled]="!fichier() || analyse() !== null || enCours() !== null"
+  >
+    {{ enCours() === 'analyse' ? 'Analyse en cours…' : 'Analyser' }}
+  </button>
+
+  @if (erreur(); as message) {
+    <p class="erreur" role="alert">{{ message }}</p>
+  }
+</section>
+
+@if (analyse(); as a) {
+  <section class="carte resultat">
+    <header>
+      <h2>{{ a.nomPlat }}</h2>
+      @if (a.corrigee) {
+        <span class="badge">Corrigée</span>
+      }
+    </header>
+
+    <dl class="nutriments">
+      <div>
+        <dt>Calories</dt>
+        <dd>{{ a.calories | number: '1.0-0' }} kcal</dd>
+      </div>
+      <div>
+        <dt>Glucides</dt>
+        <dd>{{ a.glucides | number: '1.0-1' }} g</dd>
+      </div>
+      <div>
+        <dt>Lipides</dt>
+        <dd>{{ a.lipides | number: '1.0-1' }} g</dd>
+      </div>
+      <div>
+        <dt>Protéines</dt>
+        <dd>{{ a.proteines | number: '1.0-1' }} g</dd>
+      </div>
+    </dl>
+
+    <form class="correction" (submit)="$event.preventDefault(); corriger()">
+      <label for="indication">Le résultat est faux ? Précisez :</label>
+      <div class="ligne">
+        <input
+          id="indication"
+          type="text"
+          placeholder="Ex. : c'est un risotto aux champignons, environ 300 g"
+          [value]="indication()"
+          (input)="indication.set($any($event.target).value)"
+          [disabled]="enCours() !== null"
+        />
+        <button type="submit" [disabled]="!indication().trim() || enCours() !== null">
+          {{ enCours() === 'correction' ? 'Correction…' : 'Corriger' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}

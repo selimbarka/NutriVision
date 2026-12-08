@@ -1,0 +1,101 @@
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid #e2e2e2;
+  border-radius: 0.75rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.info {
+  margin: 0;
+  color: #555;
+}
+
+.erreur {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: #8a1c1c;
+  background: #fdecec;
+  border-radius: 0.5rem;
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem;
+    background: #f9faf9;
+    border-radius: 0.5rem;
+  }
+
+  img {
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    background: #e8e8e8;
+  }
+
+  .vide {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+    color: #555;
+
+    a {
+      color: #2f7d4f;
+      font-weight: 600;
+    }
+  }
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.nom {
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 0.9rem;
+  color: #555;
+
+  strong {
+    color: #1d1d1d;
+  }
+}
+
+.badge {
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #7a4b00;
+  background: #ffefc7;
+  border-radius: 999px;
+}
