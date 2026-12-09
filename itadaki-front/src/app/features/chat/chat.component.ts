@@ -73,10 +73,14 @@ export class ChatComponent {
 
     effect(() => {
       const mealIdParam = this.id();
+      this.workspace.newChatTick();
       this.manualEditOpen.set(false);
       if (!mealIdParam) {
         this.activeMeal.set(null);
         this.messages.set([]);
+        this.clearPendingFile();
+        this.coachMode.set(false);
+        this.draftText = '';
         this.loadingHistory.set(false);
         return;
       }

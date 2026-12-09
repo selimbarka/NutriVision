@@ -15,6 +15,11 @@ export class WorkspaceStateService {
   readonly meals = signal<MealSummary[]>([]);
   readonly mealsLoading = signal(false);
   readonly todayBudget = signal<Dashboard | null>(null);
+  readonly newChatTick = signal(0);
+
+  startNewChat(): void {
+    this.newChatTick.update((n) => n + 1);
+  }
 
   readonly groupedMeals = computed<MealGroup[]>(() => {
     const list = this.meals();

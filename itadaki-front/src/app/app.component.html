@@ -28,7 +28,7 @@
       </button>
     </div>
 
-    <a class="new-chat-btn" routerLink="/chat" (click)="closeMobile()">
+    <a class="new-chat-btn" routerLink="/chat" (click)="workspace.startNewChat(); closeMobile()">
       <span>＋</span>
       <span>Nouveau scan / Chat</span>
     </a>
@@ -38,7 +38,7 @@
         routerLink="/chat"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-        (click)="closeMobile()"
+        (click)="workspace.startNewChat(); closeMobile()"
       >
         <span class="nav-ico">💬</span>
         <span>Conversation</span>

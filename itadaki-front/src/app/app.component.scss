@@ -22,9 +22,12 @@
 .shell.sidebar-collapsed .sidebar {
   @media (min-width: 861px) {
     width: 0;
+    min-width: 0;
     padding: 0;
     border-right: none;
     overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
