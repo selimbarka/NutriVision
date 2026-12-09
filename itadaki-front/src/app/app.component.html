@@ -1,11 +1,19 @@
-<header>
-  <h1>Itadaki</h1>
-  <nav>
-    <a routerLink="/upload" routerLinkActive="actif" ariaCurrentWhenActive="page">Analyser</a>
-    <a routerLink="/historique" routerLinkActive="actif" ariaCurrentWhenActive="page">Historique</a>
-  </nav>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Itadaki</span>
+      <span class="brand-sub">NutriVision</span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
+      <a routerLink="/scanner" routerLinkActive="active" ariaCurrentWhenActive="page">Scanner</a>
+      <a routerLink="/history" routerLinkActive="active" ariaCurrentWhenActive="page">Historique</a>
+      <a routerLink="/coach" routerLinkActive="active" ariaCurrentWhenActive="page">Coach Cuisine</a>
+    </nav>
+  </div>
 </header>
 
-<main>
+<main class="container">
   <router-outlet />
 </main>
