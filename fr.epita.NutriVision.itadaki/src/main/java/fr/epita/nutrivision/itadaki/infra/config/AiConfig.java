@@ -22,7 +22,7 @@ public class AiConfig {
             ChatModel chatModel,
             @Value("${itadaki.ai.vision-model}") String visionModel) {
         return ChatClient.builder(chatModel)
-                .defaultOptions(optionsForModel(chatModel, visionModel, 0.2))
+                .defaultOptions(optionsForModel(chatModel, visionModel, 0.1))
                 .build();
     }
 

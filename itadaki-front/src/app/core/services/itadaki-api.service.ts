@@ -18,9 +18,12 @@ export class ItadakiApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api';
 
-  analyzeMeal(file: File): Observable<MealDetail> {
+  analyzeMeal(file: File, hint?: string): Observable<MealDetail> {
     const formData = new FormData();
     formData.append('image', file, file.name);
+    if (hint?.trim()) {
+      formData.append('hint', hint.trim());
+    }
     return this.http.post<MealDetail>(`${this.baseUrl}/meals`, formData);
   }
 

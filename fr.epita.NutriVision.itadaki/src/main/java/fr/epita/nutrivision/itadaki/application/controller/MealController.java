@@ -72,11 +72,13 @@ public class MealController {
     @ResponseStatus(HttpStatus.CREATED)
     public MealDetailDto analyzeMeal(
             @Parameter(description = "Photo du repas (JPEG, PNG, WebP ou GIF)")
-            @RequestPart("image") MultipartFile image) throws IOException {
+            @RequestPart("image") MultipartFile image,
+            @Parameter(description = "Précision facultative fournie avec la photo (ex. : '2 burgers maison')")
+            @RequestPart(value = "hint", required = false) String hint) throws IOException {
         if (image == null || image.isEmpty()) {
             throw new IllegalArgumentException("Aucune image fournie.");
         }
-        return MealDetailDto.from(analyzeMealUseCase.analyzeNewMeal(image.getBytes(), image.getContentType()));
+        return MealDetailDto.from(analyzeMealUseCase.analyzeNewMeal(image.getBytes(), image.getContentType(), hint));
     }
 
     @Operation(summary = "Historique complet des repas (plus récents d'abord)")

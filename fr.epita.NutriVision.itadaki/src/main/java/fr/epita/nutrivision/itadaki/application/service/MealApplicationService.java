@@ -50,12 +50,16 @@ public class MealApplicationService implements
     }
 
     @Override
-    public Meal analyzeNewMeal(byte[] imageBytes, String contentType) {
+    public Meal analyzeNewMeal(byte[] imageBytes, String contentType, String userHint) {
+        String cleanedHint = StringUtils.hasText(userHint) ? userHint.strip() : null;
+        if (cleanedHint != null && cleanedHint.length() > MAX_FEEDBACK_LENGTH) {
+            throw new IllegalArgumentException("La précision ne doit pas dépasser " + MAX_FEEDBACK_LENGTH + " caractères.");
+        }
         LocalDateTime now = LocalDateTime.now();
         String imagePath = imageStorage.store(imageBytes, contentType);
         try {
             StoredImage compressed = imageStorage.load(imagePath);
-            VisionAnalysisResult vision = aiVision.analyzeImage(compressed);
+            VisionAnalysisResult vision = aiVision.analyzeImage(compressed, cleanedHint);
             double exactCalories = calorieCalculator.caloriesFrom(vision.macros());
 
             MealAnalysis initial = new MealAnalysis(
@@ -67,7 +71,7 @@ public class MealApplicationService implements
                     vision.macros(),
                     exactCalories,
                     vision.healthTip(),
-                    null,
+                    cleanedHint,
                     LocalDateTime.now()
             );
             return mealRepository.saveMealWithAnalysis(new Meal(null, imagePath, now, List.of()), initial);

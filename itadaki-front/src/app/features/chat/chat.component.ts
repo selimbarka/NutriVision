@@ -107,7 +107,7 @@ export class ChatComponent {
 
   get composerPlaceholder(): string {
     if (this.pendingFile()) {
-      return 'Appuyez sur Entrée pour analyser cette photo…';
+      return 'Optionnel : ajoutez une précision (ex. : "2 burgers maison") puis Entrée pour analyser…';
     }
     if (this.coachMode()) {
       return 'Demandez une recette au Coach MCP (ex. : rapide en 15 min, végétarien)…';
@@ -293,7 +293,7 @@ export class ChatComponent {
     this.thinkingText.set('Compression JPEG & analyse visuelle par Groq Vision…');
     this.scrollToBottom();
 
-    this.api.analyzeMeal(file).subscribe({
+    this.api.analyzeMeal(file, caption || undefined).subscribe({
       next: (created) => {
         URL.revokeObjectURL(localPreview);
         this.thinkingText.set(null);
@@ -392,7 +392,7 @@ export class ChatComponent {
           id: `u-init-${meal.id}`,
           role: 'user',
           imageUrl: meal.imageUrl,
-          text: 'Analyse ce repas',
+          text: analysis.userFeedback || 'Analyse ce repas',
           timestamp: meal.eatenAt,
         });
       } else {

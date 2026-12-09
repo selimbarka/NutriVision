@@ -96,4 +96,28 @@ class GroqVisionAdapterTest {
         assertThatThrownBy(() -> adapter.analyzeImage(sampleImage))
                 .isInstanceOf(AiAnalysisException.class);
     }
+
+    @Test
+    void enforcesTotalsEqualSumOfIngredientsAndForwardsInitialHint() {
+        fakeResponse = """
+                {
+                  "visualObservation": "Deux burgers distincts et une portion de frites.",
+                  "dishName": "2 burgers et frites",
+                  "ingredients": [
+                    {"name": "Pains (x2)", "quantityGrams": 120, "carbsG": 60, "fatG": 4, "proteinG": 10},
+                    {"name": "Steaks (x2)", "quantityGrams": 180, "carbsG": 0, "fatG": 30, "proteinG": 36}
+                  ],
+                  "carbsG": 999,
+                  "fatG": 999,
+                  "proteinG": 999,
+                  "healthTip": "Accompagnez d'une salade."
+                }
+                """;
+
+        var result = adapter.analyzeImage(sampleImage, "Ce sont 2 burgers maison");
+
+        // Les totaux sont recalculés comme la somme exacte des ingrédients (60G, 34L, 46P)
+        assertThat(result.macros()).isEqualTo(new Macros(60, 34, 46));
+        assertThat(lastPrompt.getUserMessage().getText()).contains("Ce sont 2 burgers maison");
+    }
 }
