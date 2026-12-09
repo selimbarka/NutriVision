@@ -8,6 +8,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -74,20 +75,22 @@ export class ChatComponent {
     effect(() => {
       const mealIdParam = this.id();
       this.workspace.newChatTick();
-      this.manualEditOpen.set(false);
-      if (!mealIdParam) {
-        this.activeMeal.set(null);
-        this.messages.set([]);
-        this.clearPendingFile();
-        this.coachMode.set(false);
-        this.draftText = '';
-        this.loadingHistory.set(false);
-        return;
-      }
-      const numericId = Number(mealIdParam);
-      if (Number.isFinite(numericId) && numericId > 0) {
-        this.loadMealConversation(numericId);
-      }
+      untracked(() => {
+        this.manualEditOpen.set(false);
+        if (!mealIdParam) {
+          this.activeMeal.set(null);
+          this.messages.set([]);
+          this.clearPendingFile();
+          this.coachMode.set(false);
+          this.draftText = '';
+          this.loadingHistory.set(false);
+          return;
+        }
+        const numericId = Number(mealIdParam);
+        if (Number.isFinite(numericId) && numericId > 0) {
+          this.loadMealConversation(numericId);
+        }
+      });
     });
   }
 
