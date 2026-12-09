@@ -37,7 +37,7 @@ public class MealAnalysisEntity {
     private int version;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 32)
+    @Column(nullable = false, length = 32, columnDefinition = "varchar(32)")
     private AnalysisSource source;
 
     @Column(nullable = false)
