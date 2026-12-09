@@ -49,7 +49,6 @@ class ArchitectureTest {
                         "..adapters..",
                         "..infra.."
                 )
-                .allowEmptyShould(true)
                 .check(classes);
     }
 

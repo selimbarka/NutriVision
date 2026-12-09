@@ -1,0 +1,99 @@
+package fr.epita.nutrivision.itadaki.adapters.ai;
+
+import fr.epita.nutrivision.itadaki.domain.exception.AiAnalysisException;
+import fr.epita.nutrivision.itadaki.domain.model.AnalysisSource;
+import fr.epita.nutrivision.itadaki.domain.model.Ingredient;
+import fr.epita.nutrivision.itadaki.domain.model.Macros;
+import fr.epita.nutrivision.itadaki.domain.model.MealAnalysis;
+import fr.epita.nutrivision.itadaki.domain.port.out.ImageStoragePort.StoredImage;
+import fr.epita.nutrivision.itadaki.domain.service.CalorieCalculator;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class GroqVisionAdapterTest {
+
+    private Prompt lastPrompt;
+    private String fakeResponse;
+
+    private final ChatModel fakeModel = prompt -> {
+        lastPrompt = prompt;
+        return new ChatResponse(List.of(new Generation(new AssistantMessage(fakeResponse))));
+    };
+
+    private final CalorieCalculator calculator = new CalorieCalculator();
+    private final GroqVisionAdapter adapter = new GroqVisionAdapter(ChatClient.builder(fakeModel).build(), calculator);
+    private final StoredImage sampleImage = new StoredImage(new byte[]{(byte) 0xFF, (byte) 0xD8, 1, 2}, "image/jpeg");
+
+    @Test
+    void parsesStructuredOutputWithThinkTagsAndMarkdownFences() {
+        fakeResponse = """
+                <think>Analyse visuelle d'un poke bowl...</think>
+                ```json
+                {
+                  "dishName": "Poke Bowl Saumon",
+                  "ingredients": [
+                    {"name": "Riz", "quantityGrams": 150, "carbsG": 42, "fatG": 0.5, "proteinG": 4},
+                    {"name": "Saumon", "quantityGrams": 120, "carbsG": 0, "fatG": 14, "proteinG": 25}
+                  ],
+                  "carbsG": 42,
+                  "fatG": 14.5,
+                  "proteinG": 29,
+                  "healthTip": "Très riche en oméga-3."
+                }
+                ```
+                """;
+
+        var result = adapter.analyzeImage(sampleImage);
+
+        assertThat(result.dishName()).isEqualTo("Poke Bowl Saumon");
+        assertThat(result.ingredients()).hasSize(2);
+        assertThat(result.macros()).isEqualTo(new Macros(42, 14.5, 29));
+        assertThat(result.healthTip()).contains("oméga-3");
+        assertThat(lastPrompt.getUserMessage().getMedia()).hasSize(1);
+    }
+
+    @Test
+    void refinePromptIncludesPreviousAnalysisAndBracedFeedbackSafely() {
+        fakeResponse = """
+                {
+                  "dishName": "Risotto aux champignons",
+                  "ingredients": [],
+                  "carbsG": 55,
+                  "fatG": 14,
+                  "proteinG": 12,
+                  "healthTip": "Ajoutez des légumes verts."
+                }
+                """;
+        MealAnalysis previous = new MealAnalysis(
+                1L, 1, AnalysisSource.AI_INITIAL, "Pâtes carbonara",
+                List.of(new Ingredient("Pâtes", 180, new Macros(55, 2, 9), 274)),
+                new Macros(70, 22, 24), 574, "Conseil", null, LocalDateTime.now()
+        );
+        String feedback = "Ce n'est pas des pâtes mais un risotto {aux champignons}";
+
+        var result = adapter.refineAnalysis(sampleImage, previous, feedback);
+
+        assertThat(result.dishName()).isEqualTo("Risotto aux champignons");
+        assertThat(lastPrompt.getUserMessage().getText())
+                .contains("Pâtes carbonara")
+                .contains(feedback);
+    }
+
+    @Test
+    void throwsAiAnalysisExceptionOnNonJsonReply() {
+        fakeResponse = "Désolé, impossible d'analyser.";
+        assertThatThrownBy(() -> adapter.analyzeImage(sampleImage))
+                .isInstanceOf(AiAnalysisException.class);
+    }
+}

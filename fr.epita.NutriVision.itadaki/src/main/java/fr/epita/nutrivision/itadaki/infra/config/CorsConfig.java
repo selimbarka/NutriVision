@@ -1,4 +1,4 @@
-package fr.epita.nutrivision.itadaki.config;
+package fr.epita.nutrivision.itadaki.infra.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
