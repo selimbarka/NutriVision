@@ -5,17 +5,17 @@ export const routes: Routes = [
   {
     path: 'chat',
     loadComponent: () => import('./features/chat/chat.component').then((m) => m.ChatComponent),
-    title: 'Itadaki · Conversation',
+    title: 'NutriVision · Conversation',
   },
   {
     path: 'chat/:id',
     loadComponent: () => import('./features/chat/chat.component').then((m) => m.ChatComponent),
-    title: 'Itadaki · Conversation',
+    title: 'NutriVision · Conversation',
   },
   {
     path: 'dashboard',
     loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-    title: 'Itadaki · Dashboard & Suivi',
+    title: 'NutriVision · Dashboard & Suivi',
   },
   { path: '**', redirectTo: 'chat' },
 ];

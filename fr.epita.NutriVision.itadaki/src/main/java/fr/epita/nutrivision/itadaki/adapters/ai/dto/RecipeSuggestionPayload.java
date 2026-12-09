@@ -29,7 +29,7 @@ public record RecipeSuggestionPayload(
         @JsonPropertyDescription("Pourquoi cette recette s'adapte bien aux macros restantes de la journée")
         String nutritionRationale,
 
-        @JsonPropertyDescription("Source utilisée (ex: Open Food Facts / TheMealDB / Coach Itadaki)")
+        @JsonPropertyDescription("Source utilisée (ex: Open Food Facts / Coach NutriVision)")
         String source
 ) {
 }

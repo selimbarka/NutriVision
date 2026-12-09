@@ -24,6 +24,6 @@ public record RecipeSuggestion(
         macros = Objects.requireNonNull(macros, "Les macros de la recette sont obligatoires.");
         calories = Macros.round1(Math.max(0.0, calories));
         nutritionRationale = nutritionRationale == null ? "" : nutritionRationale.strip();
-        source = (source == null || source.isBlank()) ? "Coach Itadaki" : source.strip();
+        source = (source == null || source.isBlank()) ? "Coach NutriVision" : source.strip();
     }
 }

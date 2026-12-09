@@ -64,7 +64,7 @@ public class DataSeeder implements ApplicationRunner {
             return;
         }
 
-        log.info("Base vide : initialisation des 6 repas de démonstration Itadaki sur 7 jours.");
+        log.info("Base vide : initialisation des 6 repas de démonstration NutriVision sur 7 jours.");
         LocalDate today = LocalDate.now();
 
         seedMeal(today.minusDays(5).atTime(12, 30), "Poke Bowl Saumon Avocat",
@@ -183,7 +183,7 @@ public class DataSeeder implements ApplicationRunner {
             g.drawString(label, Math.max(24, (800 - width) / 2), 495);
 
             g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
-            String subtitle = "Itadaki · Repas démo";
+            String subtitle = "NutriVision · Repas démo";
             int subW = g.getFontMetrics().stringWidth(subtitle);
             g.setColor(new Color(255, 255, 255, 210));
             g.drawString(subtitle, (800 - subW) / 2, 526);

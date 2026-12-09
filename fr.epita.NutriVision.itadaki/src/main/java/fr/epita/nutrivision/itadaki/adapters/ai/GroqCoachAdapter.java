@@ -46,7 +46,7 @@ public class GroqCoachAdapter implements AiCoachPort {
     );
 
     private static final String RESEARCH_SYSTEM_PROMPT = """
-            Tu es le Coach Cuisine Itadaki, un chef nutritionniste bienveillant.
+            Tu es le Coach Cuisine NutriVision, un chef nutritionniste bienveillant.
             À partir du budget nutritionnel restant de l'utilisateur, conçois UNE recette équilibrée en français.
             Si des outils sont disponibles (calculateur calorique Atwater, Open Food Facts, TheMealDB),
             utilise-les brièvement (1 à 2 appels max) pour vérifier les macros d'un produit clé ou calculer les calories,
