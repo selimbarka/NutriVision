@@ -28,6 +28,7 @@ import {
   UiSegmentedTabsComponent,
 } from '../../shared/ui/ui-segmented-tabs.component';
 import { UiSpotlightCardComponent } from '../../shared/ui/ui-spotlight-card.component';
+import { ProfileTdeeStudioComponent } from './profile-tdee-studio.component';
 
 type DashboardTab = 'overview' | 'gallery' | 'profile';
 
@@ -47,6 +48,7 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     UiSegmentedTabsComponent,
     UiSpotlightCardComponent,
     UiAnimatedNumberComponent,
+    ProfileTdeeStudioComponent,
   ],
   providers: [provideCharts(withDefaultRegisterables())],
   template: `
@@ -320,74 +322,13 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         }
 
         @if (activeTab() === 'profile') {
-          <app-ui-spotlight-card>
-            <section class="panel-pad">
-              <h2>Profil nutritionnel & calcul TDEE</h2>
-              <p class="muted sub">
-                Vos cibles de calories et macronutriments sont calculées automatiquement par l'équation de Mifflin-St Jeor.
-              </p>
-
-              <form class="profile-form" (ngSubmit)="saveProfile()">
-                <label>
-                  <span>Nom</span>
-                  <input type="text" name="name" [(ngModel)]="form.name" required [disabled]="savingProfile()" />
-                </label>
-                <label>
-                  <span>Poids (kg)</span>
-                  <input type="number" name="weightKg" min="20" max="350" step="0.5" [(ngModel)]="form.weightKg" required [disabled]="savingProfile()" />
-                </label>
-                <label>
-                  <span>Taille (cm)</span>
-                  <input type="number" name="heightCm" min="80" max="250" step="1" [(ngModel)]="form.heightCm" required [disabled]="savingProfile()" />
-                </label>
-                <label>
-                  <span>Âge</span>
-                  <input type="number" name="age" min="10" max="120" [(ngModel)]="form.age" required [disabled]="savingProfile()" />
-                </label>
-                <label>
-                  <span>Sexe</span>
-                  <select name="sex" [(ngModel)]="form.sex" [disabled]="savingProfile()">
-                    <option value="MALE">Homme</option>
-                    <option value="FEMALE">Femme</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Niveau d'activité</span>
-                  <select name="activityLevel" [(ngModel)]="form.activityLevel" [disabled]="savingProfile()">
-                    <option value="SEDENTARY">Sédentaire (×1,2)</option>
-                    <option value="LIGHT">Léger (×1,375)</option>
-                    <option value="MODERATE">Modéré (×1,55)</option>
-                    <option value="ACTIVE">Actif (×1,725)</option>
-                    <option value="VERY_ACTIVE">Très actif (×1,9)</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Objectif</span>
-                  <select name="goal" [(ngModel)]="form.goal" [disabled]="savingProfile()">
-                    <option value="LOSE">Perte de poids (-400 kcal)</option>
-                    <option value="MAINTAIN">Maintien (0 kcal)</option>
-                    <option value="GAIN">Prise de masse (+300 kcal)</option>
-                  </select>
-                </label>
-
-                <div class="form-submit">
-                  <app-ui-button
-                    type="submit"
-                    variant="primary"
-                    size="md"
-                    [icon]="icons.Sparkles"
-                    [disabled]="savingProfile()"
-                  >
-                    {{ savingProfile() ? 'Recalcul…' : 'Enregistrer et recalculer le TDEE' }}
-                  </app-ui-button>
-                </div>
-              </form>
-
-              @if (profileMessage(); as ok) {
-                <p class="alert-success">{{ ok }}</p>
-              }
-            </section>
-          </app-ui-spotlight-card>
+          <app-profile-tdee-studio
+            [form]="form"
+            [saving]="savingProfile()"
+            [savedMessage]="profileMessage()"
+            (formChange)="form = $event"
+            (save)="saveProfile()"
+          />
         }
       }
     </div>
@@ -830,42 +771,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       gap: 0.85rem;
     }
 
-    /* Profile Form */
-    .profile-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 0.95rem;
-
-      label {
-        display: grid;
-        gap: 0.35rem;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--text-muted);
-      }
-
-      input,
-      select {
-        padding: 0.62rem 0.8rem;
-        border-radius: 11px;
-        border: 1px solid var(--border-strong);
-        background: var(--bg);
-        color: var(--text);
-        font-weight: 500;
-        outline: none;
-        transition: border-color 0.18s ease, box-shadow 0.18s ease;
-
-        &:focus {
-          border-color: var(--accent);
-          box-shadow: 0 0 0 3px var(--accent-soft);
-        }
-      }
-    }
-    .form-submit {
-      grid-column: 1 / -1;
-      padding-top: 0.45rem;
-    }
-
     @media (max-width: 640px) {
       .dash-page {
         padding: 1rem 0.8rem max(2rem, env(safe-area-inset-bottom));
@@ -911,10 +816,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       }
       .gallery-grid {
         grid-template-columns: 1fr;
-      }
-      .profile-form input,
-      .profile-form select {
-        font-size: 16px;
       }
     }
   `,

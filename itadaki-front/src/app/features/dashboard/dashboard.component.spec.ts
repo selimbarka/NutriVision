@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { Dashboard, MealSummary, Profile } from '../../core/models/itadaki.models';
 import { ThemeService } from '../../core/services/theme.service';
 import { DashboardComponent } from './dashboard.component';
+import { ProfileTdeeStudioComponent } from './profile-tdee-studio.component';
 
 const SAMPLE_DASHBOARD: Dashboard = {
   today: '2026-12-09',
@@ -199,5 +200,32 @@ describe('DashboardComponent', () => {
 
     expect(comp.loading()).toBeFalse();
     expect(comp.error()).toContain('Serveur injoignable');
+  });
+
+  it('computes live Mifflin-St Jeor BMR/TDEE, BMI and handles steppers in ProfileTdeeStudioComponent', () => {
+    const fixture = TestBed.createComponent(ProfileTdeeStudioComponent);
+    const comp = fixture.componentInstance;
+    const emitted: unknown[] = [];
+    comp.formChange.subscribe((next) => emitted.push(next));
+
+    fixture.componentRef.setInput('form', {
+      name: 'Selim',
+      weightKg: 70,
+      heightCm: 175,
+      age: 25,
+      sex: 'MALE',
+      activityLevel: 'MODERATE',
+      goal: 'MAINTAIN',
+    });
+    fixture.detectChanges();
+
+    expect(comp.liveTargets().bmr).toBe(1674);
+    expect(comp.liveTargets().tdee).toBe(2594);
+    expect(comp.liveTargets().targetCalories).toBe(2594);
+    expect(comp.bmi().label).toBe('Normal');
+
+    comp.step('weightKg', 0.5, 20, 350);
+    expect(emitted.length).toBe(1);
+    expect((emitted[0] as { weightKg: number }).weightKg).toBe(70.5);
   });
 });

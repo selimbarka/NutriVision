@@ -3,6 +3,7 @@ import {
   Component,
   effect,
   ElementRef,
+  HostListener,
   input,
   model,
   signal,
@@ -171,6 +172,11 @@ export class UiSegmentedTabsComponent<T extends string = string> implements Afte
   }
 
   ngAfterViewInit(): void {
+    this.measureActive();
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
     this.measureActive();
   }
 
