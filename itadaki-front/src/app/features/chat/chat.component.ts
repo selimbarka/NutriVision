@@ -13,7 +13,9 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { TuiButton, TuiIcon, TuiInput } from '@taiga-ui/core';
+import { TuiBadge, TuiProgress } from '@taiga-ui/kit';
+import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { MealAnalysis, MealDetail, RecipeSuggestion } from '../../core/models/itadaki.models';
 import { ItadakiApiService } from '../../core/services/itadaki-api.service';
@@ -24,12 +26,7 @@ import {
   PromptEffort,
 } from '../../shared/components/ai-prompt-input/ai-prompt-input.component';
 import { ItadakiOrbComponent } from '../../shared/components/itadaki-orb.component';
-import { MacroRingComponent } from '../../shared/components/macro-ring.component';
 import { SourceBadgeComponent } from '../../shared/components/source-badge.component';
-import { ITADAKI_ICONS } from '../../shared/ui/icons';
-import { UiAnimatedNumberComponent } from '../../shared/ui/ui-animated-number.component';
-import { UiButtonComponent } from '../../shared/ui/ui-button.component';
-import { UiSpotlightCardComponent } from '../../shared/ui/ui-spotlight-card.component';
 
 export type ChatMessage =
   | { id: string; role: 'user'; text?: string; imageUrl?: string; timestamp: string }
@@ -47,14 +44,15 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
     DecimalPipe,
     FormsModule,
     RouterLink,
-    LucideAngularModule,
+    TuiBadge,
+    TuiButton,
+    TuiCardLarge,
+    TuiIcon,
+    TuiProgress,
+    TuiInput,
     SourceBadgeComponent,
     AiPromptInputComponent,
     ItadakiOrbComponent,
-    MacroRingComponent,
-    UiButtonComponent,
-    UiSpotlightCardComponent,
-    UiAnimatedNumberComponent,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -63,7 +61,6 @@ export class ChatComponent {
   private readonly api = inject(ItadakiApiService);
   private readonly router = inject(Router);
   readonly workspace = inject(WorkspaceStateService);
-  readonly icons = ITADAKI_ICONS;
 
   /** Paramètre de route optionnel : /chat/:id */
   readonly id = input<string | undefined>(undefined);

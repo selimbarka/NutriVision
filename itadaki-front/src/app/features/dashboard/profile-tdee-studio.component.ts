@@ -1,18 +1,15 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule } from 'lucide-angular';
+import { TuiButton, TuiIcon, TuiInput, TuiSlider } from '@taiga-ui/core';
+import { TuiBadge, TuiProgress, TuiSegmented } from '@taiga-ui/kit';
+import { TuiCardLarge } from '@taiga-ui/layout';
 
 import {
   ActivityLevel,
   NutritionGoal,
   UpdateProfileRequest,
 } from '../../core/models/itadaki.models';
-import { MacroRingComponent } from '../../shared/components/macro-ring.component';
-import { ITADAKI_ICONS } from '../../shared/ui/icons';
-import { UiAnimatedNumberComponent } from '../../shared/ui/ui-animated-number.component';
-import { UiButtonComponent } from '../../shared/ui/ui-button.component';
-import { UiSpotlightCardComponent } from '../../shared/ui/ui-spotlight-card.component';
 
 interface ActivityOption {
   id: ActivityLevel;
@@ -27,7 +24,6 @@ interface GoalOption {
   label: string;
   deltaLabel: string;
   delta: number;
-  tone: 'coral' | 'sage' | 'sky';
 }
 
 const ACTIVITY_OPTIONS: ActivityOption[] = [
@@ -39,274 +35,244 @@ const ACTIVITY_OPTIONS: ActivityOption[] = [
 ];
 
 const GOAL_OPTIONS: GoalOption[] = [
-  { id: 'LOSE', label: 'Perte de poids', deltaLabel: '-400 kcal', delta: -400, tone: 'coral' },
-  { id: 'MAINTAIN', label: 'Maintien', deltaLabel: '0 kcal', delta: 0, tone: 'sage' },
-  { id: 'GAIN', label: 'Prise de masse', deltaLabel: '+300 kcal', delta: 300, tone: 'sky' },
+  { id: 'LOSE', label: 'Perte (-400)', deltaLabel: '-400 kcal', delta: -400 },
+  { id: 'MAINTAIN', label: 'Maintien (0)', deltaLabel: '0 kcal', delta: 0 },
+  { id: 'GAIN', label: 'Masse (+300)', deltaLabel: '+300 kcal', delta: 300 },
 ];
 
 @Component({
   selector: 'app-profile-tdee-studio',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DecimalPipe,
     FormsModule,
-    LucideAngularModule,
-    MacroRingComponent,
-    UiAnimatedNumberComponent,
-    UiButtonComponent,
-    UiSpotlightCardComponent,
+    TuiBadge,
+    TuiButton,
+    TuiCardLarge,
+    TuiIcon,
+    TuiProgress,
+    TuiSegmented,
+    TuiSlider,
+    TuiInput,
   ],
   template: `
     <div class="studio-grid">
-      <!-- Colonne gauche : configurateur tactile sans select natif -->
-      <app-ui-spotlight-card>
-        <form class="builder-card" (ngSubmit)="save.emit()">
-          <header class="builder-head">
-            <h2>Profil & Métabolisme</h2>
-            <p class="muted">Ajustez vos paramètres : le BMR, le TDEE et vos macros cibles se recalculent en direct.</p>
-          </header>
+      <!-- Configurateur officiel Taiga UI -->
+      <form tuiCardLarge appearance="floating" class="builder-card" (ngSubmit)="save.emit()">
+        <header class="builder-head">
+          <h2>Profil & Métabolisme</h2>
+          <p class="muted">Ajustez vos paramètres : le BMR, le TDEE et vos macros cibles se recalculent en direct.</p>
+        </header>
 
-          <!-- Identité + Sexe -->
-          <div class="identity-row">
-            <label class="field-box">
-              <span class="field-label">Prénom / Nom</span>
-              <div class="input-wrap">
-                <lucide-angular class="in-ico" [img]="icons.User" [size]="15" [strokeWidth]="1.9" />
-                <input
-                  type="text"
-                  name="name"
-                  [ngModel]="form().name"
-                  (ngModelChange)="patch({ name: $event })"
-                  required
-                  [disabled]="saving()"
-                  placeholder="Votre prénom"
-                />
-              </div>
-            </label>
-
-            <div class="field-box">
-              <span class="field-label">Sexe biologique</span>
-              <div class="sex-toggle" role="group" aria-label="Sexe biologique">
-                <button
-                  type="button"
-                  class="sex-pill"
-                  [class.active]="form().sex === 'MALE'"
-                  [disabled]="saving()"
-                  (click)="patch({ sex: 'MALE' })"
-                >
-                  Homme
-                </button>
-                <button
-                  type="button"
-                  class="sex-pill"
-                  [class.active]="form().sex === 'FEMALE'"
-                  [disabled]="saving()"
-                  (click)="patch({ sex: 'FEMALE' })"
-                >
-                  Femme
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3 Cartes biométriques avec sliders & steppers -->
-          <div class="bio-grid">
-            <div class="bio-tile">
-              <div class="bio-top">
-                <span class="field-label">Poids</span>
-                <div class="steppers">
-                  <button type="button" class="step-btn" [disabled]="saving()" (click)="step('weightKg', -0.5, 20, 350)" aria-label="Diminuer le poids">−</button>
-                  <button type="button" class="step-btn" [disabled]="saving()" (click)="step('weightKg', 0.5, 20, 350)" aria-label="Augmenter le poids">+</button>
-                </div>
-              </div>
-              <div class="bio-val tabular-nums">
-                <strong>{{ form().weightKg | number: '1.0-1' }}</strong>
-                <span>kg</span>
-              </div>
-              <input
-                type="range"
-                class="bio-slider"
-                min="35"
-                max="160"
-                step="0.5"
-                [ngModel]="form().weightKg"
-                name="weightSlider"
-                (ngModelChange)="patch({ weightKg: +$event })"
-                [disabled]="saving()"
-              />
-            </div>
-
-            <div class="bio-tile">
-              <div class="bio-top">
-                <span class="field-label">Taille</span>
-                <div class="steppers">
-                  <button type="button" class="step-btn" [disabled]="saving()" (click)="step('heightCm', -1, 80, 250)" aria-label="Diminuer la taille">−</button>
-                  <button type="button" class="step-btn" [disabled]="saving()" (click)="step('heightCm', 1, 80, 250)" aria-label="Augmenter la taille">+</button>
-                </div>
-              </div>
-              <div class="bio-val tabular-nums">
-                <strong>{{ form().heightCm | number: '1.0-0' }}</strong>
-                <span>cm</span>
-              </div>
-              <input
-                type="range"
-                class="bio-slider"
-                min="130"
-                max="220"
-                step="1"
-                [ngModel]="form().heightCm"
-                name="heightSlider"
-                (ngModelChange)="patch({ heightCm: +$event })"
-                [disabled]="saving()"
-              />
-            </div>
-
-            <div class="bio-tile">
-              <div class="bio-top">
-                <span class="field-label">Âge</span>
-                <div class="steppers">
-                  <button type="button" class="step-btn" [disabled]="saving()" (click)="step('age', -1, 10, 120)" aria-label="Diminuer l'âge">−</button>
-                  <button type="button" class="step-btn" [disabled]="saving()" (click)="step('age', 1, 10, 120)" aria-label="Augmenter l'âge">+</button>
-                </div>
-              </div>
-              <div class="bio-val tabular-nums">
-                <strong>{{ form().age | number: '1.0-0' }}</strong>
-                <span>ans</span>
-              </div>
-              <input
-                type="range"
-                class="bio-slider"
-                min="14"
-                max="90"
-                step="1"
-                [ngModel]="form().age"
-                name="ageSlider"
-                (ngModelChange)="patch({ age: +$event })"
-                [disabled]="saving()"
-              />
-            </div>
-          </div>
-
-          <!-- Niveau d'activité en cartes cliquables -->
-          <div class="section-block">
-            <span class="field-label">Niveau d'activité physique</span>
-            <div class="activity-grid">
-              @for (act of activities; track act.id) {
-                <button
-                  type="button"
-                  class="choice-tile"
-                  [class.active]="form().activityLevel === act.id"
-                  [disabled]="saving()"
-                  (click)="patch({ activityLevel: act.id })"
-                >
-                  <strong>{{ act.label }}</strong>
-                  <span class="choice-sub">{{ act.hint }}</span>
-                  <span class="choice-factor tabular-nums">{{ act.factor }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <!-- Objectif en 3 cartes tactiles -->
-          <div class="section-block">
-            <span class="field-label">Objectif nutritionnel</span>
-            <div class="goal-grid">
-              @for (g of goals; track g.id) {
-                <button
-                  type="button"
-                  class="goal-tile"
-                  [class]="'goal-tile tone-' + g.tone + (form().goal === g.id ? ' active' : '')"
-                  [disabled]="saving()"
-                  (click)="patch({ goal: g.id })"
-                >
-                  <strong>{{ g.label }}</strong>
-                  <span class="goal-delta tabular-nums">{{ g.deltaLabel }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <div class="builder-footer">
-            <app-ui-button
-              type="submit"
-              variant="primary"
-              size="md"
-              [icon]="icons.Sparkles"
+        <div class="identity-row">
+          <tui-textfield iconStart="@tui.user">
+            <label tuiLabel>Prénom / Nom</label>
+            <input
+              tuiInput
+              id="profile-name"
+              type="text"
+              name="name"
+              [ngModel]="form().name"
+              (ngModelChange)="patch({ name: $event })"
+              required
               [disabled]="saving()"
+            />
+          </tui-textfield>
+
+          <div class="field-box">
+            <span class="field-label">Sexe biologique</span>
+            <tui-segmented
+              size="m"
+              [activeItemIndex]="form().sex === 'MALE' ? 0 : 1"
+              (activeItemIndexChange)="patch({ sex: $event === 0 ? 'MALE' : 'FEMALE' })"
             >
-              {{ saving() ? 'Enregistrement…' : 'Enregistrer et appliquer' }}
-            </app-ui-button>
-
-            @if (savedMessage(); as ok) {
-              <span class="saved-inline">{{ ok }}</span>
-            }
+              <button type="button" [disabled]="saving()">Homme</button>
+              <button type="button" [disabled]="saving()">Femme</button>
+            </tui-segmented>
           </div>
-        </form>
-      </app-ui-spotlight-card>
+        </div>
 
-      <!-- Colonne droite : Aperçu Live TDEE & Macros -->
-      <div class="preview-sticky">
-        <app-ui-spotlight-card tone="hero">
-          <aside class="preview-card">
-            <span class="preview-kicker">
-              <lucide-angular [img]="icons.Activity" [size]="14" [strokeWidth]="2" />
-              PROJECTION EN TEMPS RÉEL
-            </span>
-
-            <div class="preview-kcal tabular-nums">
-              <strong><app-ui-animated-number [value]="liveTargets().targetCalories" /></strong>
-              <span>kcal / jour</span>
+        <div class="bio-grid">
+          <div class="bio-tile">
+            <div class="bio-top">
+              <span class="field-label">Poids</span>
+              <div class="steppers">
+                <button tuiIconButton type="button" appearance="secondary-grayscale" size="xs" iconStart="@tui.minus" (click)="step('weightKg', -0.5, 20, 350)" [disabled]="saving()" aria-label="Diminuer le poids"></button>
+                <button tuiIconButton type="button" appearance="secondary-grayscale" size="xs" iconStart="@tui.plus" (click)="step('weightKg', 0.5, 20, 350)" [disabled]="saving()" aria-label="Augmenter le poids"></button>
+              </div>
             </div>
-
-            <div class="preview-chips tabular-nums">
-              <span>BMR <strong>{{ liveTargets().bmr | number: '1.0-0' }}</strong></span>
-              <span>TDEE <strong>{{ liveTargets().tdee | number: '1.0-0' }}</strong></span>
-              <span class="bmi-chip">IMC <strong>{{ bmi().value | number: '1.1-1' }}</strong> · {{ bmi().label }}</span>
+            <div class="bio-val tabular-nums">
+              <strong>{{ form().weightKg | number: '1.0-1' }}</strong>
+              <span>kg</span>
             </div>
+            <input
+              tuiSlider
+              type="range"
+              size="s"
+              [min]="35"
+              [max]="160"
+              [step]="0.5"
+              [ngModel]="form().weightKg"
+              name="weightSlider"
+              (ngModelChange)="patch({ weightKg: +$event })"
+              [disabled]="saving()"
+            />
+          </div>
 
-            <div class="preview-rings">
-              <app-macro-ring
-                tone="protein"
-                [size]="82"
-                [strokeWidth]="6"
-                [percent]="25"
-                [valueText]="(liveTargets().proteinG | number: '1.0-0') + 'g'"
-                subText="25%"
-                label="Protéines"
-              />
-              <app-macro-ring
-                tone="carbs"
-                [size]="82"
-                [strokeWidth]="6"
-                [percent]="45"
-                [valueText]="(liveTargets().carbsG | number: '1.0-0') + 'g'"
-                subText="45%"
-                label="Glucides"
-              />
-              <app-macro-ring
-                tone="fat"
-                [size]="82"
-                [strokeWidth]="6"
-                [percent]="30"
-                [valueText]="(liveTargets().fatG | number: '1.0-0') + 'g'"
-                subText="30%"
-                label="Lipides"
-              />
+          <div class="bio-tile">
+            <div class="bio-top">
+              <span class="field-label">Taille</span>
+              <div class="steppers">
+                <button tuiIconButton type="button" appearance="secondary-grayscale" size="xs" iconStart="@tui.minus" (click)="step('heightCm', -1, 80, 250)" [disabled]="saving()" aria-label="Diminuer la taille"></button>
+                <button tuiIconButton type="button" appearance="secondary-grayscale" size="xs" iconStart="@tui.plus" (click)="step('heightCm', 1, 80, 250)" [disabled]="saving()" aria-label="Augmenter la taille"></button>
+              </div>
             </div>
-
-            <div class="split-bar" aria-hidden="true">
-              <span class="seg protein" style="width: 25%"></span>
-              <span class="seg carbs" style="width: 45%"></span>
-              <span class="seg fat" style="width: 30%"></span>
+            <div class="bio-val tabular-nums">
+              <strong>{{ form().heightCm | number: '1.0-0' }}</strong>
+              <span>cm</span>
             </div>
+            <input
+              tuiSlider
+              type="range"
+              size="s"
+              [min]="130"
+              [max]="220"
+              [step]="1"
+              [ngModel]="form().heightCm"
+              name="heightSlider"
+              (ngModelChange)="patch({ heightCm: +$event })"
+              [disabled]="saving()"
+            />
+          </div>
 
-            <p class="preview-note">
-              Calcul basé sur l'équation de <strong>Mifflin-St Jeor</strong> (identique au backend).
-              Cliquez sur <em>Enregistrer et appliquer</em> pour mettre à jour le Dashboard.
-            </p>
-          </aside>
-        </app-ui-spotlight-card>
-      </div>
+          <div class="bio-tile">
+            <div class="bio-top">
+              <span class="field-label">Âge</span>
+              <div class="steppers">
+                <button tuiIconButton type="button" appearance="secondary-grayscale" size="xs" iconStart="@tui.minus" (click)="step('age', -1, 10, 120)" [disabled]="saving()" aria-label="Diminuer l'âge"></button>
+                <button tuiIconButton type="button" appearance="secondary-grayscale" size="xs" iconStart="@tui.plus" (click)="step('age', 1, 10, 120)" [disabled]="saving()" aria-label="Augmenter l'âge"></button>
+              </div>
+            </div>
+            <div class="bio-val tabular-nums">
+              <strong>{{ form().age | number: '1.0-0' }}</strong>
+              <span>ans</span>
+            </div>
+            <input
+              tuiSlider
+              type="range"
+              size="s"
+              [min]="14"
+              [max]="90"
+              [step]="1"
+              [ngModel]="form().age"
+              name="ageSlider"
+              (ngModelChange)="patch({ age: +$event })"
+              [disabled]="saving()"
+            />
+          </div>
+        </div>
+
+        <div class="section-block">
+          <span class="field-label">Niveau d'activité physique</span>
+          <tui-segmented
+            size="m"
+            [activeItemIndex]="activityIndex()"
+            (activeItemIndexChange)="setActivityByIndex($event)"
+            class="full-seg"
+          >
+            @for (act of activities; track act.id) {
+              <button type="button" [disabled]="saving()">
+                {{ act.label }}
+              </button>
+            }
+          </tui-segmented>
+          <span class="muted tiny">
+            Sélectionné : <strong>{{ activeActivity().label }}</strong> ({{ activeActivity().hint }} · {{ activeActivity().factor }})
+          </span>
+        </div>
+
+        <div class="section-block">
+          <span class="field-label">Objectif nutritionnel</span>
+          <tui-segmented
+            size="m"
+            [activeItemIndex]="goalIndex()"
+            (activeItemIndexChange)="setGoalByIndex($event)"
+            class="full-seg"
+          >
+            @for (g of goals; track g.id) {
+              <button type="button" [disabled]="saving()">
+                {{ g.label }}
+              </button>
+            }
+          </tui-segmented>
+        </div>
+
+        <div class="builder-footer">
+          <button
+            tuiButton
+            type="submit"
+            appearance="primary"
+            size="m"
+            iconStart="@tui.sparkles"
+            [disabled]="saving()"
+          >
+            {{ saving() ? 'Enregistrement…' : 'Enregistrer et appliquer' }}
+          </button>
+
+          @if (savedMessage(); as ok) {
+            <span tuiBadge size="m" appearance="positive">{{ ok }}</span>
+          }
+        </div>
+      </form>
+
+      <!-- Projection en temps réel (Taiga UI Card + Progress Circles) -->
+      <aside tuiCardLarge appearance="floating" class="preview-card">
+        <span tuiBadge size="s" appearance="positive">PROJECTION EN TEMPS RÉEL</span>
+
+        <div class="preview-kcal tabular-nums">
+          <strong>{{ liveTargets().targetCalories | number: '1.0-0' }}</strong>
+          <span>kcal / jour</span>
+        </div>
+
+        <div class="preview-chips tabular-nums">
+          <span tuiBadge size="m" appearance="neutral">BMR {{ liveTargets().bmr | number: '1.0-0' }}</span>
+          <span tuiBadge size="m" appearance="neutral">TDEE {{ liveTargets().tdee | number: '1.0-0' }}</span>
+          <span tuiBadge size="m" appearance="info">IMC {{ bmi().value | number: '1.1-1' }} · {{ bmi().label }}</span>
+        </div>
+
+        <div class="preview-rings">
+          <div class="tui-ring-item">
+            <label tuiProgressLabel>
+              <strong class="tabular-nums">{{ liveTargets().proteinG | number: '1.0-0' }}g</strong>
+              <tui-progress-circle size="xl" [max]="100" [value]="25" color="var(--protein)" />
+            </label>
+            <span class="ring-caption">Protéines (25%)</span>
+          </div>
+          <div class="tui-ring-item">
+            <label tuiProgressLabel>
+              <strong class="tabular-nums">{{ liveTargets().carbsG | number: '1.0-0' }}g</strong>
+              <tui-progress-circle size="xl" [max]="100" [value]="45" color="var(--carbs)" />
+            </label>
+            <span class="ring-caption">Glucides (45%)</span>
+          </div>
+          <div class="tui-ring-item">
+            <label tuiProgressLabel>
+              <strong class="tabular-nums">{{ liveTargets().fatG | number: '1.0-0' }}g</strong>
+              <tui-progress-circle size="xl" [max]="100" [value]="30" color="var(--fat)" />
+            </label>
+            <span class="ring-caption">Lipides (30%)</span>
+          </div>
+        </div>
+
+        <p class="preview-note">
+          <tui-icon icon="@tui.activity" [style.font-size.rem]="0.9" />
+          <span>
+            Équation de <strong>Mifflin-St Jeor</strong> (identique au backend). Cliquez sur
+            <em>Enregistrer et appliquer</em> pour mettre à jour le Dashboard.
+          </span>
+        </p>
+      </aside>
     </div>
   `,
   styles: `
@@ -315,7 +281,7 @@ const GOAL_OPTIONS: GoalOption[] = [
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.92fr);
       gap: 1.2rem;
       align-items: start;
-      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fadeSlideUp 0.35s ease both;
 
       > * {
         min-width: 0;
@@ -327,10 +293,9 @@ const GOAL_OPTIONS: GoalOption[] = [
     }
 
     .builder-card {
-      padding: 1.45rem 1.5rem;
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 1.2rem;
     }
 
     .builder-head {
@@ -358,6 +323,7 @@ const GOAL_OPTIONS: GoalOption[] = [
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
       gap: 0.9rem;
+      align-items: end;
 
       @media (max-width: 560px) {
         grid-template-columns: 1fr;
@@ -370,71 +336,6 @@ const GOAL_OPTIONS: GoalOption[] = [
       gap: 0.42rem;
     }
 
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-
-      .in-ico {
-        position: absolute;
-        left: 13px;
-        color: var(--text-muted);
-        pointer-events: none;
-      }
-
-      input {
-        width: 100%;
-        padding: 0.62rem 0.9rem 0.62rem 2.35rem;
-        border-radius: 12px;
-        border: 1px solid var(--border-strong);
-        background: var(--bg);
-        color: var(--text);
-        font-size: 0.88rem;
-        font-weight: 500;
-        outline: none;
-        transition: border-color 0.18s ease, box-shadow 0.18s ease;
-
-        &:focus {
-          border-color: var(--accent);
-          box-shadow: 0 0 0 3px var(--accent-soft);
-        }
-      }
-    }
-
-    .sex-toggle {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 4px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-    }
-
-    .sex-pill {
-      padding: 0.44rem 0.8rem;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-
-      &:hover:not(.active) {
-        color: var(--text);
-      }
-
-      &.active {
-        background: var(--btn-primary-bg);
-        color: var(--btn-primary-fg);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-      }
-    }
-
-    /* 3 Biometric tiles with sliders & steppers */
     .bio-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -447,17 +348,12 @@ const GOAL_OPTIONS: GoalOption[] = [
 
     .bio-tile {
       padding: 0.85rem 0.95rem 0.9rem;
-      border-radius: 16px;
+      border-radius: 0.85rem;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
-      transition: border-color 0.2s ease;
-
-      &:hover {
-        border-color: var(--border-strong);
-      }
     }
 
     .bio-top {
@@ -471,37 +367,13 @@ const GOAL_OPTIONS: GoalOption[] = [
       gap: 4px;
     }
 
-    .step-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.9rem;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.12s ease;
-
-      &:hover:not(:disabled) {
-        background: var(--surface-hover);
-      }
-      &:active:not(:disabled) {
-        transform: scale(0.9);
-      }
-    }
-
     .bio-val {
       display: flex;
       align-items: baseline;
       gap: 0.28rem;
 
       strong {
-        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-        font-size: 1.55rem;
+        font-size: 1.5rem;
         font-weight: 800;
         line-height: 1.1;
       }
@@ -512,205 +384,37 @@ const GOAL_OPTIONS: GoalOption[] = [
       }
     }
 
-    .bio-slider {
-      width: 100%;
-      height: 5px;
-      appearance: none;
-      border-radius: 999px;
-      background: var(--surface-hover);
-      outline: none;
-      cursor: pointer;
-
-      &::-webkit-slider-thumb {
-        appearance: none;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: var(--btn-primary-bg);
-        border: 2px solid var(--bg);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-        cursor: pointer;
-        transition: transform 0.15s ease;
-      }
-
-      &::-webkit-slider-thumb:hover {
-        transform: scale(1.16);
-      }
-    }
-
-    /* Activity & Goal selectable tiles */
     .section-block {
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
 
-    .activity-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.48rem;
-
-      @media (max-width: 700px) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .full-seg {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
     }
 
-    .choice-tile {
-      padding: 0.65rem 0.55rem;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      text-align: left;
-      cursor: pointer;
-      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
-
-      strong {
-        font-size: 0.78rem;
-        font-weight: 700;
-      }
-
-      .choice-sub {
-        font-size: 0.68rem;
-        color: var(--text-muted);
-      }
-
-      .choice-factor {
-        margin-top: 3px;
-        font-size: 0.68rem;
-        font-weight: 700;
-        color: var(--text-muted);
-      }
-
-      &:hover:not(:disabled) {
-        border-color: var(--border-strong);
-        transform: translateY(-1px);
-      }
-
-      &.active {
-        background: var(--btn-primary-bg);
-        border-color: var(--btn-primary-bg);
-        color: var(--btn-primary-fg);
-
-        .choice-sub,
-        .choice-factor {
-          color: var(--btn-primary-fg);
-          opacity: 0.76;
-        }
-      }
-    }
-
-    .goal-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.6rem;
-
-      @media (max-width: 560px) {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .goal-tile {
-      padding: 0.8rem 0.9rem;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.4rem;
-      cursor: pointer;
-      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
-
-      strong {
-        font-size: 0.84rem;
-        font-weight: 700;
-      }
-
-      .goal-delta {
-        padding: 0.16rem 0.55rem;
-        border-radius: 999px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        white-space: nowrap;
-        flex-shrink: 0;
-        background: var(--surface);
-        color: var(--text-muted);
-      }
-
-      &:hover:not(:disabled) {
-        border-color: var(--border-strong);
-        transform: translateY(-1px);
-      }
-
-      &.active.tone-coral {
-        border-color: rgba(249, 115, 22, 0.55);
-        background: var(--accent-soft);
-        .goal-delta {
-          background: var(--accent);
-          color: #fff;
-        }
-      }
-
-      &.active.tone-sage {
-        border-color: rgba(52, 211, 153, 0.55);
-        background: var(--primary-soft);
-        .goal-delta {
-          background: var(--primary);
-          color: #052014;
-        }
-      }
-
-      &.active.tone-sky {
-        border-color: rgba(56, 189, 248, 0.55);
-        background: rgba(56, 189, 248, 0.14);
-        .goal-delta {
-          background: var(--fat);
-          color: #082032;
-        }
-      }
+    .tiny {
+      font-size: 0.78rem;
     }
 
     .builder-footer {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.85rem;
       flex-wrap: wrap;
       padding-top: 0.25rem;
     }
 
-    .saved-inline {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--primary-text);
-    }
-
-    /* Right Sticky Live Preview Card */
-    .preview-sticky {
+    .preview-card {
       position: sticky;
       top: 1.25rem;
-    }
-
-    .preview-card {
-      padding: 1.45rem 1.4rem;
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
       gap: 1.05rem;
-    }
-
-    .preview-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--primary-text);
     }
 
     .preview-kcal {
@@ -719,11 +423,9 @@ const GOAL_OPTIONS: GoalOption[] = [
       gap: 0.45rem;
 
       strong {
-        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-        font-size: 2.55rem;
+        font-size: 2.5rem;
         font-weight: 800;
         line-height: 1;
-        letter-spacing: -0.04em;
         color: var(--primary);
       }
 
@@ -738,68 +440,42 @@ const GOAL_OPTIONS: GoalOption[] = [
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem;
-
-      span {
-        padding: 0.24rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.74rem;
-        background: var(--surface-subtle);
-        border: 1px solid var(--border);
-        color: var(--text-muted);
-
-        strong {
-          color: var(--text);
-        }
-      }
-
-      .bmi-chip strong {
-        color: var(--accent-text);
-      }
     }
 
     .preview-rings {
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.5rem;
       justify-items: center;
-      padding: 0.8rem 0.4rem;
-      border-radius: 16px;
+      padding: 0.9rem 0.5rem;
+      border-radius: 0.85rem;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
     }
 
-    .split-bar {
-      height: 6px;
-      border-radius: 999px;
-      overflow: hidden;
+    .tui-ring-item {
       display: flex;
-      gap: 2px;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
 
-      .seg.protein { background: var(--protein); }
-      .seg.carbs { background: var(--carbs); }
-      .seg.fat { background: var(--fat); }
+    .ring-caption {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
     }
 
     .preview-note {
       margin: 0;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       line-height: 1.45;
       color: var(--text-muted);
-    }
-
-    @media (max-width: 640px) {
-      .builder-card,
-      .preview-card {
-        padding: 1.05rem;
-      }
-
-      .input-wrap input {
-        font-size: 16px;
-      }
-
-      .preview-kcal strong {
-        font-size: 2.1rem;
-      }
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
     }
   `,
 })
@@ -811,12 +487,24 @@ export class ProfileTdeeStudioComponent {
   readonly formChange = output<UpdateProfileRequest>();
   readonly save = output<void>();
 
-  readonly icons = ITADAKI_ICONS;
   readonly activities = ACTIVITY_OPTIONS;
   readonly goals = GOAL_OPTIONS;
 
-  // Tick local pour forcer la réévaluation du computed quand l'objet form est muté
   private readonly revision = signal(0);
+
+  readonly activityIndex = computed(() => {
+    this.revision();
+    const idx = ACTIVITY_OPTIONS.findIndex((o) => o.id === this.form().activityLevel);
+    return idx >= 0 ? idx : 2;
+  });
+
+  readonly activeActivity = computed(() => ACTIVITY_OPTIONS[this.activityIndex()]);
+
+  readonly goalIndex = computed(() => {
+    this.revision();
+    const idx = GOAL_OPTIONS.findIndex((o) => o.id === this.form().goal);
+    return idx >= 0 ? idx : 1;
+  });
 
   readonly liveTargets = computed(() => {
     this.revision();
@@ -850,6 +538,16 @@ export class ProfileTdeeStudioComponent {
       value < 18.5 ? 'Insuffisant' : value < 25 ? 'Normal' : value < 30 ? 'Surpoids' : 'Élevé';
     return { value, label };
   });
+
+  setActivityByIndex(idx: number): void {
+    const opt = ACTIVITY_OPTIONS[idx];
+    if (opt) this.patch({ activityLevel: opt.id });
+  }
+
+  setGoalByIndex(idx: number): void {
+    const opt = GOAL_OPTIONS[idx];
+    if (opt) this.patch({ goal: opt.id });
+  }
 
   patch(partial: Partial<UpdateProfileRequest>): void {
     const next: UpdateProfileRequest = { ...this.form(), ...partial };

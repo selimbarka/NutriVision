@@ -258,7 +258,7 @@
     color: var(--text-muted);
     font-weight: 600;
 
-    lucide-angular {
+    tui-icon {
       color: var(--accent);
     }
   }
@@ -278,26 +278,17 @@
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.theme-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.54rem 0.95rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.03);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+.new-scan-cta {
+  width: 100%;
+}
 
-  &:hover {
-    background: var(--surface-hover);
-    border-color: var(--text-muted);
-    color: var(--text);
-  }
+.tui-budget-bar {
+  width: 100%;
+  color: var(--primary);
+}
+
+.theme-btn-tui {
+  width: 100%;
 }
 
 .workspace-main {

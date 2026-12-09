@@ -1,13 +1,12 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { TuiButton, TuiIcon, TuiRoot } from '@taiga-ui/core';
+import { TuiProgress } from '@taiga-ui/kit';
 
 import { ItadakiApiService } from './core/services/itadaki-api.service';
 import { ThemeService } from './core/services/theme.service';
 import { WorkspaceStateService } from './core/services/workspace-state.service';
-import { ITADAKI_ICONS } from './shared/ui/icons';
-import { UiButtonComponent } from './shared/ui/ui-button.component';
 
 @Component({
   selector: 'app-root',
@@ -16,8 +15,10 @@ import { UiButtonComponent } from './shared/ui/ui-button.component';
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    LucideAngularModule,
-    UiButtonComponent,
+    TuiRoot,
+    TuiButton,
+    TuiIcon,
+    TuiProgress,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
@@ -26,7 +27,6 @@ export class AppComponent implements OnInit {
   private readonly api = inject(ItadakiApiService);
   private readonly router = inject(Router);
 
-  readonly icons = ITADAKI_ICONS;
   readonly themeService = inject(ThemeService);
   readonly workspace = inject(WorkspaceStateService);
 

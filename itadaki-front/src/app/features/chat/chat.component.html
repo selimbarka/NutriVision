@@ -15,7 +15,7 @@
     <div class="drop-overlay">
       <div class="drop-card">
         <span class="drop-icon-badge">
-          <lucide-angular [img]="icons.Camera" [size]="28" [strokeWidth]="1.8" />
+          <tui-icon icon="@tui.camera" [style.font-size.rem]="1.65" />
         </span>
         <strong>Déposez la photo de votre plat ici</strong>
         <span class="muted">JPEG, PNG, WebP ou GIF · 5 Mo max</span>
@@ -31,15 +31,13 @@
           <span class="muted">Chargement de la conversation…</span>
         </div>
       } @else if (messages().length === 0 && !thinkingText()) {
-        <!-- Hero animé avec Orbe culinaire, effets Aurora et aperçu du dernier plat -->
         <section class="welcome">
           <div class="hero-orb-row">
             <app-itadaki-orb size="lg" />
           </div>
-          <div class="welcome-badge">
-            <span class="badge-dot"></span>
+          <span tuiBadge size="m" appearance="warning" class="welcome-badge-tui">
             Itadaki · Assistant Culinaire IA
-          </div>
+          </span>
           <h1 class="hero-title">Qu'avez-vous mangé aujourd'hui ?</h1>
           <p class="muted">
             Photographiez votre assiette pour une analyse instantanée, affinez-la en discutant,
@@ -48,19 +46,18 @@
 
           @if (workspace.todayBudget(); as b) {
             <div class="budget-pills tabular-nums">
-              <span class="pill kcal">
-                <lucide-angular [img]="icons.Flame" [size]="13" [strokeWidth]="2" />
+              <span tuiBadge size="m" appearance="positive">
                 {{ b.remainingCalories | number: '1.0-0' }} kcal restantes
               </span>
-              <span class="pill protein">P {{ b.remainingProteinG | number: '1.0-0' }}g</span>
-              <span class="pill carbs">G {{ b.remainingCarbsG | number: '1.0-0' }}g</span>
-              <span class="pill fat">L {{ b.remainingFatG | number: '1.0-0' }}g</span>
+              <span tuiBadge size="m" appearance="neutral">P {{ b.remainingProteinG | number: '1.0-0' }}g</span>
+              <span tuiBadge size="m" appearance="neutral">G {{ b.remainingCarbsG | number: '1.0-0' }}g</span>
+              <span tuiBadge size="m" appearance="neutral">L {{ b.remainingFatG | number: '1.0-0' }}g</span>
             </div>
           }
 
           @if (workspace.meals()[0]; as latestMeal) {
             @if (latestMeal.currentAnalysis; as latest) {
-              <a class="hero-dish-spotlight" [routerLink]="['/chat', latestMeal.id]">
+              <a tuiCardLarge="compact" appearance="floating" class="hero-dish-spotlight" [routerLink]="['/chat', latestMeal.id]">
                 <div class="spotlight-thumb">
                   <img [src]="latestMeal.imageUrl" [alt]="latest.dishName" />
                   <span class="scan-line" aria-hidden="true"></span>
@@ -75,62 +72,66 @@
                     <span>L {{ latest.fatG | number: '1.0-0' }}g</span>
                   </div>
                 </div>
-                <lucide-angular class="spotlight-arrow" [img]="icons.ChevronRight" [size]="18" [strokeWidth]="2" />
+                <tui-icon class="spotlight-arrow" icon="@tui.chevron-right" />
               </a>
             }
           }
 
           <div class="starter-grid">
-            <button type="button" class="starter-chip" (click)="triggerFilePicker()">
+            <button type="button" tuiCardLarge="compact" appearance="floating" class="starter-chip" (click)="triggerFilePicker()">
               <span class="chip-icon coral">
-                <lucide-angular [img]="icons.Camera" [size]="18" [strokeWidth]="1.9" />
+                <tui-icon icon="@tui.camera" />
               </span>
               <div class="chip-text">
                 <strong>Analyser une photo de plat</strong>
                 <span class="muted">Import, glisser-déposer ou Ctrl+V</span>
               </div>
-              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
+              <tui-icon class="chip-arrow" icon="@tui.arrow-right" [style.font-size.rem]="0.95" />
             </button>
 
             <button
               type="button"
+              tuiCardLarge="compact"
+              appearance="floating"
               class="starter-chip"
               (click)="askQuickCoach('Suggère-moi un repas équilibré adapté à mes macros restantes')"
             >
               <span class="chip-icon sage">
-                <lucide-angular [img]="icons.ChefHat" [size]="18" [strokeWidth]="1.9" />
+                <tui-icon icon="@tui.chef-hat" />
               </span>
               <div class="chip-text">
                 <strong>Suggérer une recette MCP</strong>
                 <span class="muted">Calibrée sur votre budget du jour</span>
               </div>
-              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
+              <tui-icon class="chip-arrow" icon="@tui.arrow-right" [style.font-size.rem]="0.95" />
             </button>
 
             <button
               type="button"
+              tuiCardLarge="compact"
+              appearance="floating"
               class="starter-chip"
               (click)="askQuickCoach('Idée de dîner rapide en 15 minutes, riche en protéines')"
             >
               <span class="chip-icon amber">
-                <lucide-angular [img]="icons.Zap" [size]="18" [strokeWidth]="1.9" />
+                <tui-icon icon="@tui.zap" />
               </span>
               <div class="chip-text">
                 <strong>Dîner express riche en protéines</strong>
                 <span class="muted">Prêt en 15 min · calcul Atwater exact</span>
               </div>
-              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
+              <tui-icon class="chip-arrow" icon="@tui.arrow-right" [style.font-size.rem]="0.95" />
             </button>
 
-            <a class="starter-chip" routerLink="/dashboard">
+            <a tuiCardLarge="compact" appearance="floating" class="starter-chip" routerLink="/dashboard">
               <span class="chip-icon sky">
-                <lucide-angular [img]="icons.BarChart3" [size]="18" [strokeWidth]="1.9" />
+                <tui-icon icon="@tui.bar-chart" />
               </span>
               <div class="chip-text">
                 <strong>Consulter le Dashboard 7 jours</strong>
                 <span class="muted">Courbe calories, anneaux et profil TDEE</span>
               </div>
-              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
+              <tui-icon class="chip-arrow" icon="@tui.arrow-right" [style.font-size.rem]="0.95" />
             </a>
           </div>
         </section>
@@ -155,7 +156,7 @@
           } @else if (msg.kind === 'error') {
             <div class="msg-row assistant">
               <span class="assistant-avatar err">
-                <lucide-angular [img]="icons.Sparkles" [size]="15" [strokeWidth]="2" />
+                <tui-icon icon="@tui.sparkles" [style.font-size.rem]="0.95" />
               </span>
               <div class="assistant-body">
                 <div class="alert-error" role="alert">{{ msg.text }}</div>
@@ -165,113 +166,106 @@
             @let a = msg.analysis;
             <div class="msg-row assistant">
               <span class="assistant-avatar">
-                <lucide-angular [img]="icons.Leaf" [size]="15" [strokeWidth]="2.1" />
+                <tui-icon icon="@tui.leaf" [style.font-size.rem]="0.95" />
               </span>
               <div class="assistant-body">
-                <app-ui-spotlight-card>
-                  <div class="analysis-card">
-                    <div class="analysis-head">
-                      <div>
-                        <div class="title-line">
-                          <h2>{{ a.dishName }}</h2>
-                          <app-source-badge [source]="a.source" />
-                          <span class="version-chip">v{{ a.version }}</span>
-                        </div>
-                        <time class="muted tiny">{{ a.analyzedAt | date: 'dd/MM/yyyy · HH:mm' }}</time>
+                <section tuiCardLarge="compact" appearance="floating" class="analysis-card">
+                  <div class="analysis-head">
+                    <div>
+                      <div class="title-line">
+                        <h2>{{ a.dishName }}</h2>
+                        <app-source-badge [source]="a.source" />
+                        <span tuiBadge size="s" appearance="neutral">v{{ a.version }}</span>
                       </div>
-                      <div class="kcal-hero tabular-nums">
-                        <strong><app-ui-animated-number [value]="a.calories" /></strong>
-                        <span>kcal</span>
-                      </div>
+                      <time class="muted tiny">{{ a.analyzedAt | date: 'dd/MM/yyyy · HH:mm' }}</time>
                     </div>
-
-                    <!-- 4 Graphiques circulaires lumineux -->
-                    <div class="rings-row" aria-label="Graphiques circulaires des macronutriments">
-                      <app-macro-ring
-                        tone="kcal"
-                        [size]="78"
-                        [strokeWidth]="6"
-                        [percent]="mealCaloriePct(a.calories)"
-                        [valueText]="(a.calories | number: '1.0-0') ?? '0'"
-                        subText="kcal"
-                        label="Calories"
-                      />
-                      <app-macro-ring
-                        tone="protein"
-                        [size]="78"
-                        [strokeWidth]="6"
-                        [percent]="macroShare(a, 'protein')"
-                        [valueText]="((a.proteinG | number: '1.0-0') ?? '0') + 'g'"
-                        [subText]="macroShare(a, 'protein') + '%'"
-                        label="Protéines"
-                      />
-                      <app-macro-ring
-                        tone="carbs"
-                        [size]="78"
-                        [strokeWidth]="6"
-                        [percent]="macroShare(a, 'carbs')"
-                        [valueText]="((a.carbsG | number: '1.0-0') ?? '0') + 'g'"
-                        [subText]="macroShare(a, 'carbs') + '%'"
-                        label="Glucides"
-                      />
-                      <app-macro-ring
-                        tone="fat"
-                        [size]="78"
-                        [strokeWidth]="6"
-                        [percent]="macroShare(a, 'fat')"
-                        [valueText]="((a.fatG | number: '1.0-0') ?? '0') + 'g'"
-                        [subText]="macroShare(a, 'fat') + '%'"
-                        label="Lipides"
-                      />
+                    <div class="kcal-hero tabular-nums">
+                      <strong>{{ a.calories | number: '1.0-0' }}</strong>
+                      <span>kcal</span>
                     </div>
-
-                    @if (a.ingredients.length > 0) {
-                      <details class="ingredients-accordion">
-                        <summary>
-                          <lucide-angular [img]="icons.UtensilsCrossed" [size]="14" [strokeWidth]="1.9" />
-                          <span>Voir les ingrédients détaillés ({{ a.ingredients.length }})</span>
-                        </summary>
-                        <ul>
-                          @for (ing of a.ingredients; track ing.name) {
-                            <li>
-                              <span>{{ ing.name }} <small class="muted">({{ ing.quantityGrams | number: '1.0-0' }} g)</small></span>
-                              <span class="muted tabular-nums">
-                                <strong>{{ ing.calories | number: '1.0-0' }} kcal</strong> ·
-                                G {{ ing.carbsG | number: '1.0-1' }}g · L {{ ing.fatG | number: '1.0-1' }}g · P {{ ing.proteinG | number: '1.0-1' }}g
-                              </span>
-                            </li>
-                          }
-                        </ul>
-                      </details>
-                    }
-
-                    @if (a.healthTip) {
-                      <div class="tip-inline">
-                        <lucide-angular [img]="icons.Sparkles" [size]="15" [strokeWidth]="2" />
-                        <span><strong>Conseil Itadaki :</strong> {{ a.healthTip }}</span>
-                      </div>
-                    }
                   </div>
-                </app-ui-spotlight-card>
+
+                  <!-- Taiga UI Official Progress Circles -->
+                  <div class="rings-row" aria-label="Répartition macronutriments">
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ a.calories | number: '1.0-0' }}</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="mealCaloriePct(a.calories)" color="var(--primary)" />
+                      </label>
+                      <span class="ring-caption">Calories</span>
+                    </div>
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ a.proteinG | number: '1.0-0' }}g</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="macroShare(a, 'protein')" color="var(--protein)" />
+                      </label>
+                      <span class="ring-caption">Protéines ({{ macroShare(a, 'protein') }}%)</span>
+                    </div>
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ a.carbsG | number: '1.0-0' }}g</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="macroShare(a, 'carbs')" color="var(--carbs)" />
+                      </label>
+                      <span class="ring-caption">Glucides ({{ macroShare(a, 'carbs') }}%)</span>
+                    </div>
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ a.fatG | number: '1.0-0' }}g</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="macroShare(a, 'fat')" color="var(--fat)" />
+                      </label>
+                      <span class="ring-caption">Lipides ({{ macroShare(a, 'fat') }}%)</span>
+                    </div>
+                  </div>
+
+                  @if (a.ingredients.length > 0) {
+                    <details class="ingredients-accordion">
+                      <summary>
+                        <tui-icon icon="@tui.utensils" [style.font-size.rem]="0.9" />
+                        <span>Voir les ingrédients détaillés ({{ a.ingredients.length }})</span>
+                      </summary>
+                      <ul>
+                        @for (ing of a.ingredients; track ing.name) {
+                          <li>
+                            <span>{{ ing.name }} <small class="muted">({{ ing.quantityGrams | number: '1.0-0' }} g)</small></span>
+                            <span class="muted tabular-nums">
+                              <strong>{{ ing.calories | number: '1.0-0' }} kcal</strong> ·
+                              G {{ ing.carbsG | number: '1.0-1' }}g · L {{ ing.fatG | number: '1.0-1' }}g · P {{ ing.proteinG | number: '1.0-1' }}g
+                            </span>
+                          </li>
+                        }
+                      </ul>
+                    </details>
+                  }
+
+                  @if (a.healthTip) {
+                    <div class="tip-inline">
+                      <tui-icon icon="@tui.sparkles" [style.font-size.rem]="0.95" />
+                      <span><strong>Conseil Itadaki :</strong> {{ a.healthTip }}</span>
+                    </div>
+                  }
+                </section>
 
                 @if (msg.isLatest) {
                   <div class="action-bar">
-                    <app-ui-button
-                      variant="secondary"
-                      size="sm"
-                      [icon]="icons.Pencil"
-                      (pressed)="openManualEditor(a)"
+                    <button
+                      tuiButton
+                      type="button"
+                      appearance="secondary-grayscale"
+                      size="s"
+                      iconStart="@tui.pencil"
+                      (click)="openManualEditor(a)"
                     >
                       Modifier manuellement
-                    </app-ui-button>
-                    <app-ui-button
-                      variant="ghost"
-                      size="sm"
-                      [icon]="icons.BarChart3"
+                    </button>
+                    <a
+                      tuiButton
+                      appearance="flat"
+                      size="s"
+                      iconStart="@tui.bar-chart"
                       routerLink="/dashboard"
                     >
                       Impact sur la journée
-                    </app-ui-button>
+                    </a>
                     <span class="muted hint-inline">
                       Ou écrivez ci-dessous pour affiner avec l'IA
                     </span>
@@ -283,71 +277,69 @@
             @let r = msg.recipe;
             <div class="msg-row assistant">
               <span class="assistant-avatar chef">
-                <lucide-angular [img]="icons.ChefHat" [size]="15" [strokeWidth]="2" />
+                <tui-icon icon="@tui.chef-hat" [style.font-size.rem]="0.95" />
               </span>
               <div class="assistant-body">
-                <app-ui-spotlight-card>
-                  <div class="analysis-card">
-                    <div class="analysis-head">
-                      <div>
-                        <div class="title-line">
-                          <h2>{{ r.title }}</h2>
-                          <span class="source-tag">{{ r.source }}</span>
-                        </div>
-                        <p class="muted tiny">{{ r.description }}</p>
+                <section tuiCardLarge="compact" appearance="floating" class="analysis-card">
+                  <div class="analysis-head">
+                    <div>
+                      <div class="title-line">
+                        <h2>{{ r.title }}</h2>
+                        <span tuiBadge size="s" appearance="neutral">{{ r.source }}</span>
                       </div>
-                      <div class="kcal-hero tabular-nums">
-                        <strong><app-ui-animated-number [value]="r.calories" /></strong>
-                        <span>kcal</span>
-                      </div>
+                      <p class="muted tiny">{{ r.description }}</p>
                     </div>
-
-                    <div class="macros-grid">
-                      <div class="macro-tile carbs">
-                        <div class="label">Glucides</div>
-                        <div class="value">{{ r.carbsG | number: '1.0-1' }} g</div>
-                      </div>
-                      <div class="macro-tile fat">
-                        <div class="label">Lipides</div>
-                        <div class="value">{{ r.fatG | number: '1.0-1' }} g</div>
-                      </div>
-                      <div class="macro-tile protein">
-                        <div class="label">Protéines</div>
-                        <div class="value">{{ r.proteinG | number: '1.0-1' }} g</div>
-                      </div>
-                      <div class="macro-tile kcal">
-                        <div class="label">Calories</div>
-                        <div class="value">{{ r.calories | number: '1.0-0' }} kcal</div>
-                      </div>
-                    </div>
-
-                    @if (r.nutritionRationale) {
-                      <div class="tip-inline">
-                        <lucide-angular [img]="icons.Sparkles" [size]="15" [strokeWidth]="2" />
-                        <span><strong>Pourquoi cette recette :</strong> {{ r.nutritionRationale }}</span>
-                      </div>
-                    }
-
-                    <div class="recipe-grid">
-                      <div>
-                        <h4>Ingrédients</h4>
-                        <ul>
-                          @for (ing of r.ingredients; track ing) {
-                            <li>{{ ing }}</li>
-                          }
-                        </ul>
-                      </div>
-                      <div>
-                        <h4>Étapes</h4>
-                        <ol>
-                          @for (step of r.steps; track step) {
-                            <li>{{ step }}</li>
-                          }
-                        </ol>
-                      </div>
+                    <div class="kcal-hero tabular-nums">
+                      <strong>{{ r.calories | number: '1.0-0' }}</strong>
+                      <span>kcal</span>
                     </div>
                   </div>
-                </app-ui-spotlight-card>
+
+                  <div class="macros-grid">
+                    <div class="macro-tile carbs">
+                      <div class="label">Glucides</div>
+                      <div class="value">{{ r.carbsG | number: '1.0-1' }} g</div>
+                    </div>
+                    <div class="macro-tile fat">
+                      <div class="label">Lipides</div>
+                      <div class="value">{{ r.fatG | number: '1.0-1' }} g</div>
+                    </div>
+                    <div class="macro-tile protein">
+                      <div class="label">Protéines</div>
+                      <div class="value">{{ r.proteinG | number: '1.0-1' }} g</div>
+                    </div>
+                    <div class="macro-tile kcal">
+                      <div class="label">Calories</div>
+                      <div class="value">{{ r.calories | number: '1.0-0' }} kcal</div>
+                    </div>
+                  </div>
+
+                  @if (r.nutritionRationale) {
+                    <div class="tip-inline">
+                      <tui-icon icon="@tui.sparkles" [style.font-size.rem]="0.95" />
+                      <span><strong>Pourquoi cette recette :</strong> {{ r.nutritionRationale }}</span>
+                    </div>
+                  }
+
+                  <div class="recipe-grid">
+                    <div>
+                      <h4>Ingrédients</h4>
+                      <ul>
+                        @for (ing of r.ingredients; track ing) {
+                          <li>{{ ing }}</li>
+                        }
+                      </ul>
+                    </div>
+                    <div>
+                      <h4>Étapes</h4>
+                      <ol>
+                        @for (step of r.steps; track step) {
+                          <li>{{ step }}</li>
+                        }
+                      </ol>
+                    </div>
+                  </div>
+                </section>
               </div>
             </div>
           }
@@ -356,58 +348,57 @@
         @if (manualEditOpen()) {
           <div class="msg-row assistant">
             <span class="assistant-avatar chef">
-              <lucide-angular [img]="icons.Pencil" [size]="15" [strokeWidth]="2" />
+              <tui-icon icon="@tui.pencil" [style.font-size.rem]="0.95" />
             </span>
             <div class="assistant-body">
-              <app-ui-spotlight-card>
-                <form class="analysis-card manual-form" (ngSubmit)="submitManualCorrection()">
-                  <div class="manual-head">
-                    <h3>Correction manuelle</h3>
-                    <button type="button" class="close-x" (click)="manualEditOpen.set(false)" aria-label="Fermer">
-                      <lucide-angular [img]="icons.X" [size]="16" [strokeWidth]="2" />
+              <form tuiCardLarge="compact" appearance="floating" class="analysis-card manual-form" (ngSubmit)="submitManualCorrection()">
+                <div class="manual-head">
+                  <h3>Correction manuelle</h3>
+                  <button
+                    tuiIconButton
+                    type="button"
+                    appearance="flat"
+                    size="xs"
+                    iconStart="@tui.x"
+                    (click)="manualEditOpen.set(false)"
+                    aria-label="Fermer"
+                  ></button>
+                </div>
+
+                <tui-textfield>
+                  <label tuiLabel>Nom du plat</label>
+                  <input tuiInput id="manual-dish-name" type="text" name="dishName" [(ngModel)]="manualDishName" required />
+                </tui-textfield>
+
+                <div class="manual-row">
+                  <tui-textfield>
+                    <label tuiLabel>Glucides (g)</label>
+                    <input tuiInput id="manual-carbs" type="number" min="0" step="0.5" name="carbs" [(ngModel)]="manualCarbs" />
+                  </tui-textfield>
+                  <tui-textfield>
+                    <label tuiLabel>Lipides (g)</label>
+                    <input tuiInput id="manual-fat" type="number" min="0" step="0.5" name="fat" [(ngModel)]="manualFat" />
+                  </tui-textfield>
+                  <tui-textfield>
+                    <label tuiLabel>Protéines (g)</label>
+                    <input tuiInput id="manual-protein" type="number" min="0" step="0.5" name="protein" [(ngModel)]="manualProtein" />
+                  </tui-textfield>
+                </div>
+
+                <div class="manual-footer">
+                  <span class="muted tabular-nums">
+                    Atwater calculé : <strong class="kcal-inline">{{ previewAtwater | number: '1.0-0' }} kcal</strong>
+                  </span>
+                  <div class="manual-btns">
+                    <button tuiButton type="button" appearance="secondary-grayscale" size="s" (click)="manualEditOpen.set(false)">
+                      Annuler
+                    </button>
+                    <button tuiButton type="submit" appearance="primary" size="s" [disabled]="!manualDishName.trim()">
+                      Enregistrer
                     </button>
                   </div>
-
-                  <label>
-                    <span>Nom du plat</span>
-                    <input type="text" name="dishName" [(ngModel)]="manualDishName" required />
-                  </label>
-
-                  <div class="manual-row">
-                    <label>
-                      <span>Glucides (g)</span>
-                      <input type="number" min="0" step="0.5" name="carbs" [(ngModel)]="manualCarbs" />
-                    </label>
-                    <label>
-                      <span>Lipides (g)</span>
-                      <input type="number" min="0" step="0.5" name="fat" [(ngModel)]="manualFat" />
-                    </label>
-                    <label>
-                      <span>Protéines (g)</span>
-                      <input type="number" min="0" step="0.5" name="protein" [(ngModel)]="manualProtein" />
-                    </label>
-                  </div>
-
-                  <div class="manual-footer">
-                    <span class="muted tabular-nums">
-                      Atwater calculé : <strong class="kcal-inline">{{ previewAtwater | number: '1.0-0' }} kcal</strong>
-                    </span>
-                    <div class="manual-btns">
-                      <app-ui-button variant="secondary" size="sm" (pressed)="manualEditOpen.set(false)">
-                        Annuler
-                      </app-ui-button>
-                      <app-ui-button
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        [disabled]="!manualDishName.trim()"
-                      >
-                        Enregistrer
-                      </app-ui-button>
-                    </div>
-                  </div>
-                </form>
-              </app-ui-spotlight-card>
+                </div>
+              </form>
             </div>
           </div>
         }

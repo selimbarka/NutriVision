@@ -3,8 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { TuiButton, TuiIcon, TuiInput } from '@taiga-ui/core';
+import { TuiBadge, TuiProgress, TuiSegmented } from '@taiga-ui/kit';
+import { TuiCardLarge } from '@taiga-ui/layout';
 import { ChartConfiguration } from 'chart.js';
-import { LucideAngularModule } from 'lucide-angular';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 import {
@@ -18,19 +20,11 @@ import { ItadakiApiService } from '../../core/services/itadaki-api.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { WorkspaceStateService } from '../../core/services/workspace-state.service';
 import { formatHttpError } from '../../core/utils/http-error.util';
-import { MacroRingComponent } from '../../shared/components/macro-ring.component';
 import { SourceBadgeComponent } from '../../shared/components/source-badge.component';
-import { ITADAKI_ICONS } from '../../shared/ui/icons';
-import { UiAnimatedNumberComponent } from '../../shared/ui/ui-animated-number.component';
-import { UiButtonComponent } from '../../shared/ui/ui-button.component';
-import {
-  SegmentedTabItem,
-  UiSegmentedTabsComponent,
-} from '../../shared/ui/ui-segmented-tabs.component';
-import { UiSpotlightCardComponent } from '../../shared/ui/ui-spotlight-card.component';
 import { ProfileTdeeStudioComponent } from './profile-tdee-studio.component';
 
 type DashboardTab = 'overview' | 'gallery' | 'profile';
+const TAB_ORDER: DashboardTab[] = ['overview', 'gallery', 'profile'];
 
 @Component({
   selector: 'app-dashboard',
@@ -41,13 +35,14 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     FormsModule,
     RouterLink,
     BaseChartDirective,
-    LucideAngularModule,
+    TuiBadge,
+    TuiButton,
+    TuiCardLarge,
+    TuiIcon,
+    TuiProgress,
+    TuiSegmented,
+    TuiInput,
     SourceBadgeComponent,
-    MacroRingComponent,
-    UiButtonComponent,
-    UiSegmentedTabsComponent,
-    UiSpotlightCardComponent,
-    UiAnimatedNumberComponent,
     ProfileTdeeStudioComponent,
   ],
   providers: [provideCharts(withDefaultRegisterables())],
@@ -58,188 +53,212 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
           <h1>Dashboard & Suivi</h1>
           <p class="muted">Suivi journalier vs objectif TDEE, courbe 7 jours, galerie des repas et profil.</p>
         </div>
-        <app-ui-button variant="primary" size="md" [icon]="icons.Plus" routerLink="/chat">
+        <a tuiButton appearance="primary" size="m" iconStart="@tui.plus" routerLink="/chat">
           Nouveau scan
-        </app-ui-button>
+        </a>
       </header>
 
-      <app-ui-segmented-tabs [tabs]="tabItems()" [(active)]="activeTab" />
+      <!-- Taiga UI Official Segmented Control -->
+      <tui-segmented
+        size="m"
+        [activeItemIndex]="activeTabIndex()"
+        (activeItemIndexChange)="setTabByIndex($event)"
+        class="dash-segmented"
+      >
+        <button type="button">
+          <tui-icon icon="@tui.bar-chart" [style.font-size.rem]="0.95" />
+          Vue d'ensemble
+        </button>
+        <button type="button">
+          <tui-icon icon="@tui.image" [style.font-size.rem]="0.95" />
+          Galerie
+          <span tuiBadge size="s" appearance="neutral">{{ workspace.meals().length }}</span>
+        </button>
+        <button type="button">
+          <tui-icon icon="@tui.sliders" [style.font-size.rem]="0.95" />
+          Profil & TDEE
+        </button>
+      </tui-segmented>
 
       @if (loading()) {
-        <div class="card muted">Chargement du dashboard…</div>
+        <div tuiCardLarge appearance="floating" class="muted">Chargement du dashboard…</div>
       } @else if (error()) {
         <div class="alert-error" role="alert">{{ error() }}</div>
       } @else {
         @if (activeTab() === 'overview') {
           @if (dashboard(); as d) {
             <div class="stack">
-              <!-- Hero Today's Progress Card -->
-              <app-ui-spotlight-card tone="hero">
-                <section class="hero-progress-card">
-                  <div class="hero-left">
-                    <span class="hero-kicker">
-                      <span class="kicker-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-                      PROGRESSION DU JOUR
-                    </span>
-                    <div class="hero-kcal-big tabular-nums">
-                      <strong><app-ui-animated-number [value]="d.consumedCalories" /></strong>
-                      <span>/ {{ d.targets.targetCalories | number: '1.0-0' }} kcal</span>
-                    </div>
-                    <p class="hero-remaining tabular-nums">
-                      {{ d.remainingCalories | number: '1.0-0' }} kcal restantes · {{ todayMealCount() }} repas aujourd'hui
-                    </p>
-                    <div class="hero-meta-chips tabular-nums">
-                      <span>BMR {{ d.targets.bmr | number: '1.0-0' }} kcal</span>
-                      <span>TDEE {{ d.targets.tdee | number: '1.0-0' }} kcal</span>
-                    </div>
+              <!-- Taiga UI Official Hero Card -->
+              <section tuiCardLarge appearance="floating" class="hero-progress-card">
+                <div class="hero-left">
+                  <span tuiBadge size="s" appearance="positive">PROGRESSION DU JOUR</span>
+                  <div class="hero-kcal-big tabular-nums">
+                    <strong>{{ d.consumedCalories | number: '1.0-0' }}</strong>
+                    <span>/ {{ d.targets.targetCalories | number: '1.0-0' }} kcal</span>
                   </div>
+                  <p class="hero-remaining tabular-nums">
+                    {{ d.remainingCalories | number: '1.0-0' }} kcal restantes · {{ todayMealCount() }} repas aujourd'hui
+                  </p>
+                  <div class="hero-meta-chips tabular-nums">
+                    <span tuiBadge size="s" appearance="neutral">BMR {{ d.targets.bmr | number: '1.0-0' }} kcal</span>
+                    <span tuiBadge size="s" appearance="neutral">TDEE {{ d.targets.tdee | number: '1.0-0' }} kcal</span>
+                  </div>
+                </div>
 
-                  <div class="hero-ring-center">
-                    <app-macro-ring
-                      tone="kcal"
-                      [size]="148"
-                      [strokeWidth]="10"
-                      [percent]="pct(d.consumedCalories, d.targets.targetCalories)"
-                      [valueText]="pct(d.consumedCalories, d.targets.targetCalories) + '%'"
-                      subText="objectif"
+                <div class="hero-ring-center">
+                  <label tuiProgressLabel class="hero-progress-label">
+                    <strong class="tabular-nums ring-big-val">{{ pct(d.consumedCalories, d.targets.targetCalories) }}%</strong>
+                    <span class="ring-big-sub">objectif</span>
+                    <tui-progress-circle
+                      size="xxl"
+                      [max]="100"
+                      [value]="pct(d.consumedCalories, d.targets.targetCalories)"
+                      color="var(--primary)"
                     />
-                  </div>
+                  </label>
+                </div>
 
-                  <div class="hero-right">
-                    <div class="macro-bars">
-                      <div class="macro-row">
-                        <span class="macro-name protein">
-                          <lucide-angular [img]="icons.Flame" [size]="14" [strokeWidth]="2" />
-                          Protéines
-                        </span>
-                        <div class="bar"><div class="fill protein" [style.width.%]="pct(d.consumedProteinG, d.targets.targetProteinG)"></div></div>
-                        <span class="macro-nums tabular-nums">{{ d.consumedProteinG | number: '1.0-0' }} / {{ d.targets.targetProteinG | number: '1.0-0' }} g</span>
-                      </div>
-                      <div class="macro-row">
-                        <span class="macro-name carbs">
-                          <lucide-angular [img]="icons.Wheat" [size]="14" [strokeWidth]="2" />
-                          Glucides
-                        </span>
-                        <div class="bar"><div class="fill carbs" [style.width.%]="pct(d.consumedCarbsG, d.targets.targetCarbsG)"></div></div>
-                        <span class="macro-nums tabular-nums">{{ d.consumedCarbsG | number: '1.0-0' }} / {{ d.targets.targetCarbsG | number: '1.0-0' }} g</span>
-                      </div>
-                      <div class="macro-row">
-                        <span class="macro-name fat">
-                          <lucide-angular [img]="icons.Droplets" [size]="14" [strokeWidth]="2" />
-                          Lipides
-                        </span>
-                        <div class="bar"><div class="fill fat" [style.width.%]="pct(d.consumedFatG, d.targets.targetFatG)"></div></div>
-                        <span class="macro-nums tabular-nums">{{ d.consumedFatG | number: '1.0-0' }} / {{ d.targets.targetFatG | number: '1.0-0' }} g</span>
-                      </div>
+                <div class="hero-right">
+                  <div class="macro-bars">
+                    <div class="macro-row">
+                      <span class="macro-name protein">
+                        <tui-icon icon="@tui.flame" [style.font-size.rem]="0.9" />
+                        Protéines
+                      </span>
+                      <progress
+                        tuiProgressBar
+                        size="m"
+                        [max]="100"
+                        [value]="pct(d.consumedProteinG, d.targets.targetProteinG)"
+                        [style.color]="'var(--protein)'"
+                      ></progress>
+                      <span class="macro-nums tabular-nums">{{ d.consumedProteinG | number: '1.0-0' }} / {{ d.targets.targetProteinG | number: '1.0-0' }} g</span>
                     </div>
 
-                    <div class="hero-ctas">
-                      <app-ui-button
-                        variant="secondary"
-                        size="md"
-                        [fullWidth]="true"
-                        [icon]="icons.SlidersHorizontal"
-                        (pressed)="activeTab.set('profile')"
-                      >
-                        Ajuster TDEE
-                      </app-ui-button>
-                      <app-ui-button
-                        variant="primary"
-                        size="md"
-                        [fullWidth]="true"
-                        [icon]="icons.Camera"
-                        routerLink="/chat"
-                      >
-                        Scanner un plat
-                      </app-ui-button>
+                    <div class="macro-row">
+                      <span class="macro-name carbs">
+                        <tui-icon icon="@tui.wheat" [style.font-size.rem]="0.9" />
+                        Glucides
+                      </span>
+                      <progress
+                        tuiProgressBar
+                        size="m"
+                        [max]="100"
+                        [value]="pct(d.consumedCarbsG, d.targets.targetCarbsG)"
+                        [style.color]="'var(--carbs)'"
+                      ></progress>
+                      <span class="macro-nums tabular-nums">{{ d.consumedCarbsG | number: '1.0-0' }} / {{ d.targets.targetCarbsG | number: '1.0-0' }} g</span>
+                    </div>
+
+                    <div class="macro-row">
+                      <span class="macro-name fat">
+                        <tui-icon icon="@tui.droplets" [style.font-size.rem]="0.9" />
+                        Lipides
+                      </span>
+                      <progress
+                        tuiProgressBar
+                        size="m"
+                        [max]="100"
+                        [value]="pct(d.consumedFatG, d.targets.targetFatG)"
+                        [style.color]="'var(--fat)'"
+                      ></progress>
+                      <span class="macro-nums tabular-nums">{{ d.consumedFatG | number: '1.0-0' }} / {{ d.targets.targetFatG | number: '1.0-0' }} g</span>
+                    </div>
+                  </div>
+
+                  <div class="hero-ctas">
+                    <button
+                      tuiButton
+                      type="button"
+                      appearance="secondary-grayscale"
+                      size="m"
+                      iconStart="@tui.sliders"
+                      (click)="activeTab.set('profile')"
+                    >
+                      Ajuster TDEE
+                    </button>
+                    <a
+                      tuiButton
+                      appearance="primary"
+                      size="m"
+                      iconStart="@tui.camera"
+                      routerLink="/chat"
+                    >
+                      Scanner un plat
+                    </a>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 4 Taiga Progress Circles + Dernier repas -->
+              <section class="overview-split">
+                <section tuiCardLarge="compact" appearance="floating" class="rings-panel">
+                  <h2>Objectifs macros en anneaux</h2>
+                  <div class="dash-rings-grid">
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ d.consumedCalories | number: '1.0-0' }}</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="pct(d.consumedCalories, d.targets.targetCalories)" color="var(--primary)" />
+                      </label>
+                      <span class="ring-caption">Calories</span>
+                    </div>
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ d.consumedProteinG | number: '1.0-0' }}g</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="pct(d.consumedProteinG, d.targets.targetProteinG)" color="var(--protein)" />
+                      </label>
+                      <span class="ring-caption">Protéines</span>
+                    </div>
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ d.consumedCarbsG | number: '1.0-0' }}g</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="pct(d.consumedCarbsG, d.targets.targetCarbsG)" color="var(--carbs)" />
+                      </label>
+                      <span class="ring-caption">Glucides</span>
+                    </div>
+                    <div class="tui-ring-item">
+                      <label tuiProgressLabel>
+                        <strong class="tabular-nums">{{ d.consumedFatG | number: '1.0-0' }}g</strong>
+                        <tui-progress-circle size="xl" [max]="100" [value]="pct(d.consumedFatG, d.targets.targetFatG)" color="var(--fat)" />
+                      </label>
+                      <span class="ring-caption">Lipides</span>
                     </div>
                   </div>
                 </section>
-              </app-ui-spotlight-card>
-
-              <!-- 4 Anneaux objectifs + Dernier repas scanné -->
-              <section class="overview-split">
-                <app-ui-spotlight-card>
-                  <div class="panel-pad">
-                    <h2>Objectifs macros en anneaux</h2>
-                    <div class="dash-rings-grid">
-                      <app-macro-ring
-                        tone="kcal"
-                        [size]="86"
-                        [strokeWidth]="7"
-                        [percent]="pct(d.consumedCalories, d.targets.targetCalories)"
-                        [valueText]="(d.consumedCalories | number: '1.0-0') ?? '0'"
-                        subText="kcal"
-                        label="Calories"
-                      />
-                      <app-macro-ring
-                        tone="protein"
-                        [size]="86"
-                        [strokeWidth]="7"
-                        [percent]="pct(d.consumedProteinG, d.targets.targetProteinG)"
-                        [valueText]="((d.consumedProteinG | number: '1.0-0') ?? '0') + 'g'"
-                        [subText]="pct(d.consumedProteinG, d.targets.targetProteinG) + '%'"
-                        label="Protéines"
-                      />
-                      <app-macro-ring
-                        tone="carbs"
-                        [size]="86"
-                        [strokeWidth]="7"
-                        [percent]="pct(d.consumedCarbsG, d.targets.targetCarbsG)"
-                        [valueText]="((d.consumedCarbsG | number: '1.0-0') ?? '0') + 'g'"
-                        [subText]="pct(d.consumedCarbsG, d.targets.targetCarbsG) + '%'"
-                        label="Glucides"
-                      />
-                      <app-macro-ring
-                        tone="fat"
-                        [size]="86"
-                        [strokeWidth]="7"
-                        [percent]="pct(d.consumedFatG, d.targets.targetFatG)"
-                        [valueText]="((d.consumedFatG | number: '1.0-0') ?? '0') + 'g'"
-                        [subText]="pct(d.consumedFatG, d.targets.targetFatG) + '%'"
-                        label="Lipides"
-                      />
-                    </div>
-                  </div>
-                </app-ui-spotlight-card>
 
                 @if (workspace.meals()[0]; as latestMeal) {
                   @if (latestMeal.currentAnalysis; as latest) {
-                    <app-ui-spotlight-card [interactive]="true">
-                      <a class="latest-meal-card" [routerLink]="['/chat', latestMeal.id]">
-                        <div class="latest-thumb">
-                          <img [src]="latestMeal.imageUrl" [alt]="latest.dishName" />
+                    <a tuiCardLarge="compact" appearance="floating" class="latest-meal-card" [routerLink]="['/chat', latestMeal.id]">
+                      <div class="latest-thumb">
+                        <img [src]="latestMeal.imageUrl" [alt]="latest.dishName" />
+                      </div>
+                      <div class="latest-info">
+                        <span class="latest-kicker">DERNIER REPAS · {{ latestMeal.eatenAt | date: 'dd/MM · HH:mm' }}</span>
+                        <h3>{{ latest.dishName }}</h3>
+                        <p class="latest-kcal tabular-nums">{{ latest.calories | number: '1.0-0' }} kcal</p>
+                        <div class="latest-pills tabular-nums">
+                          <span class="protein"><strong>{{ latest.proteinG | number: '1.0-0' }}g</strong> Prot</span>
+                          <span class="carbs"><strong>{{ latest.carbsG | number: '1.0-0' }}g</strong> Gluc</span>
+                          <span class="fat"><strong>{{ latest.fatG | number: '1.0-0' }}g</strong> Lip</span>
                         </div>
-                        <div class="latest-info">
-                          <span class="latest-kicker">DERNIER REPAS · {{ latestMeal.eatenAt | date: 'dd/MM · HH:mm' }}</span>
-                          <h3>{{ latest.dishName }}</h3>
-                          <p class="latest-kcal tabular-nums">{{ latest.calories | number: '1.0-0' }} kcal</p>
-                          <div class="latest-pills tabular-nums">
-                            <span class="protein"><strong>{{ latest.proteinG | number: '1.0-0' }}g</strong> Prot</span>
-                            <span class="carbs"><strong>{{ latest.carbsG | number: '1.0-0' }}g</strong> Gluc</span>
-                            <span class="fat"><strong>{{ latest.fatG | number: '1.0-0' }}g</strong> Lip</span>
-                          </div>
-                        </div>
-                        <lucide-angular class="latest-chevron" [img]="icons.ChevronRight" [size]="20" [strokeWidth]="2" />
-                      </a>
-                    </app-ui-spotlight-card>
+                      </div>
+                      <tui-icon class="latest-chevron" icon="@tui.chevron-right" />
+                    </a>
                   }
                 }
               </section>
 
-              <app-ui-spotlight-card>
-                <section class="panel-pad">
-                  <h2>Évolution calorique sur 7 jours</h2>
-                  <div class="chart-wrap">
-                    <canvas
-                      baseChart
-                      [type]="'line'"
-                      [data]="chartData()"
-                      [options]="chartOptions()"
-                    ></canvas>
-                  </div>
-                </section>
-              </app-ui-spotlight-card>
+              <section tuiCardLarge="compact" appearance="floating">
+                <h2>Évolution calorique sur 7 jours</h2>
+                <div class="chart-wrap">
+                  <canvas
+                    baseChart
+                    [type]="'line'"
+                    [data]="chartData()"
+                    [options]="chartOptions()"
+                  ></canvas>
+                </div>
+              </section>
             </div>
           }
         }
@@ -247,74 +266,77 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         @if (activeTab() === 'gallery') {
           <section class="stack">
             <div class="search-bar">
-              <lucide-angular class="search-ico" [img]="icons.Search" [size]="16" [strokeWidth]="2" />
-              <input
-                type="search"
-                [ngModel]="searchQuery()"
-                (ngModelChange)="searchQuery.set($event)"
-                placeholder="Rechercher un plat dans l'historique…"
-              />
+              <tui-textfield iconStart="@tui.search">
+                <input
+                  tuiInput
+                  type="search"
+                  [ngModel]="searchQuery()"
+                  (ngModelChange)="searchQuery.set($event)"
+                  placeholder="Rechercher un plat dans l'historique…"
+                />
+              </tui-textfield>
             </div>
 
             @if (filteredMeals().length === 0) {
-              <div class="card empty">
+              <div tuiCardLarge appearance="floating" class="empty">
                 <p class="muted">Aucun repas correspondant.</p>
-                <app-ui-button variant="primary" size="md" [icon]="icons.Camera" routerLink="/chat">
+                <a tuiButton appearance="primary" size="m" iconStart="@tui.camera" routerLink="/chat">
                   Scanner un plat
-                </app-ui-button>
+                </a>
               </div>
             } @else {
               <div class="gallery-grid">
                 @for (meal of filteredMeals(); track meal.id) {
                   @let a = meal.currentAnalysis;
-                  <app-ui-spotlight-card [interactive]="true">
-                    <article class="meal-card">
-                      <a class="thumb" [routerLink]="['/chat', meal.id]">
-                        <img [src]="meal.imageUrl" [alt]="a?.dishName ?? 'Repas'" loading="lazy" />
-                        @if (meal.versionsCount > 1) {
-                          <span class="ver-pill">{{ meal.versionsCount }} versions</span>
-                        }
-                      </a>
-                      <div class="meal-body">
-                        <div class="meal-meta">
-                          <time class="muted tiny">{{ meal.eatenAt | date: 'dd/MM/yyyy · HH:mm' }}</time>
-                          @if (a) {
-                            <app-source-badge [source]="a.source" />
-                          }
-                        </div>
-                        <a class="meal-name" [routerLink]="['/chat', meal.id]">
-                          {{ a?.dishName ?? 'Repas #' + meal.id }}
-                        </a>
+                  <article tuiCardLarge="compact" appearance="floating" class="meal-card">
+                    <a class="thumb" [routerLink]="['/chat', meal.id]">
+                      <img [src]="meal.imageUrl" [alt]="a?.dishName ?? 'Repas'" loading="lazy" />
+                      @if (meal.versionsCount > 1) {
+                        <span class="ver-pill">{{ meal.versionsCount }} versions</span>
+                      }
+                    </a>
+                    <div class="meal-body">
+                      <div class="meal-meta">
+                        <time class="muted tiny">{{ meal.eatenAt | date: 'dd/MM/yyyy · HH:mm' }}</time>
                         @if (a) {
-                          <div class="meal-macros tabular-nums">
-                            <strong class="primary">{{ a.calories | number: '1.0-0' }} kcal</strong>
-                            <span>P {{ a.proteinG | number: '1.0-0' }}g</span>
-                            <span>G {{ a.carbsG | number: '1.0-0' }}g</span>
-                            <span>L {{ a.fatG | number: '1.0-0' }}g</span>
-                          </div>
+                          <app-source-badge [source]="a.source" />
                         }
-                        <div class="meal-actions">
-                          <app-ui-button
-                            variant="secondary"
-                            size="sm"
-                            [icon]="icons.MessageSquare"
-                            [routerLink]="['/chat', meal.id]"
-                          >
-                            Ouvrir
-                          </app-ui-button>
-                          <app-ui-button
-                            variant="danger"
-                            size="sm"
-                            [icon]="icons.Trash2"
-                            [disabled]="deletingId() === meal.id"
-                            (pressed)="deleteMeal(meal.id)"
-                          >
-                            Supprimer
-                          </app-ui-button>
-                        </div>
                       </div>
-                    </article>
-                  </app-ui-spotlight-card>
+                      <a class="meal-name" [routerLink]="['/chat', meal.id]">
+                        {{ a?.dishName ?? 'Repas #' + meal.id }}
+                      </a>
+                      @if (a) {
+                        <div class="meal-macros tabular-nums">
+                          <strong class="primary">{{ a.calories | number: '1.0-0' }} kcal</strong>
+                          <span>P {{ a.proteinG | number: '1.0-0' }}g</span>
+                          <span>G {{ a.carbsG | number: '1.0-0' }}g</span>
+                          <span>L {{ a.fatG | number: '1.0-0' }}g</span>
+                        </div>
+                      }
+                      <div class="meal-actions">
+                        <a
+                          tuiButton
+                          appearance="secondary-grayscale"
+                          size="s"
+                          iconStart="@tui.message-square"
+                          [routerLink]="['/chat', meal.id]"
+                        >
+                          Ouvrir
+                        </a>
+                        <button
+                          tuiButton
+                          type="button"
+                          appearance="destructive"
+                          size="s"
+                          iconStart="@tui.trash-2"
+                          [disabled]="deletingId() === meal.id"
+                          (click)="deleteMeal(meal.id)"
+                        >
+                          Supprimer
+                        </button>
+                      </div>
+                    </div>
+                  </article>
                 }
               </div>
             }
@@ -364,6 +386,10 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         font-size: 0.9rem;
       }
     }
+    .dash-segmented {
+      width: fit-content;
+      max-width: 100%;
+    }
     .stack {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -373,27 +399,18 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         min-width: 0;
       }
     }
-    .panel-pad {
-      padding: 1.35rem 1.45rem;
-    }
     h2 {
       margin: 0 0 1rem;
       font-size: 1.1rem;
       font-weight: 700;
     }
-    .sub {
-      margin: -0.6rem 0 1.25rem;
-      font-size: 0.88rem;
-    }
 
-    /* Hero Today's Progress Card */
     .hero-progress-card {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) auto minmax(0, 1.25fr);
       align-items: center;
       gap: 1.5rem;
-      padding: 1.55rem 1.65rem;
-      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fadeSlideUp 0.35s ease both;
 
       > * {
         min-width: 0;
@@ -407,35 +424,12 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     .hero-left {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-    }
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 0.45rem;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--primary-text);
 
       @media (max-width: 860px) {
-        justify-content: center;
+        align-items: center;
       }
-    }
-    .kicker-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 11px;
-
-      i {
-        width: 3px;
-        border-radius: 2px;
-        background: var(--primary);
-      }
-      i:nth-child(1) { height: 5px; }
-      i:nth-child(2) { height: 8px; }
-      i:nth-child(3) { height: 11px; }
     }
     .hero-kcal-big {
       display: flex;
@@ -443,16 +437,10 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       gap: 0.45rem;
       flex-wrap: wrap;
 
-      @media (max-width: 860px) {
-        justify-content: center;
-      }
-
       strong {
-        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-        font-size: 2.45rem;
+        font-size: 2.4rem;
         font-weight: 800;
         line-height: 1.05;
-        letter-spacing: -0.04em;
         color: var(--primary);
       }
       span {
@@ -470,34 +458,32 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       display: flex;
       gap: 0.45rem;
       flex-wrap: wrap;
-      margin-top: 0.25rem;
-
-      @media (max-width: 860px) {
-        justify-content: center;
-      }
-
-      span {
-        padding: 0.22rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.73rem;
-        font-weight: 600;
-        background: var(--surface-subtle);
-        border: 1px solid var(--border);
-        color: var(--text-muted);
-      }
+      margin-top: 0.15rem;
     }
     .hero-ring-center {
       display: flex;
       justify-content: center;
     }
+    .hero-progress-label {
+      --tui-thickness: 0.65rem;
+    }
+    .ring-big-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .ring-big-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
     .hero-right {
       display: flex;
       flex-direction: column;
-      gap: 1.05rem;
+      gap: 1.1rem;
     }
     .macro-bars {
       display: grid;
-      gap: 0.72rem;
+      gap: 0.75rem;
     }
     .macro-row {
       display: grid;
@@ -528,11 +514,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.65rem;
-
-      app-ui-button {
-        display: flex;
-        width: 100%;
-      }
     }
 
     .overview-split {
@@ -558,17 +539,28 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+    .tui-ring-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .ring-caption {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
     .latest-meal-card {
       height: 100%;
       display: flex;
+      flex-direction: row;
       align-items: center;
       gap: 1rem;
-      padding: 1.25rem 1.35rem;
     }
     .latest-thumb {
       width: 92px;
       height: 92px;
-      border-radius: 16px;
+      border-radius: 0.85rem;
       overflow: hidden;
       flex-shrink: 0;
       border: 1px solid var(--border);
@@ -628,60 +620,17 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     .tiny {
       font-size: 0.78rem;
     }
-    .bar {
-      height: 8px;
-      border-radius: 999px;
-      background: var(--surface-hover);
-      overflow: hidden;
-    }
-    .fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-
-      &.carbs {
-        background: linear-gradient(90deg, #fbbf24, #f97316);
-      }
-      &.fat {
-        background: linear-gradient(90deg, #38bdf8, #818cf8);
-      }
-      &.protein {
-        background: linear-gradient(90deg, #fb7185, #f97316);
-      }
-    }
     .chart-wrap {
       height: 290px;
       position: relative;
     }
 
-    /* Search & Gallery */
     .search-bar {
-      position: relative;
-      max-width: 420px;
+      max-width: 460px;
       width: 100%;
 
-      .search-ico {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-muted);
-        pointer-events: none;
-      }
-
-      input {
+      tui-textfield {
         width: 100%;
-        padding: 0.68rem 0.95rem 0.68rem 2.55rem;
-        border-radius: 13px;
-        border: 1px solid var(--border-strong);
-        background: var(--surface);
-        outline: none;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-        &:focus {
-          border-color: var(--accent);
-          box-shadow: 0 0 0 3px var(--accent-soft);
-        }
       }
     }
     .gallery-grid {
@@ -690,7 +639,8 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       gap: 1.1rem;
     }
     .meal-card {
-      height: 100%;
+      padding: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
     }
@@ -706,11 +656,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         height: 100%;
         object-fit: cover;
         display: block;
-        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      &:hover img {
-        transform: scale(1.04);
       }
     }
     .ver-pill {
@@ -722,7 +667,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       font-size: 0.72rem;
       font-weight: 600;
       background: rgba(9, 10, 13, 0.8);
-      backdrop-filter: blur(6px);
       color: #fff;
     }
     .meal-body {
@@ -739,14 +683,8 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       gap: 0.5rem;
     }
     .meal-name {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
       font-weight: 700;
       font-size: 1rem;
-      transition: color 0.15s ease;
-
-      &:hover {
-        color: var(--accent);
-      }
     }
     .meal-macros {
       display: flex;
@@ -779,13 +717,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       .dash-header h1 {
         font-size: 1.35rem;
       }
-      .panel-pad {
-        padding: 1.05rem;
-      }
-      .hero-progress-card {
-        padding: 1.15rem 1rem;
-        gap: 1.1rem;
-      }
       .hero-kcal-big strong {
         font-size: 1.9rem;
       }
@@ -796,10 +727,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         grid-template-columns: 84px minmax(0, 1fr) 72px;
         gap: 0.4rem;
       }
-      .latest-meal-card {
-        padding: 0.95rem;
-        gap: 0.75rem;
-      }
       .latest-thumb {
         width: 66px;
         height: 66px;
@@ -809,10 +736,6 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       }
       .search-bar {
         max-width: 100%;
-
-        input {
-          font-size: 16px;
-        }
       }
       .gallery-grid {
         grid-template-columns: 1fr;
@@ -824,9 +747,10 @@ export class DashboardComponent implements OnInit {
   private readonly api = inject(ItadakiApiService);
   private readonly themeService = inject(ThemeService);
   readonly workspace = inject(WorkspaceStateService);
-  readonly icons = ITADAKI_ICONS;
 
   readonly activeTab = signal<DashboardTab>('overview');
+  readonly activeTabIndex = computed(() => TAB_ORDER.indexOf(this.activeTab()));
+
   readonly dashboard = signal<Dashboard | null>(null);
   readonly loading = signal(true);
   readonly savingProfile = signal(false);
@@ -834,12 +758,6 @@ export class DashboardComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly profileMessage = signal<string | null>(null);
   readonly searchQuery = signal('');
-
-  readonly tabItems = computed<SegmentedTabItem<DashboardTab>[]>(() => [
-    { id: 'overview', label: "Vue d'ensemble", icon: this.icons.BarChart3 },
-    { id: 'gallery', label: 'Galerie', icon: this.icons.Image, badge: this.workspace.meals().length },
-    { id: 'profile', label: 'Profil & TDEE', icon: this.icons.SlidersHorizontal },
-  ]);
 
   form: UpdateProfileRequest = {
     name: 'Utilisateur Itadaki',
@@ -866,7 +784,7 @@ export class DashboardComponent implements OnInit {
   readonly chartOptions = computed<ChartConfiguration<'line'>['options']>(() => {
     const dark = this.themeService.theme() === 'dark';
     const tickColor = dark ? '#94a3b8' : '#5c6d61';
-    const gridColor = dark ? 'rgba(255,255,255,0.07)' : 'rgba(92,68,42,0.08)';
+    const gridColor = dark ? 'rgba(255,255,255,0.07)' : 'rgba(27,31,59,0.08)';
     return {
       responsive: true,
       maintainAspectRatio: false,
@@ -922,6 +840,13 @@ export class DashboardComponent implements OnInit {
       ],
     };
   });
+
+  setTabByIndex(idx: number): void {
+    const next = TAB_ORDER[idx];
+    if (next) {
+      this.activeTab.set(next);
+    }
+  }
 
   ngOnInit(): void {
     this.loadData();

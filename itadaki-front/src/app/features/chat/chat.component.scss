@@ -481,8 +481,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   justify-items: center;
-  padding: 0.6rem 0.4rem;
-  border-radius: 14px;
+  padding: 0.85rem 0.5rem;
+  border-radius: 0.85rem;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
 
@@ -490,6 +490,19 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.85rem;
   }
+}
+
+.tui-ring-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ring-caption {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .analysis-head {
@@ -595,7 +608,7 @@
   font-size: 0.87rem;
   border-left: 3px solid var(--accent);
 
-  lucide-angular {
+  tui-icon {
     color: var(--accent);
     flex-shrink: 0;
     margin-top: 2px;
