@@ -143,7 +143,7 @@ public class GroqCoachAdapter implements AiCoachPort {
                     .user(budgetPrompt)
                     .tools(calculatorTool);
             if (!mcpCallbacks.isEmpty()) {
-                spec = spec.toolCallbacks(mcpCallbacks);
+                spec = spec.toolCallbacks(mcpCallbacks.toArray(ToolCallback[]::new));
             }
             return spec.call().content();
         } catch (RuntimeException e) {
@@ -167,7 +167,7 @@ public class GroqCoachAdapter implements AiCoachPort {
         }
     }
 
-    private List<ToolCallback> collectReadOnlyMcpCallbacks() {
+    List<ToolCallback> collectReadOnlyMcpCallbacks() {
         List<ToolCallback> callbacks = new ArrayList<>();
         mcpProviders.orderedStream().forEach(provider -> {
             try {

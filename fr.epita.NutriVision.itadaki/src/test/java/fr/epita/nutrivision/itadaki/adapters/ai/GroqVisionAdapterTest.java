@@ -54,7 +54,7 @@ class GroqVisionAdapterTest {
                 ```
                 """;
 
-        var result = adapter.analyzeImage(sampleImage);
+        var result = adapter.analyzeImage(sampleImage, null);
 
         assertThat(result.dishName()).isEqualTo("Poke Bowl Saumon");
         assertThat(result.ingredients()).hasSize(2);
@@ -93,8 +93,44 @@ class GroqVisionAdapterTest {
     @Test
     void throwsAiAnalysisExceptionOnNonJsonReply() {
         fakeResponse = "Désolé, impossible d'analyser.";
-        assertThatThrownBy(() -> adapter.analyzeImage(sampleImage))
+        assertThatThrownBy(() -> adapter.analyzeImage(sampleImage, null))
                 .isInstanceOf(AiAnalysisException.class);
+    }
+
+    @Test
+    void rejectsBlankDishNameAndSanitizesNegativeMacros() {
+        fakeResponse = """
+                {
+                  "dishName": "   ",
+                  "ingredients": [],
+                  "carbsG": 10,
+                  "fatG": 5,
+                  "proteinG": 5,
+                  "healthTip": "Ok"
+                }
+                """;
+        assertThatThrownBy(() -> adapter.analyzeImage(sampleImage, null))
+                .isInstanceOf(AiAnalysisException.class);
+
+        fakeResponse = """
+                {
+                  "dishName": "Soupe maison",
+                  "ingredients": [
+                    {"name": "Légumes", "quantityGrams": -10, "carbsG": -5, "fatG": 2, "proteinG": 3},
+                    {"name": "  ", "quantityGrams": 50, "carbsG": 10, "fatG": 1, "proteinG": 1}
+                  ],
+                  "carbsG": -1,
+                  "fatG": 2,
+                  "proteinG": 3,
+                  "healthTip": ""
+                }
+                """;
+        var result = adapter.analyzeImage(sampleImage, "   ");
+        assertThat(result.dishName()).isEqualTo("Soupe maison");
+        assertThat(result.ingredients()).hasSize(1);
+        assertThat(result.ingredients().getFirst().quantityGrams()).isEqualTo(0.0);
+        assertThat(result.macros()).isEqualTo(new Macros(0.0, 2.0, 3.0));
+        assertThat(result.healthTip()).contains("équilibrer");
     }
 
     @Test

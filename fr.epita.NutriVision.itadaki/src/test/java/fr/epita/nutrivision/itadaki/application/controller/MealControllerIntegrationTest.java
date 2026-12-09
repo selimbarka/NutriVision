@@ -159,7 +159,13 @@ class MealControllerIntegrationTest {
                 .andExpect(jsonPath("$.source").value("USER_MANUAL"))
                 .andExpect(jsonPath("$.calories").value(350.0));
 
-        // 5. Détail contient les 3 versions ordonnées v3 -> v2 -> v1
+        // 5. Détail contient les 3 versions ordonnées v3 -> v2 -> v1 + liste GET /api/meals
+        mvc.perform(get("/api/meals"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(mealId))
+                .andExpect(jsonPath("$[0].versionsCount").value(3))
+                .andExpect(jsonPath("$[0].currentAnalysis.dishName").value("Risotto aux champignons maison"));
+
         mvc.perform(get("/api/meals/{id}", mealId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.currentAnalysis.version").value(3))
@@ -199,6 +205,14 @@ class MealControllerIntegrationTest {
         mvc.perform(post("/api/meals/99999/reanalyze")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"feedback\": \"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(post("/api/meals/99999/reanalyze")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{invalid json"))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(multipart("/api/meals"))
                 .andExpect(status().isBadRequest());
     }
 
