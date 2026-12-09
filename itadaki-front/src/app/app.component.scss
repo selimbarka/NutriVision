@@ -281,11 +281,12 @@
 .theme-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
-  padding: 0.56rem 0.78rem;
-  border-radius: 11px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  padding: 0.54rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.03);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -294,7 +295,7 @@
 
   &:hover {
     background: var(--surface-hover);
-    border-color: var(--border-strong);
+    border-color: var(--text-muted);
     color: var(--text);
   }
 }

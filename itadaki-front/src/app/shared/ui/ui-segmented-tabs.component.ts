@@ -68,7 +68,7 @@ export interface SegmentedTabItem<T extends string = string> {
       align-items: center;
       gap: 2px;
       padding: 4px;
-      border-radius: 15px;
+      border-radius: 999px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       max-width: 100%;
@@ -85,10 +85,9 @@ export interface SegmentedTabItem<T extends string = string> {
       top: 4px;
       bottom: 4px;
       left: 0;
-      border-radius: 11px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      background: var(--btn-primary-bg);
+      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.28);
       opacity: 0;
       pointer-events: none;
       transition:
@@ -99,10 +98,6 @@ export interface SegmentedTabItem<T extends string = string> {
       &.ready {
         opacity: 1;
       }
-
-      [data-theme='light'] & {
-        box-shadow: 0 3px 10px -3px rgba(92, 68, 42, 0.16);
-      }
     }
 
     .seg-tab {
@@ -111,9 +106,9 @@ export interface SegmentedTabItem<T extends string = string> {
       display: inline-flex;
       align-items: center;
       gap: 0.42rem;
-      padding: 0.48rem 0.9rem;
+      padding: 0.48rem 0.98rem;
       border: none;
-      border-radius: 11px;
+      border-radius: 999px;
       background: transparent;
       color: var(--text-muted);
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
@@ -129,7 +124,12 @@ export interface SegmentedTabItem<T extends string = string> {
       }
 
       &.active {
-        color: var(--text);
+        color: var(--btn-primary-fg);
+
+        .seg-badge {
+          background: color-mix(in srgb, var(--btn-primary-fg) 16%, transparent);
+          color: var(--btn-primary-fg);
+        }
       }
     }
 

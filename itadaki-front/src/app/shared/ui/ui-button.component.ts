@@ -30,7 +30,6 @@ export type UiButtonSize = 'sm' | 'md' | 'lg';
         [class]="'ui-btn variant-' + variant() + ' size-' + size() + (fullWidth() ? ' full' : '')"
         (click)="onPress($event)"
       >
-        <span class="sheen" aria-hidden="true"></span>
         @if (icon(); as ic) {
           <lucide-angular class="btn-ico left" [img]="ic" [size]="iconSize()" [strokeWidth]="1.9" />
         }
@@ -48,7 +47,6 @@ export type UiButtonSize = 'sm' | 'md' | 'lg';
         [class]="'ui-btn variant-' + variant() + ' size-' + size() + (fullWidth() ? ' full' : '')"
         (click)="onPress($event)"
       >
-        <span class="sheen" aria-hidden="true"></span>
         @if (icon(); as ic) {
           <lucide-angular class="btn-ico left" [img]="ic" [size]="iconSize()" [strokeWidth]="1.9" />
         }
@@ -76,20 +74,20 @@ export type UiButtonSize = 'sm' | 'md' | 'lg';
       align-items: center;
       justify-content: center;
       gap: 0.48rem;
-      border-radius: 13px;
+      border-radius: 999px;
       border: 1px solid transparent;
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
       text-decoration: none;
       transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
+        background 0.18s ease,
+        border-color 0.18s ease,
         box-shadow 0.22s ease,
-        color 0.2s ease,
+        color 0.18s ease,
         transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 
       &.full {
@@ -97,40 +95,27 @@ export type UiButtonSize = 'sm' | 'md' | 'lg';
       }
 
       &:disabled {
-        opacity: 0.48;
+        opacity: 0.42;
         cursor: not-allowed;
         pointer-events: none;
       }
 
       &:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 3px var(--accent-soft);
+        box-shadow: 0 0 0 3px var(--btn-focus-ring);
       }
 
       &:hover:not(:disabled) {
         transform: translateY(-1px);
 
-        .sheen {
-          transform: translateX(130%) skewX(-20deg);
-        }
         .btn-ico.right {
           transform: translateX(3px);
         }
       }
 
       &:active:not(:disabled) {
-        transform: translateY(0) scale(0.975);
+        transform: translateY(0) scale(0.97);
       }
-    }
-
-    .sheen {
-      position: absolute;
-      inset: 0 auto 0 -60%;
-      width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-      transform: translateX(-100%) skewX(-20deg);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
     }
 
     .btn-ico {
@@ -148,60 +133,52 @@ export type UiButtonSize = 'sm' | 'md' | 'lg';
 
     /* Sizes */
     .size-sm {
-      padding: 0.42rem 0.82rem;
+      padding: 0.44rem 0.92rem;
       font-size: 0.8rem;
-      border-radius: 10px;
     }
     .size-md {
-      padding: 0.62rem 1.15rem;
-      font-size: 0.87rem;
-      border-radius: 13px;
+      padding: 0.62rem 1.25rem;
+      font-size: 0.86rem;
     }
     .size-lg {
-      padding: 0.78rem 1.4rem;
-      font-size: 0.94rem;
-      border-radius: 15px;
+      padding: 0.78rem 1.55rem;
+      font-size: 0.92rem;
     }
 
-    /* Variants */
+    /* Variants — Minimal High-Contrast Pill (Apple / Vercel / OpenAI) */
     .variant-primary {
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.3),
-        0 8px 22px -6px rgba(249, 115, 22, 0.55);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      border-color: var(--btn-primary-bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 
       &:hover:not(:disabled) {
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.38),
-          0 12px 28px -6px rgba(249, 115, 22, 0.68);
+        background: var(--btn-primary-hover);
+        border-color: var(--btn-primary-hover);
+        box-shadow: var(--btn-primary-shadow);
       }
     }
 
     .variant-sage {
-      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-      color: #052014;
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 8px 22px -6px rgba(52, 211, 153, 0.48);
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border-color: rgba(52, 211, 153, 0.32);
 
-      [data-theme='light'] & {
-        color: #ffffff;
+      &:hover:not(:disabled) {
+        background: rgba(52, 211, 153, 0.22);
+        border-color: rgba(52, 211, 153, 0.55);
       }
     }
 
     .variant-secondary {
-      background: var(--surface-subtle);
+      background: var(--btn-secondary-bg);
       color: var(--text);
       border-color: var(--border-strong);
-      backdrop-filter: blur(10px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
 
       &:hover:not(:disabled) {
-        background: var(--surface-hover);
-        border-color: rgba(249, 115, 22, 0.38);
+        background: var(--btn-secondary-hover);
+        border-color: var(--btn-secondary-hover-border);
       }
     }
 
@@ -217,14 +194,13 @@ export type UiButtonSize = 'sm' | 'md' | 'lg';
     }
 
     .variant-danger {
-      background: var(--rose-soft);
+      background: transparent;
       color: var(--rose);
-      border-color: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.28);
 
       &:hover:not(:disabled) {
-        background: var(--danger);
-        color: #ffffff;
-        box-shadow: 0 8px 18px -6px rgba(239, 68, 68, 0.45);
+        background: var(--rose-soft);
+        border-color: rgba(239, 68, 68, 0.55);
       }
     }
   `,
