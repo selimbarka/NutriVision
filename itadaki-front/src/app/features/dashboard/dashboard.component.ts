@@ -17,6 +17,7 @@ import { ItadakiApiService } from '../../core/services/itadaki-api.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { WorkspaceStateService } from '../../core/services/workspace-state.service';
 import { formatHttpError } from '../../core/utils/http-error.util';
+import { MacroRingComponent } from '../../shared/components/macro-ring.component';
 import { SourceBadgeComponent } from '../../shared/components/source-badge.component';
 
 type DashboardTab = 'overview' | 'gallery' | 'profile';
@@ -24,7 +25,15 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, BaseChartDirective, SourceBadgeComponent],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    FormsModule,
+    RouterLink,
+    BaseChartDirective,
+    SourceBadgeComponent,
+    MacroRingComponent,
+  ],
   providers: [provideCharts(withDefaultRegisterables())],
   template: `
     <div class="dash-page">
@@ -74,64 +83,131 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         @if (activeTab() === 'overview') {
           @if (dashboard(); as d) {
             <div class="stack">
-              <section class="kpi-grid">
-                <div class="card kpi">
-                  <span class="kpi-label">Consommé aujourd'hui</span>
-                  <strong class="kpi-val primary">{{ d.consumedCalories | number: '1.0-0' }} kcal</strong>
-                  <span class="muted tiny">{{ todayMealCount() }} repas enregistré(s)</span>
+              <!-- Hero Today's Progress Card (Circular Glow Ring + Luminous Macro Bars) -->
+              <section class="card hero-progress-card">
+                <div class="hero-left">
+                  <span class="hero-kicker">
+                    <span class="kicker-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                    PROGRESSION DU JOUR
+                  </span>
+                  <div class="hero-kcal-big">
+                    <strong>{{ d.consumedCalories | number: '1.0-0' }}</strong>
+                    <span>/ {{ d.targets.targetCalories | number: '1.0-0' }} kcal</span>
+                  </div>
+                  <p class="hero-remaining">
+                    {{ d.remainingCalories | number: '1.0-0' }} kcal restantes · {{ todayMealCount() }} repas aujourd'hui
+                  </p>
+                  <div class="hero-meta-chips">
+                    <span>BMR {{ d.targets.bmr | number: '1.0-0' }} kcal</span>
+                    <span>TDEE {{ d.targets.tdee | number: '1.0-0' }} kcal</span>
+                  </div>
                 </div>
-                <div class="card kpi">
-                  <span class="kpi-label">Budget restant</span>
-                  <strong class="kpi-val">{{ d.remainingCalories | number: '1.0-0' }} kcal</strong>
-                  <span class="muted tiny">Objectif {{ d.targets.targetCalories | number: '1.0-0' }} kcal</span>
+
+                <div class="hero-ring-center">
+                  <app-macro-ring
+                    tone="kcal"
+                    [size]="148"
+                    [strokeWidth]="10"
+                    [percent]="pct(d.consumedCalories, d.targets.targetCalories)"
+                    [valueText]="pct(d.consumedCalories, d.targets.targetCalories) + '%'"
+                    subText="objectif"
+                  />
                 </div>
-                <div class="card kpi">
-                  <span class="kpi-label">Métabolisme (BMR)</span>
-                  <strong class="kpi-val">{{ d.targets.bmr | number: '1.0-0' }} kcal</strong>
-                  <span class="muted tiny">Mifflin-St Jeor</span>
-                </div>
-                <div class="card kpi">
-                  <span class="kpi-label">TDEE estimé</span>
-                  <strong class="kpi-val">{{ d.targets.tdee | number: '1.0-0' }} kcal</strong>
-                  <span class="muted tiny">Dépense totale / jour</span>
+
+                <div class="hero-right">
+                  <div class="macro-bars">
+                    <div class="macro-row">
+                      <span class="macro-name protein">Protéines</span>
+                      <div class="bar"><div class="fill protein" [style.width.%]="pct(d.consumedProteinG, d.targets.targetProteinG)"></div></div>
+                      <span class="macro-nums">{{ d.consumedProteinG | number: '1.0-0' }} / {{ d.targets.targetProteinG | number: '1.0-0' }} g</span>
+                    </div>
+                    <div class="macro-row">
+                      <span class="macro-name carbs">Glucides</span>
+                      <div class="bar"><div class="fill carbs" [style.width.%]="pct(d.consumedCarbsG, d.targets.targetCarbsG)"></div></div>
+                      <span class="macro-nums">{{ d.consumedCarbsG | number: '1.0-0' }} / {{ d.targets.targetCarbsG | number: '1.0-0' }} g</span>
+                    </div>
+                    <div class="macro-row">
+                      <span class="macro-name fat">Lipides</span>
+                      <div class="bar"><div class="fill fat" [style.width.%]="pct(d.consumedFatG, d.targets.targetFatG)"></div></div>
+                      <span class="macro-nums">{{ d.consumedFatG | number: '1.0-0' }} / {{ d.targets.targetFatG | number: '1.0-0' }} g</span>
+                    </div>
+                  </div>
+
+                  <div class="hero-ctas">
+                    <button type="button" class="btn btn-secondary" (click)="activeTab.set('profile')">
+                      ⚙️ Ajuster TDEE
+                    </button>
+                    <a class="btn btn-primary glow-cta" routerLink="/chat">
+                      📷 Scanner un plat
+                    </a>
+                  </div>
                 </div>
               </section>
 
-              <section class="card">
-                <h2>Jauges du jour</h2>
-                <div class="gauges">
-                  <div class="gauge">
-                    <div class="gauge-top">
-                      <span>Calories</span>
-                      <strong>{{ d.consumedCalories | number: '1.0-0' }} / {{ d.targets.targetCalories | number: '1.0-0' }} kcal</strong>
-                    </div>
-                    <div class="bar"><div class="fill kcal" [style.width.%]="pct(d.consumedCalories, d.targets.targetCalories)"></div></div>
-                  </div>
-
-                  <div class="gauge">
-                    <div class="gauge-top">
-                      <span>Glucides</span>
-                      <strong>{{ d.consumedCarbsG | number: '1.0-0' }} / {{ d.targets.targetCarbsG | number: '1.0-0' }} g</strong>
-                    </div>
-                    <div class="bar"><div class="fill carbs" [style.width.%]="pct(d.consumedCarbsG, d.targets.targetCarbsG)"></div></div>
-                  </div>
-
-                  <div class="gauge">
-                    <div class="gauge-top">
-                      <span>Lipides</span>
-                      <strong>{{ d.consumedFatG | number: '1.0-0' }} / {{ d.targets.targetFatG | number: '1.0-0' }} g</strong>
-                    </div>
-                    <div class="bar"><div class="fill fat" [style.width.%]="pct(d.consumedFatG, d.targets.targetFatG)"></div></div>
-                  </div>
-
-                  <div class="gauge">
-                    <div class="gauge-top">
-                      <span>Protéines</span>
-                      <strong>{{ d.consumedProteinG | number: '1.0-0' }} / {{ d.targets.targetProteinG | number: '1.0-0' }} g</strong>
-                    </div>
-                    <div class="bar"><div class="fill protein" [style.width.%]="pct(d.consumedProteinG, d.targets.targetProteinG)"></div></div>
+              <!-- 4 Anneaux circulaires de répartition + Dernier repas scanné -->
+              <section class="overview-split">
+                <div class="card rings-panel">
+                  <h2>Objectifs macros en anneaux</h2>
+                  <div class="dash-rings-grid">
+                    <app-macro-ring
+                      tone="kcal"
+                      [size]="86"
+                      [strokeWidth]="7"
+                      [percent]="pct(d.consumedCalories, d.targets.targetCalories)"
+                      [valueText]="(d.consumedCalories | number: '1.0-0') ?? '0'"
+                      subText="kcal"
+                      label="Calories"
+                    />
+                    <app-macro-ring
+                      tone="protein"
+                      [size]="86"
+                      [strokeWidth]="7"
+                      [percent]="pct(d.consumedProteinG, d.targets.targetProteinG)"
+                      [valueText]="((d.consumedProteinG | number: '1.0-0') ?? '0') + 'g'"
+                      [subText]="pct(d.consumedProteinG, d.targets.targetProteinG) + '%'"
+                      label="Protéines"
+                    />
+                    <app-macro-ring
+                      tone="carbs"
+                      [size]="86"
+                      [strokeWidth]="7"
+                      [percent]="pct(d.consumedCarbsG, d.targets.targetCarbsG)"
+                      [valueText]="((d.consumedCarbsG | number: '1.0-0') ?? '0') + 'g'"
+                      [subText]="pct(d.consumedCarbsG, d.targets.targetCarbsG) + '%'"
+                      label="Glucides"
+                    />
+                    <app-macro-ring
+                      tone="fat"
+                      [size]="86"
+                      [strokeWidth]="7"
+                      [percent]="pct(d.consumedFatG, d.targets.targetFatG)"
+                      [valueText]="((d.consumedFatG | number: '1.0-0') ?? '0') + 'g'"
+                      [subText]="pct(d.consumedFatG, d.targets.targetFatG) + '%'"
+                      label="Lipides"
+                    />
                   </div>
                 </div>
+
+                @if (workspace.meals()[0]; as latestMeal) {
+                  @if (latestMeal.currentAnalysis; as latest) {
+                    <a class="card latest-meal-card" [routerLink]="['/chat', latestMeal.id]">
+                      <div class="latest-thumb">
+                        <img [src]="latestMeal.imageUrl" [alt]="latest.dishName" />
+                      </div>
+                      <div class="latest-info">
+                        <span class="latest-kicker">DERNIER REPAS · {{ latestMeal.eatenAt | date: 'dd/MM · HH:mm' }}</span>
+                        <h3>{{ latest.dishName }}</h3>
+                        <p class="latest-kcal">{{ latest.calories | number: '1.0-0' }} kcal</p>
+                        <div class="latest-pills">
+                          <span class="protein"><strong>{{ latest.proteinG | number: '1.0-0' }}g</strong> Prot</span>
+                          <span class="carbs"><strong>{{ latest.carbsG | number: '1.0-0' }}g</strong> Gluc</span>
+                          <span class="fat"><strong>{{ latest.fatG | number: '1.0-0' }}g</strong> Lip</span>
+                        </div>
+                      </div>
+                      <span class="latest-chevron" aria-hidden="true">›</span>
+                    </a>
+                  }
+                }
               </section>
 
               <section class="card">
@@ -285,7 +361,12 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       margin: 0 auto;
       padding: 1.75rem 1.25rem 3rem;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
+
+      > * {
+        min-width: 0;
+      }
     }
     .dash-header {
       display: flex;
@@ -342,7 +423,12 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     }
     .stack {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.2rem;
+
+      > * {
+        min-width: 0;
+      }
     }
     h2 {
       margin: 0 0 1rem;
@@ -352,31 +438,250 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       margin: -0.6rem 0 1.2rem;
       font-size: 0.88rem;
     }
-    .kpi-grid {
+    /* Hero Today's Progress Card */
+    .hero-progress-card {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) auto minmax(0, 1.25fr);
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1.5rem 1.6rem;
+      box-shadow: var(--card-glow);
+      background:
+        radial-gradient(circle at 46% 50%, var(--aurora-sage), transparent 55%),
+        radial-gradient(circle at 92% 10%, var(--aurora-orange), transparent 48%),
+        var(--surface);
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+      @media (max-width: 860px) {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+      }
+
+      > * {
+        min-width: 0;
+      }
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary-text);
+
+      @media (max-width: 860px) {
+        justify-content: center;
+      }
+    }
+    .kicker-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+
+      i {
+        width: 3px;
+        border-radius: 2px;
+        background: var(--primary);
+      }
+      i:nth-child(1) { height: 5px; }
+      i:nth-child(2) { height: 8px; }
+      i:nth-child(3) { height: 11px; }
+    }
+    .hero-kcal-big {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+
+      @media (max-width: 860px) {
+        justify-content: center;
+      }
+
+      strong {
+        font-size: 2.35rem;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        color: var(--primary);
+      }
+      span {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+    }
+    .hero-remaining {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .hero-meta-chips {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+
+      @media (max-width: 860px) {
+        justify-content: center;
+      }
+
+      span {
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.73rem;
+        font-weight: 600;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+      }
+    }
+    .hero-ring-center {
+      display: flex;
+      justify-content: center;
+    }
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .macro-bars {
+      display: grid;
+      gap: 0.7rem;
+    }
+    .macro-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 82px;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    .macro-name {
+      font-weight: 600;
+      &.protein { color: var(--protein); }
+      &.carbs { color: var(--carbs); }
+      &.fat { color: var(--fat); }
+    }
+    .macro-nums {
+      text-align: right;
+      font-weight: 600;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+
+      .btn {
+        flex: 1;
+        min-width: 135px;
+      }
+    }
+    .glow-cta {
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35);
+    }
+    .overview-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 1.1rem;
+
+      > * {
+        min-width: 0;
+      }
+
+      @media (max-width: 820px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .dash-rings-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.85rem;
+      gap: 0.75rem;
+      justify-items: center;
 
-      @media (max-width: 760px) {
+      @media (max-width: 520px) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
-    .kpi {
+    .latest-meal-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--card-glow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+      }
+    }
+    .latest-thumb {
+      width: 92px;
+      height: 92px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+    .latest-info {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
-      padding: 1rem 1.1rem;
+      gap: 0.22rem;
+
+      h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
-    .kpi-label {
-      font-size: 0.76rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-    .kpi-val {
-      font-size: 1.4rem;
+    .latest-kicker {
+      font-size: 0.68rem;
       font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-text);
+    }
+    .latest-kcal {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .latest-pills {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+
+      .protein strong { color: var(--protein); }
+      .carbs strong { color: var(--carbs); }
+      .fat strong { color: var(--fat); }
+    }
+    .latest-chevron {
+      font-size: 1.5rem;
+      color: var(--text-muted);
     }
     .primary {
       color: var(--primary);
@@ -384,23 +689,8 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     .tiny {
       font-size: 0.78rem;
     }
-    .gauges {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem 1.4rem;
-
-      @media (max-width: 620px) {
-        grid-template-columns: 1fr;
-      }
-    }
-    .gauge-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.86rem;
-      margin-bottom: 0.4rem;
-    }
     .bar {
-      height: 9px;
+      height: 8px;
       border-radius: 999px;
       background: var(--surface-hover);
       overflow: hidden;
@@ -408,19 +698,16 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     .fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 
-      &.kcal {
-        background: var(--primary);
-      }
       &.carbs {
-        background: var(--carbs);
+        background: linear-gradient(90deg, #fbbf24, #f97316);
       }
       &.fat {
-        background: var(--fat);
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
       }
       &.protein {
-        background: var(--protein);
+        background: linear-gradient(90deg, #fb7185, #f97316);
       }
     }
     .chart-wrap {
@@ -555,8 +842,32 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
         padding: 0.42rem 0.62rem;
         font-size: 0.78rem;
       }
-      .kpi-val {
-        font-size: 1.2rem;
+      .hero-progress-card {
+        padding: 1.1rem 1rem;
+        gap: 1.1rem;
+      }
+      .hero-kcal-big strong {
+        font-size: 1.85rem;
+      }
+      .hero-ctas {
+        flex-direction: column;
+
+        .btn {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+      .macro-row {
+        grid-template-columns: 64px minmax(0, 1fr) 70px;
+        gap: 0.4rem;
+      }
+      .latest-meal-card {
+        padding: 0.9rem;
+        gap: 0.75rem;
+      }
+      .latest-thumb {
+        width: 64px;
+        height: 64px;
       }
       .chart-wrap {
         height: 230px;

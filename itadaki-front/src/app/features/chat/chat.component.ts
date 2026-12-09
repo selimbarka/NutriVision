@@ -22,6 +22,8 @@ import {
   AiPromptInputComponent,
   PromptEffort,
 } from '../../shared/components/ai-prompt-input/ai-prompt-input.component';
+import { ItadakiOrbComponent } from '../../shared/components/itadaki-orb.component';
+import { MacroRingComponent } from '../../shared/components/macro-ring.component';
 import { SourceBadgeComponent } from '../../shared/components/source-badge.component';
 
 export type ChatMessage =
@@ -35,7 +37,16 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, SourceBadgeComponent, AiPromptInputComponent],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    FormsModule,
+    RouterLink,
+    SourceBadgeComponent,
+    AiPromptInputComponent,
+    ItadakiOrbComponent,
+    MacroRingComponent,
+  ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
 })
@@ -271,6 +282,12 @@ export class ChatComponent {
     if (part === 'carbs') return Math.round((cKcal / total) * 100);
     if (part === 'fat') return Math.round((fKcal / total) * 100);
     return Math.max(0, 100 - Math.round((cKcal / total) * 100) - Math.round((fKcal / total) * 100));
+  }
+
+  mealCaloriePct(calories: number): number {
+    const target = this.workspace.todayBudget()?.targets.targetCalories ?? 2200;
+    if (target <= 0) return 0;
+    return Math.min(100, Math.round((calories / target) * 100));
   }
 
   private attachFile(file: File): void {
