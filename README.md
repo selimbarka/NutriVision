@@ -1,73 +1,107 @@
 # NutriVision – Itadaki
 
-Application d'analyse nutritionnelle de plats à partir d'une photo : on envoie la photo d'un repas,
-un modèle de vision (Spring AI + Groq) identifie le plat et estime ses glucides, lipides, protéines
-et calories. L'utilisateur peut corriger une analyse, et retrouver toutes ses photos dans l'historique.
+Application d'analyse nutritionnelle de repas à partir de photos : scanner d'assiette par IA Vision (Groq + Spring AI), recalcul calorique exact (Atwater), corrections en 2 modes (IA affinée + édition manuelle) avec historique versionné, suivi TDEE (Mifflin-St Jeor) & courbe 7 jours, et Coach Cuisine équipé de `@Tool` et MCP.
 
-## Structure
+## Organisation du monorepo
 
-```
+```text
 .
-├── fr.epita.NutriVision.itadaki/   Backend Spring Boot (Java 21, Maven)
-└── itadaki-front/                  Frontend Angular 19
+├── fr.epita.NutriVision.itadaki/   Backend Spring Boot 4.2 (Java 21, Maven, Clean Architecture 4 couches)
+└── itadaki-front/                  Frontend Angular 19 (standalone, Signals, Chart.js / ng2-charts)
+```
+
+## Architecture Backend (Clean Architecture — 4 couches)
+
+Vérifiée automatiquement à chaque build par [ArchitectureTest.java](fr.epita.NutriVision.itadaki/src/test/java/fr/epita/nutrivision/itadaki/ArchitectureTest.java) (ArchUnit) :
+
+* **`domain/`** : modèles métier purs (`Meal`, `MealAnalysis`, `Ingredient`, `Macros`, `UserProfile`, `DashboardSummary`, `RecipeSuggestion`), `CalorieCalculator` (Atwater `4G + 4P + 9L`, somme d'ingrédients, TDEE Mifflin-St Jeor), ports `port/in` (Use Cases) et `port/out` — **zéro dépendance Spring / JPA / Jackson**.
+* **`application/`** : contrôleurs REST (`/api/meals`, `/api/profile`, `/api/dashboard`, `/api/coach`), DTOs OpenAPI 3 + validation `@Valid`, gestion d'erreurs RFC 7807 (`ProblemDetail`) et implémentation des Use Cases.
+* **`adapters/`** : `ai/` (`GroqVisionAdapter`, `GroqCoachAdapter`, `CalorieCalculatorTool`), `persistence/` (mappers Domain ↔ JPA), `storage/` (`LocalFileStorageAdapter` : redimensionnement `<= 1024px` + JPEG).
+* **`infra/`** : `config/` (`AiConfig` avec 2 `ChatClient` séparés Vision vs Coach, CORS, OpenAPI, `DataSeeder` 7 jours) et `persistence/` (`@Entity` JPA + Spring Data Repositories).
+
+### Modèles IA, `@Tool` & MCP
+
+| Rôle | Techno / Modèle | Détail |
+|---|---|---|
+| **Vision v1 & Ré-analyse v2** | Groq — `meta-llama/llama-4-scout-17b-16e-instruct` | `visionChatClient` dédié, Structured Output (`.entity(...)`), sans tools |
+| **Coach Cuisine + Tools / MCP** | Groq — `llama-3.3-70b-versatile` | `coachChatClient` dédié avec `CalorieCalculatorTool` (`@Tool`) + MCP |
+| **MCP Nutrition** | Open Food Facts (`domdomegg/openfoodfacts-mcp`) | Configuré dans `src/main/resources/mcp-servers.json` (activable via `ITADAKI_MCP_ENABLED=true`) |
+| **MCP Recettes (optionnel)** | TheMealDB (`Traves-Theberge/mealdb-mcp`) | À cloner/builder localement puis déclarer dans `mcp-servers.json` |
+
+Pour activer **TheMealDB MCP** en plus d'Open Food Facts, ajoutez dans `fr.epita.NutriVision.itadaki/src/main/resources/mcp-servers.json` :
+```json
+"mealdb": {
+  "command": "node",
+  "args": ["/chemin/vers/mealdb-mcp/dist/index.js"]
+}
 ```
 
 ## Prérequis
 
-- Java 21
-- Node.js 20 ou 22 (et npm)
-- Une clé API Groq : https://console.groq.com/keys
+* Java 21
+* Node.js 20+ et npm
+* Une clé API Groq : https://console.groq.com/keys
 
 ## Lancer le backend
 
-La clé Groq est lue depuis la variable d'environnement `GROQ_API_KEY`, jamais écrite dans le code.
-Voir `fr.epita.NutriVision.itadaki/application-example.properties` pour la liste des variables.
+La clé Groq n'est jamais versionnée (voir `fr.epita.NutriVision.itadaki/application-example.properties`).
 
 ```bash
 cd fr.epita.NutriVision.itadaki
-export GROQ_API_KEY=votre_cle        # Windows PowerShell : $env:GROQ_API_KEY="votre_cle"
+export GROQ_API_KEY="votre_cle"
+# Optionnel : activer les serveurs MCP externes
+# export ITADAKI_MCP_ENABLED=true
 ./mvnw spring-boot:run
 ```
 
-Dans IntelliJ : *Run > Edit Configurations… > Environment variables* → `GROQ_API_KEY=votre_cle`.
-
-Le backend démarre sur http://localhost:8080 :
+Ou avec un fichier local ignoré par Git (`src/main/resources/application-local.properties`) :
+```bash
+cd fr.epita.NutriVision.itadaki
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
 
 | URL | Contenu |
 |---|---|
-| http://localhost:8080/swagger-ui.html | Documentation et test de l'API (Swagger UI) |
-| http://localhost:8080/h2-console | Console de la base H2 en mémoire (JDBC URL : `jdbc:h2:mem:itadaki`, utilisateur `sa`, sans mot de passe) |
+| http://localhost:8080/swagger-ui.html | Documentation interactive OpenAPI 3 (Swagger UI) |
+| http://localhost:8080/v3/api-docs | Contrat OpenAPI JSON |
+| http://localhost:8080/h2-console | Console H2 (`jdbc:h2:file:./data/itadaki`, utilisateur `sa`, sans mot de passe) |
 
-La base est en mémoire : elle est vidée à chaque redémarrage. Les photos sont enregistrées dans
-`fr.epita.NutriVision.itadaki/uploads/` (non versionné).
-
-### Tests
-
-```bash
-cd fr.epita.NutriVision.itadaki
-./mvnw test
-```
-
-Les tests n'appellent pas Groq (le modèle est remplacé par un faux) : pas besoin de clé.
+La base H2 fichier (`./data/itadaki`) et les images compressées (`./data/uploads/`) sont persistées localement et ignorées par Git. Au premier démarrage sur base vide, `DataSeeder` injecte un profil par défaut et 6 repas de démo sur 7 jours (`ITADAKI_SEED_ENABLED=false` pour désactiver).
 
 ## Lancer le frontend
 
 ```bash
 cd itadaki-front
 npm install
-npm start          # ng serve, sur http://localhost:4200
+npm start          # http://localhost:4200 (proxy /api -> http://localhost:8080)
 ```
 
-`proxy.conf.json` redirige les appels `/api/...` vers le backend (http://localhost:8080) :
-lancer le backend avant le frontend.
+## Tests & vérifications
 
-## API
+Les tests n'appellent pas Groq et ne nécessitent aucune clé API :
 
-| Méthode | URL | Rôle |
+```bash
+# Backend (unitaires domaine + ArchUnit + persistance + stockage image + intégration MockMvc)
+cd fr.epita.NutriVision.itadaki
+./mvnw test
+
+# Frontend (build prod + tests unitaires Karma/ChromeHeadless)
+cd itadaki-front
+npm run build
+npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+## Contrat API REST
+
+| Méthode | Endpoint | Rôle |
 |---|---|---|
-| `POST` | `/api/photos` | Envoie une photo (multipart, champ `image`, JPEG/PNG/WebP/GIF, 3 Mo max), renvoie l'analyse |
-| `POST` | `/api/analyses/{id}/correction` | Corrige une analyse : `{"indication": "..."}`, renvoie la nouvelle analyse |
-| `GET` | `/api/historique` | Toutes les photos avec leurs analyses, plus récentes d'abord |
-| `GET` | `/api/photos/{id}/image` | Fichier image d'une photo (utilisable dans une balise `<img>`) |
-
-Le détail (schémas, codes d'erreur) est dans Swagger UI.
+| `POST` | `/api/meals` | Upload photo (`image`), compression JPEG `<= 1024px`, analyse Vision (`AI_INITIAL`) |
+| `GET` | `/api/meals` | Historique des repas (plus récents d'abord) |
+| `GET` | `/api/meals/{id}` | Détail d'un repas avec toutes ses versions d'analyse |
+| `DELETE` | `/api/meals/{id}` | Supprime le repas et son fichier image |
+| `GET` | `/api/meals/{id}/image` | Sert l'image JPEG stockée |
+| `POST` | `/api/meals/{id}/reanalyze` | Ré-analyse IA (`AI_REFINED`) avec photo + analyse courante + feedback |
+| `POST` | `/api/meals/{id}/manual-correction` | Correction manuelle (`USER_MANUAL`) avec recalcul Atwater |
+| `GET` / `PUT` | `/api/profile` | Lecture / mise à jour du profil et calcul TDEE (Mifflin-St Jeor) |
+| `GET` | `/api/dashboard?days=7` | Totaux du jour (dernière version par repas), objectifs et série sur N jours |
+| `POST` | `/api/coach/suggest` | Suggestion de recette adaptée aux macros restantes (`@Tool` + MCP) |
