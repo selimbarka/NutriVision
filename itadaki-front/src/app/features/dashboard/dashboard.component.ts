@@ -549,6 +549,13 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       .dash-header h1 {
         font-size: 1.3rem;
       }
+      .tab-bar {
+        gap: 0.3rem;
+      }
+      .tab-btn {
+        padding: 0.42rem 0.62rem;
+        font-size: 0.78rem;
+      }
       .kpi-val {
         font-size: 1.2rem;
       }
