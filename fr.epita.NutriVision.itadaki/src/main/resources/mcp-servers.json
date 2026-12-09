@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "openfoodfacts": {
+      "command": "npx",
+      "args": ["-y", "openfoodfacts-mcp"],
+      "env": {
+        "OFF_USER_AGENT": "Itadaki/2.0 (epita-nutrivision)"
+      }
+    }
+  }
+}
