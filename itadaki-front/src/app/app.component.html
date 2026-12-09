@@ -1,19 +1,134 @@
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" routerLink="/dashboard">
-      <span class="brand-dot"></span>
-      <span class="brand-name">Itadaki</span>
-      <span class="brand-sub">NutriVision</span>
-    </a>
-    <nav aria-label="Navigation principale">
-      <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
-      <a routerLink="/scanner" routerLinkActive="active" ariaCurrentWhenActive="page">Scanner</a>
-      <a routerLink="/history" routerLinkActive="active" ariaCurrentWhenActive="page">Historique</a>
-      <a routerLink="/coach" routerLinkActive="active" ariaCurrentWhenActive="page">Coach Cuisine</a>
-    </nav>
-  </div>
-</header>
+<div class="shell" [class.sidebar-collapsed]="!sidebarOpen()">
+  @if (mobileOpen()) {
+    <div class="mobile-backdrop" (click)="closeMobile()"></div>
+  }
 
-<main class="container">
-  <router-outlet />
-</main>
+  <aside class="sidebar" [class.mobile-open]="mobileOpen()" aria-label="Barre latérale">
+    <div class="sidebar-top">
+      <a class="brand" routerLink="/chat" (click)="closeMobile()">
+        <span class="brand-logo">🍃</span>
+        <span class="brand-text">Itadaki</span>
+      </a>
+      <button
+        type="button"
+        class="icon-btn desktop-only"
+        (click)="toggleSidebar()"
+        title="Réduire la barre latérale"
+        aria-label="Réduire la barre latérale"
+      >
+        ☰
+      </button>
+      <button
+        type="button"
+        class="icon-btn mobile-only"
+        (click)="closeMobile()"
+        aria-label="Fermer le menu"
+      >
+        ✕
+      </button>
+    </div>
+
+    <a class="new-chat-btn" routerLink="/chat" (click)="closeMobile()">
+      <span>＋</span>
+      <span>Nouveau scan / Chat</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Navigation principale">
+      <a
+        routerLink="/chat"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMobile()"
+      >
+        <span class="nav-ico">💬</span>
+        <span>Conversation</span>
+      </a>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobile()">
+        <span class="nav-ico">📊</span>
+        <span>Dashboard & Suivi</span>
+      </a>
+    </nav>
+
+    <div class="history-scroll">
+      @for (group of workspace.groupedMeals(); track group.label) {
+        <div class="group-label">{{ group.label }}</div>
+        @for (meal of group.items; track meal.id) {
+          <a
+            class="chat-item"
+            [routerLink]="['/chat', meal.id]"
+            routerLinkActive="active"
+            (click)="closeMobile()"
+          >
+            <img [src]="meal.imageUrl" [alt]="meal.currentAnalysis?.dishName ?? 'Repas'" loading="lazy" />
+            <div class="chat-item-text">
+              <span class="chat-item-title">{{ meal.currentAnalysis?.dishName ?? 'Repas #' + meal.id }}</span>
+              <span class="chat-item-sub">
+                {{ meal.currentAnalysis?.calories ?? 0 | number: '1.0-0' }} kcal
+                @if (meal.versionsCount > 1) {
+                  · v{{ meal.versionsCount }}
+                }
+              </span>
+            </div>
+            <button
+              type="button"
+              class="delete-btn"
+              title="Supprimer"
+              aria-label="Supprimer ce repas"
+              (click)="deleteMealFromSidebar($event, meal.id)"
+            >
+              🗑
+            </button>
+          </a>
+        }
+      } @empty {
+        <p class="empty-history">Aucun repas scanné pour l'instant.</p>
+      }
+    </div>
+
+    <div class="sidebar-footer">
+      @if (workspace.todayBudget(); as budget) {
+        <a class="budget-mini" routerLink="/dashboard" (click)="closeMobile()">
+          <div class="budget-row">
+            <span>Aujourd'hui</span>
+            <strong>{{ budget.consumedCalories | number: '1.0-0' }} / {{ budget.targets.targetCalories | number: '1.0-0' }} kcal</strong>
+          </div>
+          <div class="budget-track">
+            <div class="budget-fill" [style.width.%]="budgetPercent()"></div>
+          </div>
+        </a>
+      }
+
+      <button type="button" class="theme-btn" (click)="themeService.toggle()">
+        <span>{{ themeService.theme() === 'dark' ? '☀️' : '🌙' }}</span>
+        <span>{{ themeService.theme() === 'dark' ? 'Mode clair' : 'Mode sombre' }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="workspace-main">
+    <header class="mobile-header">
+      <button type="button" class="icon-btn" (click)="toggleMobile()" aria-label="Ouvrir le menu">☰</button>
+      <a class="brand" routerLink="/chat">
+        <span class="brand-logo">🍃</span>
+        <span class="brand-text">Itadaki</span>
+      </a>
+      <a class="icon-btn" routerLink="/dashboard" title="Dashboard">📊</a>
+    </header>
+
+    @if (!sidebarOpen()) {
+      <button
+        type="button"
+        class="expand-fab desktop-only"
+        (click)="toggleSidebar()"
+        title="Ouvrir la barre latérale"
+        aria-label="Ouvrir la barre latérale"
+      >
+        ☰
+      </button>
+    }
+
+    <main class="main-outlet">
+      <router-outlet />
+    </main>
+  </div>
+</div>

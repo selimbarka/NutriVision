@@ -18,16 +18,16 @@ import { AnalysisSource } from '../../core/models/itadaki.models';
       white-space: nowrap;
     }
     .initial {
-      background: #e0f2fe;
-      color: #0369a1;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--carbs);
     }
     .refined {
-      background: #fef3c7;
-      color: #b45309;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--fat);
     }
     .manual {
-      background: #dcfce7;
-      color: #15803d;
+      background: var(--primary-soft);
+      color: var(--primary-text);
     }
   `,
 })
