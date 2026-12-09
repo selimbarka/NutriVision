@@ -189,8 +189,8 @@ $popover-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   &:focus-within {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px var(--primary-soft), var(--shadow);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
   }
 }
 
@@ -344,8 +344,8 @@ $popover-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   &.active {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--accent-soft);
+    color: var(--accent-text);
   }
 }
 
@@ -446,7 +446,7 @@ $popover-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--accent);
   flex-shrink: 0;
 }
 
@@ -514,11 +514,11 @@ $popover-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   width: 4px;
   min-height: 4px;
   border-radius: 999px;
-  background: var(--primary);
+  background: linear-gradient(to top, var(--accent), var(--primary));
   transition: height 75ms ease-out;
 }
 
-/* Primary Morphing Action Button (Mic / Stop / Arrow) */
+/* Primary Morphing Action Button (Coral gradient + specular highlight) */
 .primary-action-btn {
   position: absolute;
   right: 8px;
@@ -527,27 +527,29 @@ $popover-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   width: 32px;
   height: 32px;
   border-radius: 9999px;
-  border: none;
-  background: var(--primary);
-  color: #06210f;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 6px 16px -4px rgba(249, 115, 22, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.2s $spring, background 0.2s ease;
-
-  [data-theme='light'] & {
-    color: #fff;
-  }
+  transition: opacity 0.2s ease, transform 0.2s $spring, box-shadow 0.2s ease, background 0.2s ease;
 
   &.recording {
     background: var(--danger);
+    box-shadow: 0 6px 16px -4px rgba(239, 68, 68, 0.55);
     color: #fff;
   }
 
   &:hover:not(:disabled) {
-    opacity: 0.92;
-    transform: scale(1.06);
+    transform: scale(1.07);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      0 8px 20px -4px rgba(249, 115, 22, 0.7);
   }
 
   &:disabled {

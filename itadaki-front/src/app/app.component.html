@@ -6,7 +6,9 @@
   <aside class="sidebar" [class.mobile-open]="mobileOpen()" aria-label="Barre latérale">
     <div class="sidebar-top">
       <a class="brand" routerLink="/chat" (click)="closeMobile()">
-        <span class="brand-logo">🍃</span>
+        <span class="brand-mark" aria-hidden="true">
+          <lucide-angular [img]="icons.Leaf" [size]="15" [strokeWidth]="2.2" />
+        </span>
         <span class="brand-text">Itadaki</span>
       </a>
       <button
@@ -16,7 +18,7 @@
         title="Réduire la barre latérale"
         aria-label="Réduire la barre latérale"
       >
-        ☰
+        <lucide-angular [img]="icons.PanelLeftClose" [size]="17" [strokeWidth]="1.85" />
       </button>
       <button
         type="button"
@@ -24,14 +26,21 @@
         (click)="closeMobile()"
         aria-label="Fermer le menu"
       >
-        ✕
+        <lucide-angular [img]="icons.X" [size]="18" [strokeWidth]="1.9" />
       </button>
     </div>
 
-    <a class="new-chat-btn" routerLink="/chat" (click)="workspace.startNewChat(); closeMobile()">
-      <span>＋</span>
-      <span>Nouveau scan / Chat</span>
-    </a>
+    <app-ui-button
+      class="block-btn"
+      variant="primary"
+      size="md"
+      [fullWidth]="true"
+      [icon]="icons.Plus"
+      routerLink="/chat"
+      (pressed)="workspace.startNewChat(); closeMobile()"
+    >
+      Nouveau scan
+    </app-ui-button>
 
     <nav class="primary-nav" aria-label="Navigation principale">
       <a
@@ -40,11 +49,11 @@
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="workspace.startNewChat(); closeMobile()"
       >
-        <span class="nav-ico">💬</span>
+        <lucide-angular class="nav-ico" [img]="icons.MessageSquare" [size]="16" [strokeWidth]="1.85" />
         <span>Conversation</span>
       </a>
       <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobile()">
-        <span class="nav-ico">📊</span>
+        <lucide-angular class="nav-ico" [img]="icons.BarChart3" [size]="16" [strokeWidth]="1.85" />
         <span>Dashboard & Suivi</span>
       </a>
     </nav>
@@ -62,7 +71,7 @@
             <img [src]="meal.imageUrl" [alt]="meal.currentAnalysis?.dishName ?? 'Repas'" loading="lazy" />
             <div class="chat-item-text">
               <span class="chat-item-title">{{ meal.currentAnalysis?.dishName ?? 'Repas #' + meal.id }}</span>
-              <span class="chat-item-sub">
+              <span class="chat-item-sub tabular-nums">
                 {{ meal.currentAnalysis?.calories ?? 0 | number: '1.0-0' }} kcal
                 @if (meal.versionsCount > 1) {
                   · v{{ meal.versionsCount }}
@@ -76,7 +85,7 @@
               aria-label="Supprimer ce repas"
               (click)="deleteMealFromSidebar($event, meal.id)"
             >
-              🗑
+              <lucide-angular [img]="icons.Trash2" [size]="14" [strokeWidth]="1.85" />
             </button>
           </a>
         }
@@ -89,8 +98,13 @@
       @if (workspace.todayBudget(); as budget) {
         <a class="budget-mini" routerLink="/dashboard" (click)="closeMobile()">
           <div class="budget-row">
-            <span>Aujourd'hui</span>
-            <strong>{{ budget.consumedCalories | number: '1.0-0' }} / {{ budget.targets.targetCalories | number: '1.0-0' }} kcal</strong>
+            <span class="budget-label">
+              <lucide-angular [img]="icons.Flame" [size]="13" [strokeWidth]="2" />
+              Aujourd'hui
+            </span>
+            <strong class="tabular-nums">
+              {{ budget.consumedCalories | number: '1.0-0' }} / {{ budget.targets.targetCalories | number: '1.0-0' }}
+            </strong>
           </div>
           <div class="budget-track">
             <div class="budget-fill" [style.width.%]="budgetPercent()"></div>
@@ -99,22 +113,46 @@
       }
 
       <button type="button" class="theme-btn" (click)="themeService.toggle()">
-        <span>{{ themeService.theme() === 'dark' ? '☀️' : '🌙' }}</span>
-        <span>{{ themeService.theme() === 'dark' ? 'Mode clair' : 'Mode sombre' }}</span>
+        <lucide-angular
+          [img]="themeService.theme() === 'dark' ? icons.Sun : icons.Moon"
+          [size]="15"
+          [strokeWidth]="1.9"
+        />
+        <span>{{ themeService.theme() === 'dark' ? 'Thème Crème' : 'Thème Obsidienne' }}</span>
       </button>
     </div>
   </aside>
 
   <div class="workspace-main">
     <header class="mobile-header">
-      <button type="button" class="icon-btn" (click)="toggleMobile()" aria-label="Ouvrir le menu">☰</button>
+      <button type="button" class="icon-btn" (click)="toggleMobile()" aria-label="Ouvrir le menu">
+        <lucide-angular [img]="icons.Menu" [size]="20" [strokeWidth]="1.9" />
+      </button>
       <a class="brand" routerLink="/chat" (click)="workspace.startNewChat()">
-        <span class="brand-logo">🍃</span>
+        <span class="brand-mark" aria-hidden="true">
+          <lucide-angular [img]="icons.Leaf" [size]="14" [strokeWidth]="2.2" />
+        </span>
         <span class="brand-text">Itadaki</span>
       </a>
       <div class="mobile-header-actions">
-        <a class="icon-btn" routerLink="/chat" (click)="workspace.startNewChat()" title="Nouveau scan" aria-label="Nouveau scan">＋</a>
-        <a class="icon-btn" routerLink="/dashboard" routerLinkActive="mobile-nav-active" title="Dashboard" aria-label="Dashboard">📊</a>
+        <a
+          class="icon-btn"
+          routerLink="/chat"
+          (click)="workspace.startNewChat()"
+          title="Nouveau scan"
+          aria-label="Nouveau scan"
+        >
+          <lucide-angular [img]="icons.Plus" [size]="19" [strokeWidth]="2" />
+        </a>
+        <a
+          class="icon-btn"
+          routerLink="/dashboard"
+          routerLinkActive="mobile-nav-active"
+          title="Dashboard"
+          aria-label="Dashboard"
+        >
+          <lucide-angular [img]="icons.BarChart3" [size]="18" [strokeWidth]="1.9" />
+        </a>
       </div>
     </header>
 
@@ -126,7 +164,7 @@
         title="Ouvrir la barre latérale"
         aria-label="Ouvrir la barre latérale"
       >
-        ☰
+        <lucide-angular [img]="icons.PanelLeft" [size]="18" [strokeWidth]="1.85" />
       </button>
     }
 

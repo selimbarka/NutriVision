@@ -14,7 +14,9 @@
   @if (isDragging()) {
     <div class="drop-overlay">
       <div class="drop-card">
-        <span class="drop-ico">📷</span>
+        <span class="drop-icon-badge">
+          <lucide-angular [img]="icons.Camera" [size]="28" [strokeWidth]="1.8" />
+        </span>
         <strong>Déposez la photo de votre plat ici</strong>
         <span class="muted">JPEG, PNG, WebP ou GIF · 5 Mo max</span>
       </div>
@@ -25,11 +27,11 @@
     <div class="messages-column">
       @if (loadingHistory()) {
         <div class="thinking-row">
-          <span class="assistant-avatar">🍃</span>
+          <app-itadaki-orb size="sm" [thinking]="true" />
           <span class="muted">Chargement de la conversation…</span>
         </div>
       } @else if (messages().length === 0 && !thinkingText()) {
-        <!-- Hero animé avec Orbe culinaire, effets Aurora orange/vert sauge et aperçu du dernier plat -->
+        <!-- Hero animé avec Orbe culinaire, effets Aurora et aperçu du dernier plat -->
         <section class="welcome">
           <div class="hero-orb-row">
             <app-itadaki-orb size="lg" />
@@ -45,8 +47,11 @@
           </p>
 
           @if (workspace.todayBudget(); as b) {
-            <div class="budget-pills">
-              <span class="pill kcal">{{ b.remainingCalories | number: '1.0-0' }} kcal restantes</span>
+            <div class="budget-pills tabular-nums">
+              <span class="pill kcal">
+                <lucide-angular [img]="icons.Flame" [size]="13" [strokeWidth]="2" />
+                {{ b.remainingCalories | number: '1.0-0' }} kcal restantes
+              </span>
               <span class="pill protein">P {{ b.remainingProteinG | number: '1.0-0' }}g</span>
               <span class="pill carbs">G {{ b.remainingCarbsG | number: '1.0-0' }}g</span>
               <span class="pill fat">L {{ b.remainingFatG | number: '1.0-0' }}g</span>
@@ -63,25 +68,28 @@
                 <div class="spotlight-info">
                   <span class="spotlight-kicker">Dernier repas scanné</span>
                   <strong>{{ latest.dishName }}</strong>
-                  <div class="spotlight-macros">
+                  <div class="spotlight-macros tabular-nums">
                     <span class="kcal-txt">{{ latest.calories | number: '1.0-0' }} kcal</span>
                     <span>P {{ latest.proteinG | number: '1.0-0' }}g</span>
                     <span>G {{ latest.carbsG | number: '1.0-0' }}g</span>
                     <span>L {{ latest.fatG | number: '1.0-0' }}g</span>
                   </div>
                 </div>
-                <span class="spotlight-arrow" aria-hidden="true">›</span>
+                <lucide-angular class="spotlight-arrow" [img]="icons.ChevronRight" [size]="18" [strokeWidth]="2" />
               </a>
             }
           }
 
           <div class="starter-grid">
             <button type="button" class="starter-chip" (click)="triggerFilePicker()">
-              <span class="chip-ico">📷</span>
-              <div>
+              <span class="chip-icon coral">
+                <lucide-angular [img]="icons.Camera" [size]="18" [strokeWidth]="1.9" />
+              </span>
+              <div class="chip-text">
                 <strong>Analyser une photo de plat</strong>
                 <span class="muted">Import, glisser-déposer ou Ctrl+V</span>
               </div>
+              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
             </button>
 
             <button
@@ -89,11 +97,14 @@
               class="starter-chip"
               (click)="askQuickCoach('Suggère-moi un repas équilibré adapté à mes macros restantes')"
             >
-              <span class="chip-ico">🍳</span>
-              <div>
+              <span class="chip-icon sage">
+                <lucide-angular [img]="icons.ChefHat" [size]="18" [strokeWidth]="1.9" />
+              </span>
+              <div class="chip-text">
                 <strong>Suggérer une recette MCP</strong>
                 <span class="muted">Calibrée sur votre budget du jour</span>
               </div>
+              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
             </button>
 
             <button
@@ -101,19 +112,25 @@
               class="starter-chip"
               (click)="askQuickCoach('Idée de dîner rapide en 15 minutes, riche en protéines')"
             >
-              <span class="chip-ico">⚡</span>
-              <div>
+              <span class="chip-icon amber">
+                <lucide-angular [img]="icons.Zap" [size]="18" [strokeWidth]="1.9" />
+              </span>
+              <div class="chip-text">
                 <strong>Dîner express riche en protéines</strong>
                 <span class="muted">Prêt en 15 min · calcul Atwater exact</span>
               </div>
+              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
             </button>
 
             <a class="starter-chip" routerLink="/dashboard">
-              <span class="chip-ico">📊</span>
-              <div>
+              <span class="chip-icon sky">
+                <lucide-angular [img]="icons.BarChart3" [size]="18" [strokeWidth]="1.9" />
+              </span>
+              <div class="chip-text">
                 <strong>Consulter le Dashboard 7 jours</strong>
-                <span class="muted">Courbe calories, jauges et profil TDEE</span>
+                <span class="muted">Courbe calories, anneaux et profil TDEE</span>
               </div>
+              <lucide-angular class="chip-arrow" [img]="icons.ArrowRight" [size]="15" [strokeWidth]="2" />
             </a>
           </div>
         </section>
@@ -137,7 +154,9 @@
             </div>
           } @else if (msg.kind === 'error') {
             <div class="msg-row assistant">
-              <span class="assistant-avatar">🍃</span>
+              <span class="assistant-avatar err">
+                <lucide-angular [img]="icons.Sparkles" [size]="15" [strokeWidth]="2" />
+              </span>
               <div class="assistant-body">
                 <div class="alert-error" role="alert">{{ msg.text }}</div>
               </div>
@@ -145,98 +164,114 @@
           } @else if (msg.kind === 'analysis') {
             @let a = msg.analysis;
             <div class="msg-row assistant">
-              <span class="assistant-avatar">🍃</span>
+              <span class="assistant-avatar">
+                <lucide-angular [img]="icons.Leaf" [size]="15" [strokeWidth]="2.1" />
+              </span>
               <div class="assistant-body">
-                <div class="analysis-card">
-                  <div class="analysis-head">
-                    <div>
-                      <div class="title-line">
-                        <h2>{{ a.dishName }}</h2>
-                        <app-source-badge [source]="a.source" />
-                        <span class="version-chip">v{{ a.version }}</span>
+                <app-ui-spotlight-card>
+                  <div class="analysis-card">
+                    <div class="analysis-head">
+                      <div>
+                        <div class="title-line">
+                          <h2>{{ a.dishName }}</h2>
+                          <app-source-badge [source]="a.source" />
+                          <span class="version-chip">v{{ a.version }}</span>
+                        </div>
+                        <time class="muted tiny">{{ a.analyzedAt | date: 'dd/MM/yyyy · HH:mm' }}</time>
                       </div>
-                      <time class="muted tiny">{{ a.analyzedAt | date: 'dd/MM/yyyy · HH:mm' }}</time>
+                      <div class="kcal-hero tabular-nums">
+                        <strong><app-ui-animated-number [value]="a.calories" /></strong>
+                        <span>kcal</span>
+                      </div>
                     </div>
-                    <div class="kcal-hero">
-                      <strong>{{ a.calories | number: '1.0-0' }}</strong>
-                      <span>kcal</span>
+
+                    <!-- 4 Graphiques circulaires lumineux -->
+                    <div class="rings-row" aria-label="Graphiques circulaires des macronutriments">
+                      <app-macro-ring
+                        tone="kcal"
+                        [size]="78"
+                        [strokeWidth]="6"
+                        [percent]="mealCaloriePct(a.calories)"
+                        [valueText]="(a.calories | number: '1.0-0') ?? '0'"
+                        subText="kcal"
+                        label="Calories"
+                      />
+                      <app-macro-ring
+                        tone="protein"
+                        [size]="78"
+                        [strokeWidth]="6"
+                        [percent]="macroShare(a, 'protein')"
+                        [valueText]="((a.proteinG | number: '1.0-0') ?? '0') + 'g'"
+                        [subText]="macroShare(a, 'protein') + '%'"
+                        label="Protéines"
+                      />
+                      <app-macro-ring
+                        tone="carbs"
+                        [size]="78"
+                        [strokeWidth]="6"
+                        [percent]="macroShare(a, 'carbs')"
+                        [valueText]="((a.carbsG | number: '1.0-0') ?? '0') + 'g'"
+                        [subText]="macroShare(a, 'carbs') + '%'"
+                        label="Glucides"
+                      />
+                      <app-macro-ring
+                        tone="fat"
+                        [size]="78"
+                        [strokeWidth]="6"
+                        [percent]="macroShare(a, 'fat')"
+                        [valueText]="((a.fatG | number: '1.0-0') ?? '0') + 'g'"
+                        [subText]="macroShare(a, 'fat') + '%'"
+                        label="Lipides"
+                      />
                     </div>
+
+                    @if (a.ingredients.length > 0) {
+                      <details class="ingredients-accordion">
+                        <summary>
+                          <lucide-angular [img]="icons.UtensilsCrossed" [size]="14" [strokeWidth]="1.9" />
+                          <span>Voir les ingrédients détaillés ({{ a.ingredients.length }})</span>
+                        </summary>
+                        <ul>
+                          @for (ing of a.ingredients; track ing.name) {
+                            <li>
+                              <span>{{ ing.name }} <small class="muted">({{ ing.quantityGrams | number: '1.0-0' }} g)</small></span>
+                              <span class="muted tabular-nums">
+                                <strong>{{ ing.calories | number: '1.0-0' }} kcal</strong> ·
+                                G {{ ing.carbsG | number: '1.0-1' }}g · L {{ ing.fatG | number: '1.0-1' }}g · P {{ ing.proteinG | number: '1.0-1' }}g
+                              </span>
+                            </li>
+                          }
+                        </ul>
+                      </details>
+                    }
+
+                    @if (a.healthTip) {
+                      <div class="tip-inline">
+                        <lucide-angular [img]="icons.Sparkles" [size]="15" [strokeWidth]="2" />
+                        <span><strong>Conseil Itadaki :</strong> {{ a.healthTip }}</span>
+                      </div>
+                    }
                   </div>
-
-                  <!-- 4 Graphiques circulaires lumineux (Calories, Protéines, Glucides, Lipides) -->
-                  <div class="rings-row" aria-label="Graphiques circulaires des macronutriments">
-                    <app-macro-ring
-                      tone="kcal"
-                      [size]="78"
-                      [strokeWidth]="6"
-                      [percent]="mealCaloriePct(a.calories)"
-                      [valueText]="(a.calories | number: '1.0-0') ?? '0'"
-                      subText="kcal"
-                      label="Calories"
-                    />
-                    <app-macro-ring
-                      tone="protein"
-                      [size]="78"
-                      [strokeWidth]="6"
-                      [percent]="macroShare(a, 'protein')"
-                      [valueText]="((a.proteinG | number: '1.0-0') ?? '0') + 'g'"
-                      [subText]="macroShare(a, 'protein') + '%'"
-                      label="Protéines"
-                    />
-                    <app-macro-ring
-                      tone="carbs"
-                      [size]="78"
-                      [strokeWidth]="6"
-                      [percent]="macroShare(a, 'carbs')"
-                      [valueText]="((a.carbsG | number: '1.0-0') ?? '0') + 'g'"
-                      [subText]="macroShare(a, 'carbs') + '%'"
-                      label="Glucides"
-                    />
-                    <app-macro-ring
-                      tone="fat"
-                      [size]="78"
-                      [strokeWidth]="6"
-                      [percent]="macroShare(a, 'fat')"
-                      [valueText]="((a.fatG | number: '1.0-0') ?? '0') + 'g'"
-                      [subText]="macroShare(a, 'fat') + '%'"
-                      label="Lipides"
-                    />
-                  </div>
-
-                  @if (a.ingredients.length > 0) {
-                    <details class="ingredients-accordion">
-                      <summary>
-                        <span>Voir les ingrédients détaillés ({{ a.ingredients.length }})</span>
-                      </summary>
-                      <ul>
-                        @for (ing of a.ingredients; track ing.name) {
-                          <li>
-                            <span>{{ ing.name }} <small class="muted">({{ ing.quantityGrams | number: '1.0-0' }} g)</small></span>
-                            <span class="muted">
-                              <strong>{{ ing.calories | number: '1.0-0' }} kcal</strong> ·
-                              G {{ ing.carbsG | number: '1.0-1' }}g · L {{ ing.fatG | number: '1.0-1' }}g · P {{ ing.proteinG | number: '1.0-1' }}g
-                            </span>
-                          </li>
-                        }
-                      </ul>
-                    </details>
-                  }
-
-                  @if (a.healthTip) {
-                    <div class="tip-inline">
-                      <strong>Conseil Itadaki :</strong> {{ a.healthTip }}
-                    </div>
-                  }
-                </div>
+                </app-ui-spotlight-card>
 
                 @if (msg.isLatest) {
                   <div class="action-bar">
-                    <button type="button" class="action-btn" (click)="openManualEditor(a)">
-                      ✏️ Modifier manuellement
-                    </button>
-                    <a class="action-btn" routerLink="/dashboard">
-                      📊 Impact sur la journée
-                    </a>
+                    <app-ui-button
+                      variant="secondary"
+                      size="sm"
+                      [icon]="icons.Pencil"
+                      (pressed)="openManualEditor(a)"
+                    >
+                      Modifier manuellement
+                    </app-ui-button>
+                    <app-ui-button
+                      variant="ghost"
+                      size="sm"
+                      [icon]="icons.BarChart3"
+                      routerLink="/dashboard"
+                    >
+                      Impact sur la journée
+                    </app-ui-button>
                     <span class="muted hint-inline">
                       Ou écrivez ci-dessous pour affiner avec l'IA
                     </span>
@@ -247,67 +282,72 @@
           } @else if (msg.kind === 'recipe') {
             @let r = msg.recipe;
             <div class="msg-row assistant">
-              <span class="assistant-avatar">🍳</span>
+              <span class="assistant-avatar chef">
+                <lucide-angular [img]="icons.ChefHat" [size]="15" [strokeWidth]="2" />
+              </span>
               <div class="assistant-body">
-                <div class="analysis-card">
-                  <div class="analysis-head">
-                    <div>
-                      <div class="title-line">
-                        <h2>{{ r.title }}</h2>
-                        <span class="source-tag">{{ r.source }}</span>
+                <app-ui-spotlight-card>
+                  <div class="analysis-card">
+                    <div class="analysis-head">
+                      <div>
+                        <div class="title-line">
+                          <h2>{{ r.title }}</h2>
+                          <span class="source-tag">{{ r.source }}</span>
+                        </div>
+                        <p class="muted tiny">{{ r.description }}</p>
                       </div>
-                      <p class="muted tiny">{{ r.description }}</p>
+                      <div class="kcal-hero tabular-nums">
+                        <strong><app-ui-animated-number [value]="r.calories" /></strong>
+                        <span>kcal</span>
+                      </div>
                     </div>
-                    <div class="kcal-hero">
-                      <strong>{{ r.calories | number: '1.0-0' }}</strong>
-                      <span>kcal</span>
+
+                    <div class="macros-grid">
+                      <div class="macro-tile carbs">
+                        <div class="label">Glucides</div>
+                        <div class="value">{{ r.carbsG | number: '1.0-1' }} g</div>
+                      </div>
+                      <div class="macro-tile fat">
+                        <div class="label">Lipides</div>
+                        <div class="value">{{ r.fatG | number: '1.0-1' }} g</div>
+                      </div>
+                      <div class="macro-tile protein">
+                        <div class="label">Protéines</div>
+                        <div class="value">{{ r.proteinG | number: '1.0-1' }} g</div>
+                      </div>
+                      <div class="macro-tile kcal">
+                        <div class="label">Calories</div>
+                        <div class="value">{{ r.calories | number: '1.0-0' }} kcal</div>
+                      </div>
+                    </div>
+
+                    @if (r.nutritionRationale) {
+                      <div class="tip-inline">
+                        <lucide-angular [img]="icons.Sparkles" [size]="15" [strokeWidth]="2" />
+                        <span><strong>Pourquoi cette recette :</strong> {{ r.nutritionRationale }}</span>
+                      </div>
+                    }
+
+                    <div class="recipe-grid">
+                      <div>
+                        <h4>Ingrédients</h4>
+                        <ul>
+                          @for (ing of r.ingredients; track ing) {
+                            <li>{{ ing }}</li>
+                          }
+                        </ul>
+                      </div>
+                      <div>
+                        <h4>Étapes</h4>
+                        <ol>
+                          @for (step of r.steps; track step) {
+                            <li>{{ step }}</li>
+                          }
+                        </ol>
+                      </div>
                     </div>
                   </div>
-
-                  <div class="macros-grid">
-                    <div class="macro-tile carbs">
-                      <div class="label">Glucides</div>
-                      <div class="value">{{ r.carbsG | number: '1.0-1' }} g</div>
-                    </div>
-                    <div class="macro-tile fat">
-                      <div class="label">Lipides</div>
-                      <div class="value">{{ r.fatG | number: '1.0-1' }} g</div>
-                    </div>
-                    <div class="macro-tile protein">
-                      <div class="label">Protéines</div>
-                      <div class="value">{{ r.proteinG | number: '1.0-1' }} g</div>
-                    </div>
-                    <div class="macro-tile kcal">
-                      <div class="label">Calories</div>
-                      <div class="value">{{ r.calories | number: '1.0-0' }} kcal</div>
-                    </div>
-                  </div>
-
-                  @if (r.nutritionRationale) {
-                    <div class="tip-inline">
-                      <strong>Pourquoi cette recette :</strong> {{ r.nutritionRationale }}
-                    </div>
-                  }
-
-                  <div class="recipe-grid">
-                    <div>
-                      <h4>Ingrédients</h4>
-                      <ul>
-                        @for (ing of r.ingredients; track ing) {
-                          <li>{{ ing }}</li>
-                        }
-                      </ul>
-                    </div>
-                    <div>
-                      <h4>Étapes</h4>
-                      <ol>
-                        @for (step of r.steps; track step) {
-                          <li>{{ step }}</li>
-                        }
-                      </ol>
-                    </div>
-                  </div>
-                </div>
+                </app-ui-spotlight-card>
               </div>
             </div>
           }
@@ -315,46 +355,59 @@
 
         @if (manualEditOpen()) {
           <div class="msg-row assistant">
-            <span class="assistant-avatar">✏️</span>
+            <span class="assistant-avatar chef">
+              <lucide-angular [img]="icons.Pencil" [size]="15" [strokeWidth]="2" />
+            </span>
             <div class="assistant-body">
-              <form class="analysis-card manual-form" (ngSubmit)="submitManualCorrection()">
-                <div class="manual-head">
-                  <h3>Correction manuelle</h3>
-                  <button type="button" class="close-x" (click)="manualEditOpen.set(false)">✕</button>
-                </div>
-
-                <label>
-                  <span>Nom du plat</span>
-                  <input type="text" name="dishName" [(ngModel)]="manualDishName" required />
-                </label>
-
-                <div class="manual-row">
-                  <label>
-                    <span>Glucides (g)</span>
-                    <input type="number" min="0" step="0.5" name="carbs" [(ngModel)]="manualCarbs" />
-                  </label>
-                  <label>
-                    <span>Lipides (g)</span>
-                    <input type="number" min="0" step="0.5" name="fat" [(ngModel)]="manualFat" />
-                  </label>
-                  <label>
-                    <span>Protéines (g)</span>
-                    <input type="number" min="0" step="0.5" name="protein" [(ngModel)]="manualProtein" />
-                  </label>
-                </div>
-
-                <div class="manual-footer">
-                  <span class="muted">
-                    Atwater calculé : <strong class="kcal-inline">{{ previewAtwater | number: '1.0-0' }} kcal</strong>
-                  </span>
-                  <div class="manual-btns">
-                    <button type="button" class="btn btn-secondary" (click)="manualEditOpen.set(false)">Annuler</button>
-                    <button type="submit" class="btn btn-primary" [disabled]="!manualDishName.trim()">
-                      Enregistrer
+              <app-ui-spotlight-card>
+                <form class="analysis-card manual-form" (ngSubmit)="submitManualCorrection()">
+                  <div class="manual-head">
+                    <h3>Correction manuelle</h3>
+                    <button type="button" class="close-x" (click)="manualEditOpen.set(false)" aria-label="Fermer">
+                      <lucide-angular [img]="icons.X" [size]="16" [strokeWidth]="2" />
                     </button>
                   </div>
-                </div>
-              </form>
+
+                  <label>
+                    <span>Nom du plat</span>
+                    <input type="text" name="dishName" [(ngModel)]="manualDishName" required />
+                  </label>
+
+                  <div class="manual-row">
+                    <label>
+                      <span>Glucides (g)</span>
+                      <input type="number" min="0" step="0.5" name="carbs" [(ngModel)]="manualCarbs" />
+                    </label>
+                    <label>
+                      <span>Lipides (g)</span>
+                      <input type="number" min="0" step="0.5" name="fat" [(ngModel)]="manualFat" />
+                    </label>
+                    <label>
+                      <span>Protéines (g)</span>
+                      <input type="number" min="0" step="0.5" name="protein" [(ngModel)]="manualProtein" />
+                    </label>
+                  </div>
+
+                  <div class="manual-footer">
+                    <span class="muted tabular-nums">
+                      Atwater calculé : <strong class="kcal-inline">{{ previewAtwater | number: '1.0-0' }} kcal</strong>
+                    </span>
+                    <div class="manual-btns">
+                      <app-ui-button variant="secondary" size="sm" (pressed)="manualEditOpen.set(false)">
+                        Annuler
+                      </app-ui-button>
+                      <app-ui-button
+                        type="submit"
+                        variant="primary"
+                        size="sm"
+                        [disabled]="!manualDishName.trim()"
+                      >
+                        Enregistrer
+                      </app-ui-button>
+                    </div>
+                  </div>
+                </form>
+              </app-ui-spotlight-card>
             </div>
           </div>
         }
@@ -372,7 +425,7 @@
     </div>
   </div>
 
-  <!-- Composer flottant animé façon 21st.dev (pill -> carte spring + onglet photo + voix FR) -->
+  <!-- Composer flottant animé -->
   <div class="composer-dock">
     <input
       #fileInput
