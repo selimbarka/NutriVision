@@ -518,8 +518,113 @@
 
 /* Composer flottant façon ChatGPT / DeepSeek */
 .composer-dock {
-  padding: 0.6rem 1rem 0.85rem;
+  padding: 0.6rem 1rem max(0.85rem, env(safe-area-inset-bottom));
   background: linear-gradient(to top, var(--bg) 78%, transparent);
+}
+
+.camera-mobile-btn {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .camera-mobile-btn {
+    display: inline-flex;
+  }
+
+  .messages-viewport {
+    padding: 0.9rem 0.7rem 0.75rem;
+  }
+
+  .messages-column {
+    gap: 0.9rem;
+  }
+
+  .welcome {
+    margin: 2vh auto 1rem;
+
+    h1 {
+      font-size: 1.45rem;
+    }
+
+    > p {
+      font-size: 0.88rem;
+    }
+  }
+
+  .starter-grid {
+    margin-top: 1.15rem;
+    gap: 0.55rem;
+  }
+
+  .starter-chip {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .msg-row.assistant > .assistant-avatar {
+    display: none;
+  }
+
+  .user-bubble {
+    max-width: 90%;
+  }
+
+  .analysis-card {
+    padding: 0.95rem 0.95rem;
+    gap: 0.75rem;
+  }
+
+  .analysis-head {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .kcal-hero {
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+
+    strong {
+      font-size: 1.35rem;
+    }
+  }
+
+  .ingredients-accordion ul li {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .hint-inline,
+  .composer-footnote {
+    display: none;
+  }
+
+  .composer-dock {
+    padding: 0.45rem 0.65rem max(0.65rem, env(safe-area-inset-bottom));
+  }
+
+  .composer-box {
+    border-radius: 18px;
+    padding: 0.55rem 0.7rem 0.5rem;
+
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  .manual-form input {
+    font-size: 16px;
+  }
+
+  .tool-pill {
+    padding: 0.36rem 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  .send-btn {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 .composer-box {

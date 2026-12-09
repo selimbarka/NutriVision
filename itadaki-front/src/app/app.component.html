@@ -108,11 +108,14 @@
   <div class="workspace-main">
     <header class="mobile-header">
       <button type="button" class="icon-btn" (click)="toggleMobile()" aria-label="Ouvrir le menu">☰</button>
-      <a class="brand" routerLink="/chat">
+      <a class="brand" routerLink="/chat" (click)="workspace.startNewChat()">
         <span class="brand-logo">🍃</span>
         <span class="brand-text">Itadaki</span>
       </a>
-      <a class="icon-btn" routerLink="/dashboard" title="Dashboard">📊</a>
+      <div class="mobile-header-actions">
+        <a class="icon-btn" routerLink="/chat" (click)="workspace.startNewChat()" title="Nouveau scan" aria-label="Nouveau scan">＋</a>
+        <a class="icon-btn" routerLink="/dashboard" routerLinkActive="mobile-nav-active" title="Dashboard" aria-label="Dashboard">📊</a>
+      </div>
     </header>
 
     @if (!sidebarOpen()) {

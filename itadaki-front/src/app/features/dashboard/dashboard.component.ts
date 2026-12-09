@@ -310,7 +310,13 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       gap: 0.45rem;
       border-bottom: 1px solid var(--border);
       padding-bottom: 0.65rem;
-      flex-wrap: wrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
     }
     .tab-btn {
       padding: 0.5rem 0.95rem;
@@ -320,6 +326,8 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
       color: var(--text-muted);
       font-size: 0.88rem;
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
 
       &:hover {
@@ -531,6 +539,36 @@ type DashboardTab = 'overview' | 'gallery' | 'profile';
     .form-submit {
       grid-column: 1 / -1;
       padding-top: 0.35rem;
+    }
+
+    @media (max-width: 640px) {
+      .dash-page {
+        padding: 1rem 0.8rem max(2rem, env(safe-area-inset-bottom));
+        gap: 1rem;
+      }
+      .dash-header h1 {
+        font-size: 1.3rem;
+      }
+      .kpi-val {
+        font-size: 1.2rem;
+      }
+      .chart-wrap {
+        height: 230px;
+      }
+      .search-bar input {
+        max-width: 100%;
+        font-size: 16px;
+      }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+      .profile-form input,
+      .profile-form select {
+        font-size: 16px;
+      }
+      .form-submit .btn {
+        width: 100%;
+      }
     }
   `,
 })

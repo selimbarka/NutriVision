@@ -45,6 +45,7 @@ export class ChatComponent {
 
   readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  readonly cameraInput = viewChild<ElementRef<HTMLInputElement>>('cameraInput');
 
   readonly activeMeal = signal<MealDetail | null>(null);
   readonly messages = signal<ChatMessage[]>([]);
@@ -120,6 +121,10 @@ export class ChatComponent {
 
   triggerFilePicker(): void {
     this.fileInput()?.nativeElement.click();
+  }
+
+  triggerCameraCapture(): void {
+    this.cameraInput()?.nativeElement.click();
   }
 
   onFileSelected(event: Event): void {

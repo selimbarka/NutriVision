@@ -15,6 +15,10 @@ export class ThemeService {
     effect(() => {
       const current = this.theme();
       this.doc.documentElement.setAttribute('data-theme', current);
+      const themeColor = this.doc.querySelector('meta[name="theme-color"]');
+      if (themeColor) {
+        themeColor.setAttribute('content', current === 'dark' ? '#0f1115' : '#ffffff');
+      }
       try {
         localStorage.setItem(STORAGE_KEY, current);
       } catch {
