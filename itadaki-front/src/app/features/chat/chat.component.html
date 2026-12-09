@@ -325,89 +325,39 @@
     </div>
   </div>
 
-  <!-- Composer flottant en bas façon ChatGPT / DeepSeek -->
+  <!-- Composer flottant animé façon 21st.dev (pill -> carte spring + onglet photo + voix FR) -->
   <div class="composer-dock">
-    <div class="composer-box">
-      @if (pendingPreviewUrl(); as thumb) {
-        <div class="pending-attachment">
-          <img [src]="thumb" alt="Aperçu joint" />
-          <div class="pending-meta">
-            <strong>{{ pendingFile()?.name }}</strong>
-            <span class="muted">Prête pour l'analyse Vision</span>
-          </div>
-          <button type="button" class="close-x" (click)="clearPendingFile()" aria-label="Retirer l'image">✕</button>
-        </div>
-      }
+    <input
+      #fileInput
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/gif"
+      hidden
+      (change)="onFileSelected($event)"
+    />
+    <input
+      #cameraInput
+      type="file"
+      accept="image/*"
+      capture="environment"
+      hidden
+      (change)="onFileSelected($event)"
+    />
 
-      <textarea
-        rows="1"
-        [(ngModel)]="draftText"
-        [placeholder]="composerPlaceholder"
-        [disabled]="thinkingText() !== null"
-        (keydown)="onKeyDown($event)"
-      ></textarea>
+    <app-ai-prompt-input
+      [(value)]="draftText"
+      [(coachMode)]="coachMode"
+      [(effort)]="promptEffort"
+      [placeholder]="composerPlaceholder"
+      [disabled]="thinkingText() !== null"
+      [attachmentUrl]="pendingPreviewUrl()"
+      [attachmentName]="pendingFile()?.name ?? ''"
+      (submitPrompt)="send()"
+      (pickFile)="triggerFilePicker()"
+      (pickCamera)="triggerCameraCapture()"
+      (removeAttachment)="clearPendingFile()"
+      (voiceError)="onVoiceError($event)"
+    />
 
-      <div class="composer-toolbar">
-        <div class="toolbar-left">
-          <input
-            #fileInput
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            hidden
-            (change)="onFileSelected($event)"
-          />
-          <input
-            #cameraInput
-            type="file"
-            accept="image/*"
-            capture="environment"
-            hidden
-            (change)="onFileSelected($event)"
-          />
-          <button
-            type="button"
-            class="tool-pill camera-mobile-btn"
-            (click)="triggerCameraCapture()"
-            [disabled]="thinkingText() !== null"
-            title="Prendre une photo avec la caméra"
-          >
-            📸 Caméra
-          </button>
-
-          <button
-            type="button"
-            class="tool-pill"
-            (click)="triggerFilePicker()"
-            [disabled]="thinkingText() !== null"
-            title="Joindre la photo d'un plat"
-          >
-            📷 Photo
-          </button>
-
-          <button
-            type="button"
-            class="tool-pill"
-            [class.active]="coachMode()"
-            (click)="toggleCoachMode()"
-            [disabled]="thinkingText() !== null"
-            title="Demander une recette calibrée sur vos macros restantes"
-          >
-            🍳 Coach Recette
-          </button>
-        </div>
-
-        <button
-          type="button"
-          class="send-btn"
-          (click)="send()"
-          [disabled]="!canSend"
-          aria-label="Envoyer"
-          title="Envoyer (Entrée)"
-        >
-          ↑
-        </button>
-      </div>
-    </div>
     <p class="composer-footnote">
       Itadaki recalcule toujours les calories via la formule d'Atwater (4G + 4P + 9L). Entrée pour envoyer · Shift+Entrée pour nouvelle ligne.
     </p>

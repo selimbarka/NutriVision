@@ -185,11 +185,9 @@ describe('ChatComponent', () => {
     expect(comp.messages().length).toBe(6); // 3 user + 3 assistant messages in v1->v2->v3 order
     expect(comp.composerPlaceholder).toContain('Corrigez cette analyse');
 
-    // AI refinement via Enter key
+    // AI refinement via send()
     comp.draftText = 'En fait 200 g de riz';
-    const enterEv = { key: 'Enter', shiftKey: false, preventDefault: jasmine.createSpy('preventDefault') } as unknown as KeyboardEvent;
-    comp.onKeyDown(enterEv);
-    expect(enterEv.preventDefault).toHaveBeenCalled();
+    comp.send();
 
     const refineReq = httpMock.expectOne('/api/meals/55/reanalyze');
     expect(refineReq.request.body).toEqual({ feedback: 'En fait 200 g de riz' });

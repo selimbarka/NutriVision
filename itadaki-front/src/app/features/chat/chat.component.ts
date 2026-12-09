@@ -18,6 +18,10 @@ import { MealAnalysis, MealDetail, RecipeSuggestion } from '../../core/models/it
 import { ItadakiApiService } from '../../core/services/itadaki-api.service';
 import { WorkspaceStateService } from '../../core/services/workspace-state.service';
 import { formatHttpError } from '../../core/utils/http-error.util';
+import {
+  AiPromptInputComponent,
+  PromptEffort,
+} from '../../shared/components/ai-prompt-input/ai-prompt-input.component';
 import { SourceBadgeComponent } from '../../shared/components/source-badge.component';
 
 export type ChatMessage =
@@ -31,7 +35,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, SourceBadgeComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, SourceBadgeComponent, AiPromptInputComponent],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
 })
@@ -53,6 +57,7 @@ export class ChatComponent {
   readonly thinkingText = signal<string | null>(null);
 
   readonly coachMode = signal(false);
+  readonly promptEffort = signal<PromptEffort>('Équilibré');
   readonly isDragging = signal(false);
   readonly pendingFile = signal<File | null>(null);
   readonly pendingPreviewUrl = signal<string | null>(null);
@@ -108,15 +113,15 @@ export class ChatComponent {
 
   get composerPlaceholder(): string {
     if (this.pendingFile()) {
-      return 'Optionnel : ajoutez une précision (ex. : "2 burgers maison") puis Entrée pour analyser…';
+      return 'Optionnel : précisez le plat (ex. "2 burgers")…';
     }
     if (this.coachMode()) {
-      return 'Demandez une recette au Coach MCP (ex. : rapide en 15 min, végétarien)…';
+      return 'Demandez une recette au Coach MCP…';
     }
     if (this.activeMeal()) {
-      return 'Corrigez cette analyse (ex. : "c’est un risotto aux champignons, 280 g") ou joignez une autre photo…';
+      return 'Corrigez cette analyse (ex. "risotto, 280 g")…';
     }
-    return 'Joignez la photo d’un plat (ou collez Ctrl+V), ou demandez une recette au Coach…';
+    return 'Joignez la photo d’un plat ou demandez au Coach…';
   }
 
   triggerFilePicker(): void {
@@ -164,11 +169,8 @@ export class ChatComponent {
     }
   }
 
-  onKeyDown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      this.send();
-    }
+  onVoiceError(message: string): void {
+    this.pushError(message);
   }
 
   toggleCoachMode(): void {
@@ -340,6 +342,15 @@ export class ChatComponent {
   }
 
   private sendCoachRequest(preferences: string): void {
+    const effort = this.promptEffort();
+    const effortSuffix =
+      effort === 'Rapide'
+        ? ' (recette express en moins de 15 min)'
+        : effort === 'Détaillé'
+          ? ' (recette détaillée étape par étape avec astuces nutrition)'
+          : '';
+    const enrichedPreferences = preferences ? `${preferences}${effortSuffix}` : effortSuffix.trim();
+
     this.pushMessage({
       id: this.nextId(),
       role: 'user',
@@ -349,7 +360,7 @@ export class ChatComponent {
     this.thinkingText.set('Calcul des macros restantes & recherche recette (Coach MCP)…');
     this.scrollToBottom();
 
-    this.api.suggestRecipe(preferences).subscribe({
+    this.api.suggestRecipe(enrichedPreferences).subscribe({
       next: (recipe) => {
         this.thinkingText.set(null);
         this.pushMessage({
