@@ -1,11 +1,200 @@
-<header>
-  <h1>Itadaki</h1>
-  <nav>
-    <a routerLink="/upload" routerLinkActive="actif" ariaCurrentWhenActive="page">Analyser</a>
-    <a routerLink="/historique" routerLinkActive="actif" ariaCurrentWhenActive="page">Historique</a>
-  </nav>
-</header>
+<tui-root [attr.tuiTheme]="themeService.theme()">
+  <div class="shell" [class.sidebar-collapsed]="!sidebarOpen()">
+    @if (mobileOpen()) {
+      <div class="mobile-backdrop" (click)="closeMobile()"></div>
+    }
 
-<main>
-  <router-outlet />
-</main>
+    <aside class="sidebar" [class.mobile-open]="mobileOpen()" aria-label="Barre latérale">
+      <div class="sidebar-top">
+        <a class="brand" routerLink="/chat" (click)="closeMobile()">
+          <span class="brand-mark" aria-hidden="true">
+            <tui-icon icon="@tui.leaf" [style.font-size.rem]="0.95" />
+          </span>
+          <span class="brand-text">Itadaki</span>
+        </a>
+        <button
+          tuiIconButton
+          type="button"
+          appearance="flat"
+          size="s"
+          iconStart="@tui.panel-left"
+          class="desktop-only"
+          (click)="toggleSidebar()"
+          title="Réduire la barre latérale"
+          aria-label="Réduire la barre latérale"
+        ></button>
+        <button
+          tuiIconButton
+          type="button"
+          appearance="flat"
+          size="s"
+          iconStart="@tui.x"
+          class="mobile-only"
+          (click)="closeMobile()"
+          aria-label="Fermer le menu"
+        ></button>
+      </div>
+
+      <a
+        tuiButton
+        appearance="primary"
+        size="m"
+        iconStart="@tui.plus"
+        class="new-scan-cta"
+        routerLink="/chat"
+        (click)="workspace.startNewChat(); closeMobile()"
+      >
+        Nouveau scan
+      </a>
+
+      <nav class="primary-nav" aria-label="Navigation principale">
+        <a
+          routerLink="/chat"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="workspace.startNewChat(); closeMobile()"
+        >
+          <tui-icon class="nav-ico" icon="@tui.message-square" [style.font-size.rem]="1" />
+          <span>Conversation</span>
+        </a>
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobile()">
+          <tui-icon class="nav-ico" icon="@tui.bar-chart" [style.font-size.rem]="1" />
+          <span>Dashboard & Suivi</span>
+        </a>
+      </nav>
+
+      <div class="history-scroll">
+        @for (group of workspace.groupedMeals(); track group.label) {
+          <div class="group-label">{{ group.label }}</div>
+          @for (meal of group.items; track meal.id) {
+            <a
+              class="chat-item"
+              [routerLink]="['/chat', meal.id]"
+              routerLinkActive="active"
+              (click)="closeMobile()"
+            >
+              <img [src]="meal.imageUrl" [alt]="meal.currentAnalysis?.dishName ?? 'Repas'" loading="lazy" />
+              <div class="chat-item-text">
+                <span class="chat-item-title">{{ meal.currentAnalysis?.dishName ?? 'Repas #' + meal.id }}</span>
+                <span class="chat-item-sub tabular-nums">
+                  {{ meal.currentAnalysis?.calories ?? 0 | number: '1.0-0' }} kcal
+                  @if (meal.versionsCount > 1) {
+                    · v{{ meal.versionsCount }}
+                  }
+                </span>
+              </div>
+              <button
+                tuiIconButton
+                type="button"
+                appearance="flat"
+                size="xs"
+                iconStart="@tui.trash-2"
+                class="delete-btn"
+                title="Supprimer"
+                aria-label="Supprimer ce repas"
+                (click)="deleteMealFromSidebar($event, meal.id)"
+              ></button>
+            </a>
+          }
+        } @empty {
+          <p class="empty-history">Aucun repas scanné pour l'instant.</p>
+        }
+      </div>
+
+      <div class="sidebar-footer">
+        @if (workspace.todayBudget(); as budget) {
+          <a class="budget-mini" routerLink="/dashboard" (click)="closeMobile()">
+            <div class="budget-row">
+              <span class="budget-label">
+                <tui-icon icon="@tui.flame" [style.font-size.rem]="0.85" />
+                Aujourd'hui
+              </span>
+              <strong class="tabular-nums">
+                {{ budget.consumedCalories | number: '1.0-0' }} / {{ budget.targets.targetCalories | number: '1.0-0' }}
+              </strong>
+            </div>
+            <progress
+              tuiProgressBar
+              size="s"
+              [value]="budgetPercent()"
+              [max]="100"
+              class="tui-budget-bar"
+            ></progress>
+          </a>
+        }
+
+        <button
+          tuiButton
+          type="button"
+          appearance="secondary-grayscale"
+          size="s"
+          [iconStart]="themeService.theme() === 'dark' ? '@tui.sun' : '@tui.moon'"
+          class="theme-btn-tui"
+          (click)="themeService.toggle()"
+        >
+          {{ themeService.theme() === 'dark' ? 'Mode clair' : 'Mode sombre' }}
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="mobile-header">
+        <button
+          tuiIconButton
+          type="button"
+          appearance="flat"
+          size="s"
+          iconStart="@tui.menu"
+          (click)="toggleMobile()"
+          aria-label="Ouvrir le menu"
+        ></button>
+        <a class="brand" routerLink="/chat" (click)="workspace.startNewChat()">
+          <span class="brand-mark" aria-hidden="true">
+            <tui-icon icon="@tui.leaf" [style.font-size.rem]="0.85" />
+          </span>
+          <span class="brand-text">Itadaki</span>
+        </a>
+        <div class="mobile-header-actions">
+          <a
+            tuiIconButton
+            appearance="flat"
+            size="s"
+            iconStart="@tui.plus"
+            routerLink="/chat"
+            (click)="workspace.startNewChat()"
+            title="Nouveau scan"
+            aria-label="Nouveau scan"
+          ></a>
+          <a
+            tuiIconButton
+            appearance="flat"
+            size="s"
+            iconStart="@tui.bar-chart"
+            routerLink="/dashboard"
+            routerLinkActive="mobile-nav-active"
+            title="Dashboard"
+            aria-label="Dashboard"
+          ></a>
+        </div>
+      </header>
+
+      @if (!sidebarOpen()) {
+        <button
+          tuiIconButton
+          type="button"
+          appearance="secondary-grayscale"
+          size="s"
+          iconStart="@tui.panel-left"
+          class="expand-fab desktop-only"
+          (click)="toggleSidebar()"
+          title="Ouvrir la barre latérale"
+          aria-label="Ouvrir la barre latérale"
+        ></button>
+      }
+
+      <main class="main-outlet">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+</tui-root>

@@ -1,11 +1,21 @@
 import { Routes } from '@angular/router';
 
-import { HistoriqueComponent } from './historique/historique.component';
-import { UploadComponent } from './upload/upload.component';
-
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'upload' },
-  { path: 'upload', component: UploadComponent, title: 'Itadaki · Analyser' },
-  { path: 'historique', component: HistoriqueComponent, title: 'Itadaki · Historique' },
-  { path: '**', redirectTo: 'upload' },
+  { path: '', pathMatch: 'full', redirectTo: 'chat' },
+  {
+    path: 'chat',
+    loadComponent: () => import('./features/chat/chat.component').then((m) => m.ChatComponent),
+    title: 'Itadaki · Conversation',
+  },
+  {
+    path: 'chat/:id',
+    loadComponent: () => import('./features/chat/chat.component').then((m) => m.ChatComponent),
+    title: 'Itadaki · Conversation',
+  },
+  {
+    path: 'dashboard',
+    loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+    title: 'Itadaki · Dashboard & Suivi',
+  },
+  { path: '**', redirectTo: 'chat' },
 ];

@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - 'feat/**'
+  pull_request:
+    branches:
+      - main
+      - dev
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Java 21 · JUnit + JaCoCo ≥ 80%)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fr.epita.NutriVision.itadaki
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run unit/integration tests and enforce JaCoCo ≥ 80%
+        run: ./mvnw -B verify
+
+      - name: Publish JaCoCo summary
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import csv
+          with open("target/site/jacoco/jacoco.csv") as f:
+              rows = list(csv.DictReader(f))
+          print("### Backend JaCoCo Coverage (minimum 80%)")
+          print("| Metric | Covered | Total | Coverage |")
+          print("|---|---:|---:|---:|")
+          for m in ("LINE", "INSTRUCTION", "METHOD", "BRANCH"):
+              missed = sum(int(r[f"{m}_MISSED"]) for r in rows)
+              covered = sum(int(r[f"{m}_COVERED"]) for r in rows)
+              total = missed + covered
+              pct = (100.0 * covered / total) if total else 0.0
+              print(f"| {m} | {covered} | {total} | **{pct:.2f}%** |")
+          EOF
+          fi
+
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jacoco-report
+          path: fr.epita.NutriVision.itadaki/target/site/jacoco
+
+  frontend:
+    name: Frontend (Angular 19 · Karma ≥ 80% + Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: itadaki-front
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: itadaki-front/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests and enforce Istanbul coverage ≥ 80%
+        run: npm run test:ci
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload Frontend coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-report
+          path: itadaki-front/coverage/itadaki-front

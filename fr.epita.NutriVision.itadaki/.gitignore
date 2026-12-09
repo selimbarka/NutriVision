@@ -32,8 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 
-### Photos envoyees ###
+### Donnees locales H2 et photos envoyees ###
 uploads/
+data/
 
 ### Secrets et configuration locale (ne jamais versionner) ###
 .env

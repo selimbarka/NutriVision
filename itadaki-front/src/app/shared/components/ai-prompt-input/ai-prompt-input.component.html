@@ -1,0 +1,279 @@
+<div
+  #container
+  class="prompt-shell"
+  [class.expanded]="expanded()"
+  [class.smooth]="smoothResize()"
+  (focusout)="onContainerFocusOut($event)"
+>
+  <!-- Independent Attachment Tab sliding smoothly from behind the card -->
+  <div
+    class="attachment-tab-viewport"
+    [class.open]="hasAttachment() && expanded()"
+    [attr.aria-hidden]="!hasAttachment()"
+  >
+    <div class="attachment-tab">
+      @if (attachmentUrl(); as thumbUrl) {
+        <button
+          #thumbBtn
+          type="button"
+          class="thumb-btn"
+          (mousedown)="$event.preventDefault()"
+          (click)="openAttachmentModal($event)"
+          [attr.aria-label]="'Agrandir ' + attachmentName()"
+        >
+          <img
+            [src]="thumbUrl"
+            [alt]="attachmentName() || 'Aperçu joint'"
+            draggable="false"
+            (load)="onThumbImageLoad($event)"
+          />
+          <span class="thumb-scrim">
+            <span
+              role="button"
+              tabindex="-1"
+              class="thumb-remove"
+              (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+              (click)="onRemoveThumb($event)"
+              aria-label="Retirer l'image"
+            >
+              <svg width="9" height="9" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2.5 2.5L11.5 11.5M11.5 2.5L2.5 11.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </span>
+          </span>
+        </button>
+
+        <div class="thumb-caption">
+          <strong>{{ attachmentName() || 'Photo jointe' }}</strong>
+          <span>Prête pour l'analyse Vision · cliquez pour agrandir</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Main Spring-Animated Prompt Card -->
+  <div
+    class="prompt-card"
+    [class.expanded]="expanded()"
+    [class.smooth]="smoothResize()"
+    [style.height.px]="expanded() ? containerHeight() : 48"
+    (mousedown)="onCardMouseDown($event)"
+  >
+    <textarea
+      #textarea
+      class="prompt-textarea"
+      [class.expanded]="expanded()"
+      [class.scrolling]="isScrolling()"
+      [class.recording]="isRecording()"
+      [value]="value()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled() || isRecording()"
+      aria-label="Message"
+      (input)="onInputChange($any($event.target).value)"
+      (scroll)="onScroll()"
+      (keydown)="onKeyDown($event)"
+    ></textarea>
+
+    <div #topFade class="scroll-fade top"></div>
+    <div
+      #bottomFade
+      class="scroll-fade bottom"
+      [style.top.px]="textareaHeight() - 32"
+    ></div>
+
+    <!-- Collapsed Pill Trigger -->
+    <button
+      type="button"
+      class="collapsed-trigger"
+      [class.hidden-trigger]="expanded()"
+      (click)="expand()"
+      [disabled]="disabled()"
+      aria-label="Ouvrir la zone de saisie"
+    >
+      <span class="collapsed-placeholder">{{ placeholder() }}</span>
+    </button>
+
+    <!-- Bottom Actions Toolbar (fades & unblurs on expand, hides during voice recording) -->
+    <div
+      class="bottom-actions"
+      [class.visible]="expanded() && !isRecording()"
+    >
+      <!-- Mode Selector Dropdown (Scanner Vision / Coach MCP) -->
+      <div class="mode-select-wrap">
+        <button
+          type="button"
+          class="pill-action"
+          [class.active]="modeMenuOpen() || coachMode()"
+          (mousedown)="$event.preventDefault()"
+          (click)="toggleModeMenu($event)"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Mode actuel : ' + selectedMode().label"
+        >
+          @if (coachMode()) {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          } @else {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          }
+          <span class="morph-label">{{ selectedMode().label }}</span>
+        </button>
+
+        <div
+          class="mode-popover"
+          [class.open]="modeMenuOpen()"
+          (mouseleave)="hoverIndex.set(null)"
+        >
+          <div class="mode-list">
+            <div
+              class="hover-pill"
+              [class.shown]="hoverIndex() !== null"
+              [style.transform]="'translateY(' + ((hoverIndex() ?? 0) * 42) + 'px)'"
+            ></div>
+            @for (mode of modes; track mode.id; let idx = $index) {
+              <button
+                type="button"
+                class="mode-item"
+                [class.selected]="selectedMode().id === mode.id"
+                (mousedown)="$event.preventDefault()"
+                (mouseenter)="hoverIndex.set(idx)"
+                (click)="selectMode(mode, $event)"
+              >
+                <span class="mode-item-main">
+                  <strong>{{ mode.label }}</strong>
+                  <small>{{ mode.subtitle }}</small>
+                </span>
+                @if (selectedMode().id === mode.id) {
+                  <span class="mode-dot"></span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic 3-Bars Effort Cycler -->
+      <button
+        type="button"
+        class="pill-action"
+        (mousedown)="$event.preventDefault()"
+        (click)="cycleEffort($event)"
+        [disabled]="disabled()"
+        [attr.aria-label]="'Niveau de détail : ' + effort()"
+        title="Changer le niveau de détail"
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <rect x="1.5" y="8" width="2.5" height="4.5" rx="1" fill="currentColor" opacity="1" />
+          <rect x="5.75" y="5" width="2.5" height="7.5" rx="1" fill="currentColor" [attr.opacity]="isMediumOrHigh() ? 1 : 0.3" />
+          <rect x="10" y="2" width="2.5" height="10.5" rx="1" fill="currentColor" [attr.opacity]="isHigh() ? 1 : 0.3" />
+        </svg>
+        <span class="morph-label">{{ effort() }}</span>
+      </button>
+
+      <!-- Right tools inside bottom bar: Mobile Camera + Plus Attachment -->
+      <div class="bottom-right-tools">
+        <button
+          type="button"
+          class="icon-circle camera-mobile-only"
+          (mousedown)="$event.preventDefault()"
+          (click)="onCameraClick($event)"
+          [disabled]="disabled()"
+          aria-label="Prendre une photo avec la caméra"
+          title="Caméra"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-circle"
+          (mousedown)="$event.preventDefault()"
+          (click)="onPlusClick($event)"
+          [disabled]="disabled()"
+          aria-label="Joindre une photo de plat"
+          title="Joindre une photo"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live 5-Bar Audio Waveform Visualizer -->
+    <div class="voice-visualizer" [class.active]="isRecording()">
+      @for (bar of audioBars(); track $index) {
+        <span class="wave-bar" [style.height.px]="4 + bar * 22"></span>
+      }
+    </div>
+
+    <!-- Morphing Primary Action Button (Mic / Stop / Arrow Up) -->
+    <button
+      type="button"
+      class="primary-action-btn"
+      [class.recording]="isRecording()"
+      [disabled]="disabled()"
+      (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+      (click)="onActionButtonClick($event)"
+      [attr.aria-label]="showArrow() ? 'Envoyer' : showStop() ? 'Arrêter la dictée' : 'Dictée vocale'"
+      [title]="showArrow() ? 'Envoyer (Entrée)' : showStop() ? 'Arrêter la dictée' : 'Dictée vocale (FR)'"
+    >
+      <span class="action-icon" [class.shown]="showArrow()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M7 12V2M7 2L2.5 6.5M7 2L11.5 6.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span class="action-icon mic" [class.shown]="showMic()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <rect x="5" y="1" width="4" height="7" rx="2" stroke="currentColor" stroke-width="1.5" />
+          <path d="M2.75 6.5V7a4.25 4.25 0 0 0 8.5 0v-.5M7 11.25V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="action-icon" [class.shown]="showStop()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" />
+        </svg>
+      </span>
+    </button>
+  </div>
+</div>
+
+<!-- FLIP Shared-Element Attachment Preview Modal -->
+@if (modalGeometry(); as geom) {
+  <div class="flip-modal" role="dialog" aria-modal="true" (click)="closeAttachmentModal()">
+    <div class="flip-backdrop" [class.open]="modalPhase() === 'open'"></div>
+    <div
+      class="flip-frame"
+      [class.open]="modalPhase() === 'open'"
+      [class.closing]="modalPhase() === 'closing'"
+      [style.top.px]="geom.top"
+      [style.left.px]="geom.left"
+      [style.width.px]="geom.width"
+      [style.height.px]="geom.height"
+      [style.border-radius.px]="geom.radius"
+      (transitionend)="onModalTransitionEnd()"
+      (click)="$event.stopPropagation()"
+    >
+      @if (attachmentUrl(); as fullUrl) {
+        <img [src]="fullUrl" [alt]="attachmentName() || 'Aperçu agrandi'" draggable="false" />
+      }
+    </div>
+    <button
+      type="button"
+      class="flip-close"
+      [class.open]="modalPhase() === 'open'"
+      (click)="closeAttachmentModal()"
+      aria-label="Fermer l'aperçu"
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M2.5 2.5L11.5 11.5M11.5 2.5L2.5 11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+}
