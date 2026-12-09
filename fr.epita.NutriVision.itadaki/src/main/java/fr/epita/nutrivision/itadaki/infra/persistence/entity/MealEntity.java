@@ -49,31 +49,15 @@ public class MealEntity {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public String getImagePath() {
         return imagePath;
-    }
-
-    public void setImagePath(String imagePath) {
-        this.imagePath = imagePath;
     }
 
     public LocalDateTime getEatenAt() {
         return eatenAt;
     }
 
-    public void setEatenAt(LocalDateTime eatenAt) {
-        this.eatenAt = eatenAt;
-    }
-
     public List<MealAnalysisEntity> getAnalyses() {
         return analyses;
-    }
-
-    public void setAnalyses(List<MealAnalysisEntity> analyses) {
-        this.analyses = analyses;
     }
 }

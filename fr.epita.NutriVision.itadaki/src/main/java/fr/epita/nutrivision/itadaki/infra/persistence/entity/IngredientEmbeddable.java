@@ -40,47 +40,23 @@ public class IngredientEmbeddable {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public double getQuantityGrams() {
         return quantityGrams;
-    }
-
-    public void setQuantityGrams(double quantityGrams) {
-        this.quantityGrams = quantityGrams;
     }
 
     public double getCarbsG() {
         return carbsG;
     }
 
-    public void setCarbsG(double carbsG) {
-        this.carbsG = carbsG;
-    }
-
     public double getFatG() {
         return fatG;
-    }
-
-    public void setFatG(double fatG) {
-        this.fatG = fatG;
     }
 
     public double getProteinG() {
         return proteinG;
     }
 
-    public void setProteinG(double proteinG) {
-        this.proteinG = proteinG;
-    }
-
     public double getCalories() {
         return calories;
-    }
-
-    public void setCalories(double calories) {
-        this.calories = calories;
     }
 }

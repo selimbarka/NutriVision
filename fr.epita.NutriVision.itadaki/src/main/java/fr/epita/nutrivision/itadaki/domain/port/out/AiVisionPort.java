@@ -19,9 +19,5 @@ public interface AiVisionPort {
 
     VisionAnalysisResult analyzeImage(StoredImage image, String userHint);
 
-    default VisionAnalysisResult analyzeImage(StoredImage image) {
-        return analyzeImage(image, null);
-    }
-
     VisionAnalysisResult refineAnalysis(StoredImage image, MealAnalysis previousAnalysis, String userFeedback);
 }

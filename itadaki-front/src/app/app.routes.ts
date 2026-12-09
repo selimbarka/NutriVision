@@ -17,9 +17,5 @@ export const routes: Routes = [
     loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
     title: 'Itadaki · Dashboard & Suivi',
   },
-  { path: 'scanner', redirectTo: 'chat' },
-  { path: 'coach', redirectTo: 'chat' },
-  { path: 'history', redirectTo: 'dashboard' },
-  { path: 'meals/:id', redirectTo: 'chat/:id' },
   { path: '**', redirectTo: 'chat' },
 ];

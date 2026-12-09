@@ -51,7 +51,7 @@ export class AppComponent implements OnInit {
     this.api.deleteMeal(id).subscribe({
       next: () => {
         this.workspace.removeMeal(id);
-        if (this.router.url === `/chat/${id}` || this.router.url === `/meals/${id}`) {
+        if (this.router.url === `/chat/${id}`) {
           void this.router.navigateByUrl('/chat');
         }
       },

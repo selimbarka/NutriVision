@@ -10,7 +10,6 @@ import {
   ActivityLevel,
   Dashboard,
   NutritionGoal,
-  Profile,
   Sex,
   UpdateProfileRequest,
 } from '../../core/models/itadaki.models';
@@ -586,7 +585,6 @@ export class DashboardComponent implements OnInit {
 
   readonly activeTab = signal<DashboardTab>('overview');
   readonly dashboard = signal<Dashboard | null>(null);
-  readonly profile = signal<Profile | null>(null);
   readonly loading = signal(true);
   readonly savingProfile = signal(false);
   readonly deletingId = signal<number | null>(null);
@@ -699,7 +697,6 @@ export class DashboardComponent implements OnInit {
 
     this.api.getProfile().subscribe({
       next: (prof) => {
-        this.profile.set(prof);
         this.form = {
           name: prof.name,
           weightKg: prof.weightKg,
@@ -720,7 +717,6 @@ export class DashboardComponent implements OnInit {
 
     this.api.updateProfile(this.form).subscribe({
       next: (updated) => {
-        this.profile.set(updated);
         this.savingProfile.set(false);
         this.profileMessage.set(
           `Profil mis à jour : nouvel objectif ${Math.round(updated.targets.targetCalories)} kcal/jour.`,

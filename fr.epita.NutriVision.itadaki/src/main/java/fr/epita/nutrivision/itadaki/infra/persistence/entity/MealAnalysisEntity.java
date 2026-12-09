@@ -77,14 +77,6 @@ public class MealAnalysisEntity {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public MealEntity getMeal() {
-        return meal;
-    }
-
     public void setMeal(MealEntity meal) {
         this.meal = meal;
     }
