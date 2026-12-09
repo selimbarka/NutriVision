@@ -1,0 +1,16 @@
+{
+  "name": "Itadaki · NutriVision",
+  "short_name": "Itadaki",
+  "description": "Analyse nutritionnelle de plats par IA Vision, suivi TDEE et Coach Cuisine.",
+  "start_url": "/chat",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}

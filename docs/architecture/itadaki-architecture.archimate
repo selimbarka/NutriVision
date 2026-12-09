@@ -1,0 +1,604 @@
+<?xml version='1.0' encoding='utf-8'?>
+<archimate:model xmlns:archimate="http://www.archimatetool.com/archimate" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="NutriVision - Itadaki (Architecture, Classes &amp; Sequences)" id="id-model-itadaki" version="5.0.0">
+  <purpose>Modèle ArchiMate 3 / Archi 5 du projet NutriVision - Itadaki : Vue 1 = Modèle de Classes (Domaine &amp; Clean Architecture 4 couches), Vue 2 = Séquence Scan Photo / Ré-analyse IA v2 / Correction Manuelle, Vue 3 = Séquence Coach Nutrition MCP (Open Food Facts + @Tool Atwater).</purpose>
+  <folder name="Strategy" id="id-folder-strategy" type="strategy" />
+  <folder name="Business" id="id-folder-business" type="business">
+    <element xsi:type="archimate:BusinessActor" name="Utilisateur Itadaki" id="id-actor-user">
+      <documentation>Utilisateur Web / Mobile (navigateur Angular 19 + Taiga UI v5, caméra arrière mobile).</documentation>
+    </element>
+  </folder>
+  <folder name="Application" id="id-folder-application" type="application">
+    <element xsi:type="archimate:DataObject" name="Meal (record)" id="id-cls-meal">
+      <documentation>Champs:
+- Long id
+- String imagePath
+- LocalDateTime eatenAt
+- List&lt;MealAnalysis&gt; analyses
+
+Méthodes:
++ latestAnalysis(): Optional&lt;MealAnalysis&gt;
++ nextVersion(): int</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="MealAnalysis (record)" id="id-cls-analysis">
+      <documentation>Champs:
+- Long id
+- int version (&gt;= 1)
+- AnalysisSource source
+- String dishName
+- List&lt;Ingredient&gt; ingredients
+- Macros macros
+- double calories (Atwater)
+- String healthTip
+- String userFeedback
+- LocalDateTime analyzedAt</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Ingredient (record)" id="id-cls-ingredient">
+      <documentation>Champs:
+- String name
+- double quantityGrams
+- Macros macros
+- double calories (Atwater)</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Macros (record)" id="id-cls-macros">
+      <documentation>Champs:
+- double carbsG
+- double fatG
+- double proteinG
+
+Méthodes:
++ add(Macros): Macros
++ remainingAgainst(Macros): Macros
++ round1(double): double</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="AnalysisSource (enum)" id="id-cls-source">
+      <documentation>Valeurs:
+- AI_INITIAL
+- AI_REFINED
+- USER_MANUAL</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="UserProfile (record)" id="id-cls-profile">
+      <documentation>Champs:
+- Long id
+- String name
+- double weightKg (20..350)
+- double heightCm (80..250)
+- int age (10..120)
+- Sex sex (MALE | FEMALE)
+- ActivityLevel activityLevel (1.2..1.9)
+- NutritionGoal goal (LOSE -400 | MAINTAIN 0 | GAIN +300)
+
++ defaultProfile(): UserProfile</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="DailyTargets (record)" id="id-cls-targets">
+      <documentation>Champs:
+- double bmr (Mifflin-St Jeor)
+- double tdee
+- double targetCalories (&gt;= 1200)
+- Macros targetMacros (45% G / 30% L / 25% P)</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="DashboardSummary (record)" id="id-cls-dashboard">
+      <documentation>Champs:
+- LocalDate today
+- DailyTargets targets
+- double consumedCalories
+- Macros consumedMacros
+- double remainingCalories
+- Macros remainingMacros
+- List&lt;DailyPoint&gt; history</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="DailyPoint (record)" id="id-cls-point">
+      <documentation>Champs:
+- LocalDate date
+- double calories
+- Macros macros
+- int mealCount</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="RecipeSuggestion (record)" id="id-cls-recipe">
+      <documentation>Champs:
+- String title
+- String description
+- List&lt;String&gt; ingredients
+- List&lt;String&gt; steps
+- Macros macros
+- double calories
+- String nutritionRationale
+- String source</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationService" name="CalorieCalculator (Domain Service)" id="id-svc-calc">
+      <documentation>Calculs purs sans dépendance framework:
++ caloriesFrom(Macros): double  [4G + 4P + 9L]
++ sumIngredients(List&lt;Ingredient&gt;): NutritionTotals
++ normalizeIngredient(name, g, macros): Ingredient
++ calculateDailyTargets(UserProfile): DailyTargets [Mifflin-St Jeor]</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Angular ChatComponent (itadaki-front)" id="id-front-chat">
+      <documentation>Composant Angular 19 + Taiga UI v5 + AiPromptInputComponent.
+Upload fichier, drag&amp;drop, Ctrl+V, caméra arrière mobile (capture=environment), dictée vocale, Mode Vision / Coach MCP, édition manuelle.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Angular DashboardComponent &amp; Studio TDEE" id="id-front-dash">
+      <documentation>Dashboard 3 onglets (TuiSegmented): Vue d'ensemble (Chart.js 7j + anneaux), Galerie, Studio Profil &amp; TDEE temps réel (Mifflin-St Jeor).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="ItadakiApiService (HttpClient REST)" id="id-front-api">
+      <documentation>Client HTTP Angular vers /api/meals, /api/dashboard, /api/profile, /api/coach/suggest.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="MealController (/api/meals)" id="id-ctrl-meal">
+      <documentation>Endpoints REST:
+- POST /api/meals (multipart file + hint)
+- GET /api/meals
+- GET /api/meals/{id}
+- GET /api/meals/{id}/image
+- POST /api/meals/{id}/reanalyze
+- POST /api/meals/{id}/manual-correction
+- DELETE /api/meals/{id}</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="Dashboard &amp; Profile Controllers" id="id-ctrl-dash">
+      <documentation>Endpoints REST:
+- GET /api/dashboard?days=7
+- GET /api/profile
+- PUT /api/profile</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="CoachController (/api/coach/suggest)" id="id-ctrl-coach">
+      <documentation>Endpoint REST:
+- POST /api/coach/suggest { preferences } -&gt; RecipeSuggestionDto</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="MealApplicationService" id="id-app-meal-svc">
+      <documentation>Implémente:
+- AnalyzeMealUseCase
+- RefineMealAnalysisUseCase
+- CorrectMealManuallyUseCase
+- GetMealHistoryUseCase
+
+Orchestre stockage image, appels Groq Vision (hors transaction DB), recalcul Atwater et persistance versionnée.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Dashboard &amp; Profile ApplicationServices" id="id-app-dash-svc">
+      <documentation>Implémente GetDashboardUseCase et ManageUserProfileUseCase.
+Agrège les repas consommés vs cibles TDEE (CalorieCalculator).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="CoachApplicationService" id="id-app-coach-svc">
+      <documentation>Implémente SuggestRecipeUseCase.
+Récupère le DashboardSummary du jour (macros restantes) puis appelle AiCoachPort.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="AiVisionPort (port/out)" id="id-port-vision">
+      <documentation>+ analyzeImage(StoredImage, userHint): VisionAnalysisResult
++ refineAnalysis(StoredImage, previousAnalysis, feedback): VisionAnalysisResult</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="AiCoachPort (port/out)" id="id-port-coach">
+      <documentation>+ suggestRecipe(DashboardSummary, userPreferences): RecipeSuggestion</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="ImageStoragePort (port/out)" id="id-port-storage">
+      <documentation>+ store(rawBytes, contentType): String
++ load(relativePath): StoredImage
++ delete(relativePath): void</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationInterface" name="Meal &amp; Profile RepositoryPorts (port/out)" id="id-port-repo">
+      <documentation>MealRepositoryPort + UserProfileRepositoryPort.
+Isolent le domaine de Spring Data JPA / H2.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="GroqVisionAdapter" id="id-adp-vision">
+      <documentation>Implémente AiVisionPort via Spring AI ChatClient (Groq OpenAI-compatible).
+Modèle: meta-llama/llama-4-scout-17b-16e-instruct.
+Structured Output (.entity(VisionPayload.class)) + normalisation ingrédients via CalorieCalculator.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="GroqCoachAdapter + CalorieCalculatorTool" id="id-adp-coach">
+      <documentation>Implémente AiCoachPort via Spring AI ChatClient.
+Modèle: llama-3.3-70b-versatile.
+Outils: @Tool CalorieCalculatorTool (Atwater) + MCP Open Food Facts (read-only).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="LocalFileStorageAdapter" id="id-adp-storage">
+      <documentation>Implémente ImageStoragePort.
+Valide le MIME, redimensionne (&lt;= 1024px) et compresse en JPEG dans ./data/uploads/{uuid}.jpg.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="JpaMeal &amp; Profile RepositoryAdapters" id="id-adp-jpa">
+      <documentation>Implémentent MealRepositoryPort &amp; UserProfileRepositoryPort.
+Utilisent MealPersistenceMapper + MealJpaRepository + UserProfileJpaRepository.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="1. Sélection photo / Caméra mobile (+ hint optionnel)" id="id-s1-1">
+      <documentation>L'utilisateur choisit une photo ou prend son assiette en photo (capture=environment sur mobile) dans ChatComponent.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="2. POST /api/meals (multipart/form-data)" id="id-s1-2">
+      <documentation>ItadakiApiService envoie le fichier image + hint optionnel à MealController.analyzeMeal().</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="3. Validation &amp; Compression JPEG (&lt;=1024px)" id="id-s1-3">
+      <documentation>MealApplicationService appelle imageStorage.store(bytes, contentType) -&gt; LocalFileStorageAdapter écrit ./data/uploads/{uuid}.jpg.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="4. Relecture image compressée (load)" id="id-s1-4">
+      <documentation>MealApplicationService charge l'image compressée via imageStorage.load(imagePath) hors transaction DB.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="5. Analyse Vision Groq (Llama 4 Scout)" id="id-s1-5">
+      <documentation>GroqVisionAdapter envoie l'image + prompt structuré à Groq Cloud API -&gt; retourne VisionPayload (plat, ingrédients, macros, conseil).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="6. Recalcul Atwater exact (4G + 4P + 9L)" id="id-s1-6">
+      <documentation>CalorieCalculator recalcule les calories exactes de chaque ingrédient et du total (garantie cohérence mathématique).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="7. Persistance Meal + MealAnalysis v1 (AI_INITIAL)" id="id-s1-7">
+      <documentation>JpaMealRepositoryAdapter enregistre MealEntity + MealAnalysisEntity (version=1, source=AI_INITIAL) dans H2.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="8. Réponse 201 Created (MealDetailDto)" id="id-s1-8">
+      <documentation>MealController renvoie MealDetailDto JSON ; Angular affiche la carte nutritionnelle, met à jour le budget et redirige vers /chat/{id}.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="A1. Feedback correction utilisateur" id="id-s2-1">
+      <documentation>Dans /chat/{id}, l'utilisateur saisit une correction (ex: 'C'est 2 burgers maison, pas 3 pains').</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="A2. POST /api/meals/{id}/reanalyze" id="id-s2-2">
+      <documentation>MealController délègue à MealApplicationService.refineMeal(mealId, feedback).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="A3. Rechargement photo + analyse v(n-1)" id="id-s2-3">
+      <documentation>Charge le Meal existant depuis H2 et l'image JPEG depuis LocalFileStorageAdapter.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="A4. Ré-analyse Groq Vision (photo + v1 + feedback)" id="id-s2-4">
+      <documentation>GroqVisionAdapter renvoie la photo + le contexte v(n-1) + le feedback utilisateur à Llama 4 Scout.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="A5. Recalcul Atwater &amp; Ajout version v(n) (AI_REFINED)" id="id-s2-5">
+      <documentation>CalorieCalculator recalcule les calories ; JpaMealRepositoryAdapter ajoute MealAnalysis version n+1 (historique conservé).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="B1. Alternative : POST /manual-correction" id="id-s2-6">
+      <documentation>Correction manuelle directe (plat + macros) -&gt; CalorieCalculator (Atwater) -&gt; nouvelle version USER_MANUAL en base H2.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="1. Demande recette Coach (préférences)" id="id-s3-1">
+      <documentation>L'utilisateur active le mode Coach MCP dans ChatComponent (ex: 'Rapide 15 min, riche en protéines').</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="2. POST /api/coach/suggest" id="id-s3-2">
+      <documentation>ItadakiApiService appelle CoachController.suggestRecipe(CoachSuggestRequestDto).</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="3. Calcul budget restant du jour" id="id-s3-3">
+      <documentation>CoachApplicationService appelle DashboardApplicationService.getDashboard(1) -&gt; récupère repas du jour + UserProfile + TDEE.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="4. Prompt Groq Llama 3.3 70B + contexte macros" id="id-s3-4">
+      <documentation>GroqCoachAdapter injecte calories/glucides/lipides/protéines restants + préférences dans le ChatClient.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="5. Appel Tool MCP Open Food Facts (read-only)" id="id-s3-5">
+      <documentation>Llama 3.3 peut interroger Open Food Facts MCP (stdio) pour vérifier les valeurs nutritionnelles / Nutri-Score.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="6. Appel @Tool CalorieCalculatorTool (Atwater)" id="id-s3-6">
+      <documentation>Llama 3.3 appelle l'outil local Spring AI @Tool pour garantir l'exactitude calorique 4G+4P+9L de la recette.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationProcess" name="7. Parsing RecipeSuggestion &amp; Réponse 200 OK" id="id-s3-7">
+      <documentation>GroqCoachAdapter retourne RecipeSuggestion -&gt; CoachController renvoie RecipeSuggestionDto affiché en carte recette dans le Chat.</documentation>
+    </element>
+  </folder>
+  <folder name="Technology &amp; Physical" id="id-folder-technology" type="technology">
+    <element xsi:type="archimate:TechnologyService" name="Groq Cloud API (LLM Vision &amp; Texte)" id="id-tech-groq">
+      <documentation>https://api.groq.com/openai
+- Vision: meta-llama/llama-4-scout-17b-16e-instruct
+- Texte + Tools/MCP: llama-3.3-70b-versatile</documentation>
+    </element>
+    <element xsi:type="archimate:TechnologyService" name="Open Food Facts MCP Server (stdio)" id="id-tech-mcp">
+      <documentation>npx -y openfoodfacts-mcp (Spring AI MCP Client).
+Outils filtrés en lecture seule pour vérifier macros &amp; Nutri-Score.</documentation>
+    </element>
+    <element xsi:type="archimate:Artifact" name="Base H2 (./data/itadaki.mv.db)" id="id-tech-h2">
+      <documentation>Tables JPA: meals, meal_analyses, meal_analysis_ingredients, user_profiles.</documentation>
+    </element>
+    <element xsi:type="archimate:Artifact" name="Disque Local (./data/uploads/*.jpg)" id="id-tech-fs">
+      <documentation>Images JPEG compressées max 1024px servies par GET /api/meals/{id}/image.</documentation>
+    </element>
+  </folder>
+  <folder name="Motivation" id="id-folder-motivation" type="motivation" />
+  <folder name="Implementation &amp; Migration" id="id-folder-implementation_migration" type="implementation_migration" />
+  <folder name="Other" id="id-folder-other" type="other" />
+  <folder name="Relations" id="id-folder-relations" type="relations">
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-meal-analysis" source="id-cls-meal" target="id-cls-analysis" name="1..* analyses (versionnées)" />
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-analysis-ing" source="id-cls-analysis" target="id-cls-ingredient" name="0..* ingredients" />
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-analysis-macros" source="id-cls-analysis" target="id-cls-macros" name="1 macros" />
+    <element xsi:type="archimate:AssociationRelationship" id="id-rel-analysis-source" source="id-cls-analysis" target="id-cls-source" name="1 source" />
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-ing-macros" source="id-cls-ingredient" target="id-cls-macros" name="1 macros" />
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-dash-targets" source="id-cls-dashboard" target="id-cls-targets" name="1 targets" />
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-dash-point" source="id-cls-dashboard" target="id-cls-point" name="0..* history (7j)" />
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-targets-macros" source="id-cls-targets" target="id-cls-macros" name="1 targetMacros" />
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-recipe-macros" source="id-cls-recipe" target="id-cls-macros" name="1 macros" />
+    <element xsi:type="archimate:AccessRelationship" id="id-rel-calc-profile" source="id-svc-calc" target="id-cls-profile" name="lit profil" />
+    <element xsi:type="archimate:AccessRelationship" id="id-rel-calc-targets" source="id-svc-calc" target="id-cls-targets" name="calcule TDEE" />
+    <element xsi:type="archimate:AccessRelationship" id="id-rel-calc-macros" source="id-svc-calc" target="id-cls-macros" name="Atwater 4G+4P+9L" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-chat-api" source="id-front-api" target="id-front-chat" name="HTTP/JSON" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-dash-api" source="id-front-api" target="id-front-dash" name="HTTP/JSON" />
+    <element xsi:type="archimate:FlowRelationship" id="id-rel-api-mealctrl" source="id-front-api" target="id-ctrl-meal" name="/api/meals" />
+    <element xsi:type="archimate:FlowRelationship" id="id-rel-api-dashctrl" source="id-front-api" target="id-ctrl-dash" name="/api/dashboard &amp; /profile" />
+    <element xsi:type="archimate:FlowRelationship" id="id-rel-api-coachctrl" source="id-front-api" target="id-ctrl-coach" name="/api/coach/suggest" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-mealctrl-svc" source="id-ctrl-meal" target="id-app-meal-svc" name="Use Cases Repas" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-dashctrl-svc" source="id-ctrl-dash" target="id-app-dash-svc" name="Use Cases Dashboard/Profil" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-coachctrl-svc" source="id-ctrl-coach" target="id-app-coach-svc" name="SuggestRecipeUseCase" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-mealsvc-calc" source="id-svc-calc" target="id-app-meal-svc" name="Atwater" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-dashsvc-calc" source="id-svc-calc" target="id-app-dash-svc" name="Mifflin-St Jeor" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-coachsvc-dashsvc" source="id-app-coach-svc" target="id-app-dash-svc" name="getDashboard(1)" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-mealsvc-pvision" source="id-port-vision" target="id-app-meal-svc" name="uses" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-mealsvc-pstorage" source="id-port-storage" target="id-app-meal-svc" name="uses" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-mealsvc-prepo" source="id-port-repo" target="id-app-meal-svc" name="uses" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-dashsvc-prepo" source="id-port-repo" target="id-app-dash-svc" name="uses" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-coachsvc-pcoach" source="id-port-coach" target="id-app-coach-svc" name="uses" />
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-adpvis-pvis" source="id-adp-vision" target="id-port-vision" name="implements" />
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-adpcoach-pcoach" source="id-adp-coach" target="id-port-coach" name="implements" />
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-adpstor-pstor" source="id-adp-storage" target="id-port-storage" name="implements" />
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-adpjpa-prepo" source="id-adp-jpa" target="id-port-repo" name="implements" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-adpvis-groq" source="id-tech-groq" target="id-adp-vision" name="Llama 4 Scout" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-adpcoach-groq" source="id-tech-groq" target="id-adp-coach" name="Llama 3.3 70B" />
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-adpcoach-mcp" source="id-tech-mcp" target="id-adp-coach" name="MCP Tools" />
+    <element xsi:type="archimate:AccessRelationship" id="id-rel-adpjpa-h2" source="id-adp-jpa" target="id-tech-h2" name="JPA / SQL" />
+    <element xsi:type="archimate:AccessRelationship" id="id-rel-adpstor-fs" source="id-adp-storage" target="id-tech-fs" name="JPEG I/O" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s1-u" source="id-actor-user" target="id-s1-1" name="scan plat" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s1-12" source="id-s1-1" target="id-s1-2" name="FormData" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s1-23" source="id-s1-2" target="id-s1-3" name="analyzeNewMeal()" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s1-34" source="id-s1-3" target="id-s1-4" name="imagePath" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s1-45" source="id-s1-4" target="id-s1-5" name="StoredImage + hint" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s1-56" source="id-s1-5" target="id-s1-6" name="VisionAnalysisResult" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s1-67" source="id-s1-6" target="id-s1-7" name="exactCalories" />
+    <element xsi:type="archimate:FlowRelationship" id="id-rel-s1-78" source="id-s1-7" target="id-s1-8" name="Meal (v1)" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s2-u" source="id-actor-user" target="id-s2-1" name="feedback" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s2-12" source="id-s2-1" target="id-s2-2" name="JSON feedback" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s2-23" source="id-s2-2" target="id-s2-3" name="refineMeal()" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s2-34" source="id-s2-3" target="id-s2-4" name="image + v(n-1) + feedback" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s2-45" source="id-s2-4" target="id-s2-5" name="refinedVision" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s2-u-man" source="id-actor-user" target="id-s2-6" name="édition manuelle" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s3-u" source="id-actor-user" target="id-s3-1" name="question coach" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s3-12" source="id-s3-1" target="id-s3-2" name="preferences" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s3-23" source="id-s3-2" target="id-s3-3" name="suggestRecipe()" />
+    <element xsi:type="archimate:TriggeringRelationship" id="id-rel-s3-34" source="id-s3-3" target="id-s3-4" name="DashboardSummary" />
+    <element xsi:type="archimate:FlowRelationship" id="id-rel-s3-45" source="id-s3-4" target="id-s3-5" name="tool call Open Food Facts" />
+    <element xsi:type="archimate:FlowRelationship" id="id-rel-s3-56" source="id-s3-5" target="id-s3-6" name="tool call @Tool Atwater" />
+    <element xsi:type="archimate:FlowRelationship" id="id-rel-s3-67" source="id-s3-6" target="id-s3-7" name="RecipeSuggestionDto" />
+  </folder>
+  <folder name="Views" id="id-folder-diagrams" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" name="01 - Diagramme de Classes (Domaine &amp; Clean Architecture)" id="id-view-classes">
+      <documentation>Classes du domaine pur (records &amp; enums Java 21), service CalorieCalculator, ports hexagonaux (in/out), adaptateurs Groq/MCP/JPA/Storage et frontend Angular 19.</documentation>
+      <child xsi:type="archimate:Note" id="id-v1-note" fillColor="#eef2ff">
+        <bounds x="24" y="20" width="1460" height="56" />
+        <content>NUTRIVISION - ITADAKI : MODÈLE DE CLASSES &amp; ARCHITECTURE HEXAGONALE (4 COUCHES)
+Cliquez sur chaque élément dans Archi (onglet Properties &gt; Documentation) pour voir ses attributs et méthodes Java exacts.</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-chat" archimateElement="id-front-chat" targetConnections="id-view-classes-c1">
+        <bounds x="60" y="100" width="290" height="62" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-dash" archimateElement="id-front-dash" targetConnections="id-view-classes-c2">
+        <bounds x="960" y="100" width="310" height="62" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-api" archimateElement="id-front-api">
+        <bounds x="510" y="100" width="290" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c1" source="v1-api" target="v1-chat" archimateRelationship="id-rel-chat-api" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c2" source="v1-api" target="v1-dash" archimateRelationship="id-rel-dash-api" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c3" source="v1-api" target="v1-cmeal" archimateRelationship="id-rel-api-mealctrl" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c4" source="v1-api" target="v1-cdash" archimateRelationship="id-rel-api-dashctrl" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c5" source="v1-api" target="v1-ccoach" archimateRelationship="id-rel-api-coachctrl" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-cmeal" archimateElement="id-ctrl-meal" targetConnections="id-view-classes-c3">
+        <bounds x="60" y="215" width="260" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c6" source="v1-cmeal" target="v1-smeal" archimateRelationship="id-rel-mealctrl-svc" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-cdash" archimateElement="id-ctrl-dash" targetConnections="id-view-classes-c4">
+        <bounds x="510" y="215" width="280" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c7" source="v1-cdash" target="v1-sdash" archimateRelationship="id-rel-dashctrl-svc" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-ccoach" archimateElement="id-ctrl-coach" targetConnections="id-view-classes-c5">
+        <bounds x="960" y="215" width="280" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c8" source="v1-ccoach" target="v1-scoach" archimateRelationship="id-rel-coachctrl-svc" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-smeal" archimateElement="id-app-meal-svc" targetConnections="id-view-classes-c6 id-view-classes-c9 id-view-classes-c12 id-view-classes-c13 id-view-classes-c14">
+        <bounds x="60" y="340" width="260" height="66" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-sdash" archimateElement="id-app-dash-svc" targetConnections="id-view-classes-c7 id-view-classes-c10 id-view-classes-c11 id-view-classes-c15">
+        <bounds x="510" y="340" width="280" height="66" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-scoach" archimateElement="id-app-coach-svc" targetConnections="id-view-classes-c8 id-view-classes-c16">
+        <bounds x="960" y="340" width="280" height="66" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c11" source="v1-scoach" target="v1-sdash" archimateRelationship="id-rel-coachsvc-dashsvc" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-calc" archimateElement="id-svc-calc">
+        <bounds x="240" y="465" width="290" height="64" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c9" source="v1-calc" target="v1-smeal" archimateRelationship="id-rel-mealsvc-calc" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c10" source="v1-calc" target="v1-sdash" archimateRelationship="id-rel-dashsvc-calc" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c35" source="v1-calc" target="v1-profile" archimateRelationship="id-rel-calc-profile" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c36" source="v1-calc" target="v1-targets" archimateRelationship="id-rel-calc-targets" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-pvis" archimateElement="id-port-vision" targetConnections="id-view-classes-c17">
+        <bounds x="610" y="595" width="230" height="58" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c12" source="v1-pvis" target="v1-smeal" archimateRelationship="id-rel-mealsvc-pvision" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-pstor" archimateElement="id-port-storage" targetConnections="id-view-classes-c18">
+        <bounds x="40" y="595" width="220" height="58" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c13" source="v1-pstor" target="v1-smeal" archimateRelationship="id-rel-mealsvc-pstorage" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-prepo" archimateElement="id-port-repo" targetConnections="id-view-classes-c19">
+        <bounds x="310" y="595" width="250" height="58" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c14" source="v1-prepo" target="v1-smeal" archimateRelationship="id-rel-mealsvc-prepo" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c15" source="v1-prepo" target="v1-sdash" archimateRelationship="id-rel-dashsvc-prepo" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-pcoach" archimateElement="id-port-coach" targetConnections="id-view-classes-c20">
+        <bounds x="960" y="595" width="260" height="58" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c16" source="v1-pcoach" target="v1-scoach" archimateRelationship="id-rel-coachsvc-pcoach" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-avis" archimateElement="id-adp-vision" targetConnections="id-view-classes-c21">
+        <bounds x="610" y="710" width="230" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c17" source="v1-avis" target="v1-pvis" archimateRelationship="id-rel-adpvis-pvis" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-astor" archimateElement="id-adp-storage">
+        <bounds x="40" y="710" width="220" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c18" source="v1-astor" target="v1-pstor" archimateRelationship="id-rel-adpstor-pstor" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c25" source="v1-astor" target="v1-fs" archimateRelationship="id-rel-adpstor-fs" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-ajpa" archimateElement="id-adp-jpa">
+        <bounds x="310" y="710" width="250" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c19" source="v1-ajpa" target="v1-prepo" archimateRelationship="id-rel-adpjpa-prepo" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c24" source="v1-ajpa" target="v1-h2" archimateRelationship="id-rel-adpjpa-h2" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-acoach" archimateElement="id-adp-coach" targetConnections="id-view-classes-c22 id-view-classes-c23">
+        <bounds x="960" y="710" width="260" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c20" source="v1-acoach" target="v1-pcoach" archimateRelationship="id-rel-adpcoach-pcoach" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-groq" archimateElement="id-tech-groq">
+        <bounds x="720" y="830" width="260" height="60" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c21" source="v1-groq" target="v1-avis" archimateRelationship="id-rel-adpvis-groq" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c22" source="v1-groq" target="v1-acoach" archimateRelationship="id-rel-adpcoach-groq" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-fs" archimateElement="id-tech-fs" targetConnections="id-view-classes-c25">
+        <bounds x="40" y="830" width="220" height="60" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-h2" archimateElement="id-tech-h2" targetConnections="id-view-classes-c24">
+        <bounds x="310" y="830" width="250" height="60" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-mcp" archimateElement="id-tech-mcp">
+        <bounds x="1040" y="830" width="260" height="60" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c23" source="v1-mcp" target="v1-acoach" archimateRelationship="id-rel-adpcoach-mcp" />
+      </child>
+      <child xsi:type="archimate:Note" id="id-v1-note-dom" fillColor="#ecfdf5">
+        <bounds x="24" y="940" width="1460" height="38" />
+        <content>MODÈLE DE CLASSES MÉTIER (fr.epita.nutrivision.itadaki.domain.model)</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-meal" archimateElement="id-cls-meal">
+        <bounds x="40" y="1015" width="190" height="64" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c26" source="v1-meal" target="v1-analysis" archimateRelationship="id-rel-meal-analysis" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-analysis" archimateElement="id-cls-analysis" targetConnections="id-view-classes-c26">
+        <bounds x="360" y="1015" width="210" height="64" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c27" source="v1-analysis" target="v1-ing" archimateRelationship="id-rel-analysis-ing" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c28" source="v1-analysis" target="v1-macros" archimateRelationship="id-rel-analysis-macros" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c29" source="v1-analysis" target="v1-source" archimateRelationship="id-rel-analysis-source" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-source" archimateElement="id-cls-source" targetConnections="id-view-classes-c29">
+        <bounds x="690" y="1015" width="190" height="58" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-ing" archimateElement="id-cls-ingredient" targetConnections="id-view-classes-c27">
+        <bounds x="360" y="1150" width="210" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c30" source="v1-ing" target="v1-macros" archimateRelationship="id-rel-ing-macros" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-macros" archimateElement="id-cls-macros" targetConnections="id-view-classes-c28 id-view-classes-c30 id-view-classes-c33 id-view-classes-c34">
+        <bounds x="690" y="1150" width="200" height="62" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-recipe" archimateElement="id-cls-recipe">
+        <bounds x="1010" y="1150" width="220" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c34" source="v1-recipe" target="v1-macros" archimateRelationship="id-rel-recipe-macros" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-profile" archimateElement="id-cls-profile" targetConnections="id-view-classes-c35">
+        <bounds x="1290" y="1015" width="200" height="64" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-targets" archimateElement="id-cls-targets" targetConnections="id-view-classes-c31 id-view-classes-c36">
+        <bounds x="1010" y="1015" width="220" height="64" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c33" source="v1-targets" target="v1-macros" archimateRelationship="id-rel-targets-macros" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-dashm" archimateElement="id-cls-dashboard">
+        <bounds x="1290" y="1150" width="200" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c31" source="v1-dashm" target="v1-targets" archimateRelationship="id-rel-dash-targets" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-classes-c32" source="v1-dashm" target="v1-point" archimateRelationship="id-rel-dash-point" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v1-point" archimateElement="id-cls-point" targetConnections="id-view-classes-c32">
+        <bounds x="1290" y="1275" width="200" height="58" />
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="02 - Diagramme de Séquence : Scan Photo (v1) &amp; Corrections (v2 / Manuel)" id="id-view-seq-meal">
+      <documentation>Flux chronologique complet du scan d'assiette (POST /api/meals), de la ré-analyse IA (POST /api/meals/{id}/reanalyze) et de la correction manuelle.</documentation>
+      <child xsi:type="archimate:Note" id="id-v2-note" fillColor="#eef2ff">
+        <bounds x="24" y="20" width="1520" height="40" />
+        <content>SÉQUENCE 1 : SCAN &amp; ANALYSE PHOTO (v1 AI_INITIAL) — POST /api/meals</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-user" archimateElement="id-actor-user">
+        <bounds x="30" y="165" width="160" height="64" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c1" source="v2-user" target="v2-s1" archimateRelationship="id-rel-s1-u" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c9" source="v2-user" target="v2-a1" archimateRelationship="id-rel-s2-u" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c14" source="v2-user" target="v2-b1" archimateRelationship="id-rel-s2-u-man" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s1" archimateElement="id-s1-1" targetConnections="id-view-seq-meal-c1">
+        <bounds x="260" y="85" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c2" source="v2-s1" target="v2-s2" archimateRelationship="id-rel-s1-12" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s2" archimateElement="id-s1-2" targetConnections="id-view-seq-meal-c2">
+        <bounds x="600" y="85" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c3" source="v2-s2" target="v2-s3" archimateRelationship="id-rel-s1-23" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s3" archimateElement="id-s1-3" targetConnections="id-view-seq-meal-c3">
+        <bounds x="940" y="85" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c4" source="v2-s3" target="v2-s4" archimateRelationship="id-rel-s1-34" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s4" archimateElement="id-s1-4" targetConnections="id-view-seq-meal-c4">
+        <bounds x="1280" y="85" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c5" source="v2-s4" target="v2-s5" archimateRelationship="id-rel-s1-45" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s5" archimateElement="id-s1-5" targetConnections="id-view-seq-meal-c5">
+        <bounds x="1280" y="215" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c6" source="v2-s5" target="v2-s6" archimateRelationship="id-rel-s1-56" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s6" archimateElement="id-s1-6" targetConnections="id-view-seq-meal-c6">
+        <bounds x="940" y="215" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c7" source="v2-s6" target="v2-s7" archimateRelationship="id-rel-s1-67" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s7" archimateElement="id-s1-7" targetConnections="id-view-seq-meal-c7">
+        <bounds x="600" y="215" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c8" source="v2-s7" target="v2-s8" archimateRelationship="id-rel-s1-78" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-s8" archimateElement="id-s1-8" targetConnections="id-view-seq-meal-c8">
+        <bounds x="260" y="215" width="240" height="68" />
+      </child>
+      <child xsi:type="archimate:Note" id="id-v2-note2" fillColor="#fef3c7">
+        <bounds x="24" y="335" width="1520" height="40" />
+        <content>SÉQUENCE 2 : RÉ-ANALYSE IA (v2 AI_REFINED) &amp; CORRECTION MANUELLE (USER_MANUAL)</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-a1" archimateElement="id-s2-1" targetConnections="id-view-seq-meal-c9">
+        <bounds x="260" y="400" width="230" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c10" source="v2-a1" target="v2-a2" archimateRelationship="id-rel-s2-12" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-a2" archimateElement="id-s2-2" targetConnections="id-view-seq-meal-c10">
+        <bounds x="590" y="400" width="230" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c11" source="v2-a2" target="v2-a3" archimateRelationship="id-rel-s2-23" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-a3" archimateElement="id-s2-3" targetConnections="id-view-seq-meal-c11">
+        <bounds x="920" y="400" width="230" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c12" source="v2-a3" target="v2-a4" archimateRelationship="id-rel-s2-34" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-a4" archimateElement="id-s2-4" targetConnections="id-view-seq-meal-c12">
+        <bounds x="1250" y="400" width="270" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-meal-c13" source="v2-a4" target="v2-a5" archimateRelationship="id-rel-s2-45" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-a5" archimateElement="id-s2-5" targetConnections="id-view-seq-meal-c13">
+        <bounds x="1250" y="520" width="270" height="68" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v2-b1" archimateElement="id-s2-6" targetConnections="id-view-seq-meal-c14">
+        <bounds x="260" y="520" width="360" height="68" />
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="03 - Diagramme de Séquence : Coach Nutrition MCP (Open Food Facts + @Tool)" id="id-view-seq-coach">
+      <documentation>Flux chronologique de suggestion de recette adaptée aux macros restantes (POST /api/coach/suggest) avec Groq Llama 3.3 70B, MCP Open Food Facts et CalorieCalculatorTool.</documentation>
+      <child xsi:type="archimate:Note" id="id-v3-note" fillColor="#ecfdf5">
+        <bounds x="24" y="20" width="1500" height="40" />
+        <content>SÉQUENCE 3 : COACH NUTRITION MCP — POST /api/coach/suggest (Groq Llama 3.3 70B + Open Food Facts MCP + @Tool Atwater)</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-user" archimateElement="id-actor-user">
+        <bounds x="30" y="130" width="160" height="64" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c1" source="v3-user" target="v3-s1" archimateRelationship="id-rel-s3-u" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-s1" archimateElement="id-s3-1" targetConnections="id-view-seq-coach-c1">
+        <bounds x="260" y="85" width="230" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c2" source="v3-s1" target="v3-s2" archimateRelationship="id-rel-s3-12" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-s2" archimateElement="id-s3-2" targetConnections="id-view-seq-coach-c2">
+        <bounds x="595" y="85" width="230" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c3" source="v3-s2" target="v3-s3" archimateRelationship="id-rel-s3-23" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-s3" archimateElement="id-s3-3" targetConnections="id-view-seq-coach-c3">
+        <bounds x="930" y="85" width="230" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c4" source="v3-s3" target="v3-s4" archimateRelationship="id-rel-s3-34" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-s4" archimateElement="id-s3-4" targetConnections="id-view-seq-coach-c4">
+        <bounds x="1265" y="85" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c5" source="v3-s4" target="v3-s5" archimateRelationship="id-rel-s3-45" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-s5" archimateElement="id-s3-5" targetConnections="id-view-seq-coach-c5">
+        <bounds x="1265" y="220" width="240" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c6" source="v3-s5" target="v3-s6" archimateRelationship="id-rel-s3-56" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-s6" archimateElement="id-s3-6" targetConnections="id-view-seq-coach-c6">
+        <bounds x="910" y="220" width="250" height="68" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c7" source="v3-s6" target="v3-s7" archimateRelationship="id-rel-s3-67" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-s7" archimateElement="id-s3-7" targetConnections="id-view-seq-coach-c7">
+        <bounds x="520" y="220" width="270" height="68" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-groq" archimateElement="id-tech-groq">
+        <bounds x="1190" y="355" width="260" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c8" source="v3-groq" target="v3-acoach" archimateRelationship="id-rel-adpcoach-groq" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-mcp" archimateElement="id-tech-mcp">
+        <bounds x="460" y="355" width="260" height="62" />
+        <sourceConnection xsi:type="archimate:Connection" id="id-view-seq-coach-c9" source="v3-mcp" target="v3-acoach" archimateRelationship="id-rel-adpcoach-mcp" />
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="v3-acoach" archimateElement="id-adp-coach" targetConnections="id-view-seq-coach-c8 id-view-seq-coach-c9">
+        <bounds x="820" y="355" width="270" height="62" />
+      </child>
+    </element>
+  </folder>
+</archimate:model>

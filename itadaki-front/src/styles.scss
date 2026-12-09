@@ -1,7 +1,176 @@
-/* You can add global styles to this file, and also import other style files */
-body {
+/* Taiga UI v5 official theme tokens + semantic nutrition accents */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141416;
+  --bg-sidebar: #18181b;
+  --surface: #1f1f23;
+  --surface-elevated: #27272b;
+  --surface-subtle: rgba(255, 255, 255, 0.06);
+  --surface-hover: rgba(255, 255, 255, 0.11);
+  --composer-bg: #222226;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.68);
+
+  --primary: #34d399;
+  --primary-soft: rgba(52, 211, 153, 0.14);
+  --primary-text: #6ee7b7;
+  --accent: #f97316;
+  --accent-soft: rgba(249, 115, 22, 0.15);
+  --accent-text: #fdba74;
+
+  --carbs: #fbbf24;
+  --fat: #38bdf8;
+  --protein: #fb7185;
+  --rose: #f87171;
+  --danger: #ef4444;
+  --rose-soft: rgba(239, 68, 68, 0.14);
+
+  --bubble-user: #242428;
+  --btn-primary-bg: #526ed3;
+  --btn-primary-hover: #6c86e2;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-shadow: 0 6px 18px -6px rgba(82, 110, 211, 0.45);
+  --aurora-orange: rgba(249, 115, 22, 0.12);
+  --aurora-sage: rgba(52, 211, 153, 0.12);
+  --radius: 1rem;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --bg-sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-subtle: rgba(0, 0, 0, 0.04);
+  --surface-hover: rgba(0, 0, 0, 0.08);
+  --composer-bg: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.2);
+  --text: #1b1f3b;
+  --text-muted: rgba(27, 31, 59, 0.65);
+
+  --primary: #16a34a;
+  --primary-soft: rgba(22, 163, 74, 0.12);
+  --primary-text: #15803d;
+  --accent: #ea580c;
+  --accent-soft: rgba(234, 88, 12, 0.12);
+  --accent-text: #c2410c;
+
+  --carbs: #d97706;
+  --fat: #0284c7;
+  --protein: #e11d48;
+  --rose: #dc2626;
+  --danger: #dc2626;
+  --rose-soft: rgba(220, 38, 38, 0.1);
+
+  --bubble-user: #f3f4f6;
+  --btn-primary-bg: #526ed3;
+  --btn-primary-hover: #6c86e2;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-shadow: 0 6px 18px -6px rgba(82, 110, 211, 0.35);
+  --aurora-orange: rgba(249, 115, 22, 0.1);
+  --aurora-sage: rgba(22, 163, 74, 0.09);
+  --radius: 1rem;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+tui-root {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #1d1d1d;
-  background: #f6f6f3;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.alert-error {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--rose-soft);
+  color: var(--rose);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  font-size: 0.88rem;
+}
+
+.alert-success {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  font-size: 0.88rem;
+}
+
+.macros-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.macro-tile {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.85rem;
+
+  .label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .value {
+    margin-top: 0.15rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.kcal .value { color: var(--primary); }
+  &.carbs .value { color: var(--carbs); }
+  &.fat .value { color: var(--fat); }
+  &.protein .value { color: var(--protein); }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

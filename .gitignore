@@ -16,6 +16,7 @@ Thumbs.db
 .env.*
 !.env.example
 application-local.*
+data/
 
 ### package-lock.json vide cree par un npm install lance a la racine (le vrai est dans itadaki-front/) ###
 /package-lock.json

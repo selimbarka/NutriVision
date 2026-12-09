@@ -1,0 +1,46 @@
+services:
+  backend:
+    build:
+      context: ./fr.epita.NutriVision.itadaki
+      dockerfile: Dockerfile
+    container_name: itadaki-backend
+    ports:
+      - "${ITADAKI_BACK_PORT:-8080}:8080"
+    environment:
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      ITADAKI_VISION_MODEL: "${ITADAKI_VISION_MODEL:-qwen/qwen3.8-27b}"
+      ITADAKI_COACH_MODEL: "${ITADAKI_COACH_MODEL:-qwen/qwen3.8-27b}"
+      ITADAKI_MCP_ENABLED: "${ITADAKI_MCP_ENABLED:-false}"
+      ITADAKI_SEED_ENABLED: "${ITADAKI_SEED_ENABLED:-true}"
+      ITADAKI_UPLOAD_DIR: /app/data/uploads
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/app/data/itadaki
+    volumes:
+      - itadaki_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/v3/api-docs"]
+      interval: 15s
+      timeout: 5s
+      start_period: 25s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./itadaki-front
+      dockerfile: Dockerfile
+    container_name: itadaki-frontend
+    ports:
+      - "${ITADAKI_FRONT_PORT:-4200}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  itadaki_data:

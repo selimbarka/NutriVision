@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Itadaki · Architecture Interactive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #f5f0e6;
+      --bg-panel: #faf6ee;
+      --bg-card: #fffdf9;
+      --bg-subtle: #eee6d8;
+      --bg-hover: #e7decb;
+      --ink: #1b1815;
+      --ink-soft: #433c34;
+      --ink-muted: #766c60;
+      --border: #dfd6c5;
+      --border-strong: #1f1b17;
+      --shadow-xs: 0 1px 2px rgba(27, 24, 21, 0.05);
+      --shadow-card: 0 8px 24px -10px rgba(27, 24, 21, 0.09), 0 1px 2px rgba(27, 24, 21, 0.04);
+      --shadow-hard: 2px 2px 0 #1f1b17;
+      --shadow-hard-lg: 4px 4px 0 #1f1b17;
+      --grid: rgba(31, 27, 23, 0.055);
+      --grid-accent: rgba(249, 115, 22, 0.08);
+
+      --mint: #d1f4da;     --mint-ink: #14532d;     --mint-b: #86efac;
+      --amber: #fde8ba;    --amber-ink: #78350f;    --amber-b: #fcd34d;
+      --blue: #d6e9fe;     --blue-ink: #1e3a8a;     --blue-b: #93c5fd;
+      --violet: #e8dcfe;   --violet-ink: #4c1d95;   --violet-b: #c4b5fd;
+      --rose: #fdd8dd;     --rose-ink: #881337;     --rose-b: #fda4af;
+
+      --orange-pkt: #f97316;
+      --green-pkt: #16a34a;
+      --violet-pkt: #7c3aed;
+      --pill-bg: #fffdf9;
+      --node-stroke: #1f1b17;
+      --iso-shadow: rgba(27, 24, 21, 0.13);
+    }
+
+    [data-theme='dark'] {
+      --bg: #0f1115;
+      --bg-panel: #15181e;
+      --bg-card: #1b1f27;
+      --bg-subtle: #232833;
+      --bg-hover: #2b3140;
+      --ink: #f4efe6;
+      --ink-soft: #d4cec4;
+      --ink-muted: #8f98a8;
+      --border: #2a303d;
+      --border-strong: #ece6db;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-card: 0 14px 32px -12px rgba(0, 0, 0, 0.55);
+      --shadow-hard: 2px 2px 0 rgba(0, 0, 0, 0.85);
+      --shadow-hard-lg: 4px 4px 0 rgba(0, 0, 0, 0.9);
+      --grid: rgba(255, 255, 255, 0.045);
+      --grid-accent: rgba(52, 211, 153, 0.09);
+
+      --mint: #163626;     --mint-ink: #86efac;     --mint-b: #22c55e;
+      --amber: #3a2a11;    --amber-ink: #fcd34d;    --amber-b: #f59e0b;
+      --blue: #162b47;     --blue-ink: #93c5fd;     --blue-b: #3b82f6;
+      --violet: #281b47;   --violet-ink: #d8b4fe;   --violet-b: #8b5cf6;
+      --rose: #3f1822;     --rose-ink: #fda4af;     --rose-b: #f43f5e;
+
+      --orange-pkt: #fb923c;
+      --green-pkt: #4ade80;
+      --violet-pkt: #a78bfa;
+      --pill-bg: #222732;
+      --node-stroke: #171412;
+      --iso-shadow: rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .mono { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .display { font-family: 'Space Grotesk', sans-serif; }
+    button { font-family: inherit; color: inherit; cursor: pointer; }
+
+    /* ========== TOP HEADER ========== */
+    .topbar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16.5px;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #22c55e 0%, #10b981 55%, #f97316 100%);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-hard);
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+
+    .brand-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 1.5px solid transparent;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--ink); }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: 1.5px 1.5px 0 var(--border-strong);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-muted);
+      font-size: 12px;
+      min-width: 205px;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.15s ease;
+    }
+
+    .search-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+
+    .search-left { display: inline-flex; align-items: center; gap: 7px; }
+
+    .kbd {
+      font-family: 'IBM Plex Mono', monospace;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: grid;
+      place-items: center;
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-xs);
+      transition: all 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      box-shadow: var(--shadow-hard);
+      transform: translate(-1px, -1px);
+    }
+
+    /* ========== 3-COLUMN WORKSPACE ========== */
+    .shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 332px;
+      height: calc(100vh - 54px);
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-head {
+      padding: 13px 14px 11px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-head strong {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .sidebar-head span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .chapters {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chapter-btn {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      transition: all 0.14s ease;
+    }
+
+    .chapter-btn:hover { background: var(--bg-subtle); color: var(--ink); }
+
+    .chapter-btn.current {
+      background: var(--bg-card);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .ch-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: #1b1815;
+      flex-shrink: 0;
+    }
+
+    .ch-count {
+      margin-left: auto;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .ch-steps {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px 0 4px 14px;
+      margin-left: 11px;
+      border-left: 1.5px dashed var(--border);
+    }
+
+    .chapter-wrap.open .ch-steps { display: flex; }
+
+    .ch-step {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.13s ease;
+    }
+
+    .ch-step:hover { background: var(--bg-subtle); color: var(--ink); }
+
+    .ch-step.active {
+      background: var(--mint);
+      color: var(--mint-ink);
+      border-color: var(--border-strong);
+      box-shadow: 1.5px 1.5px 0 var(--border-strong);
+      font-weight: 700;
+    }
+
+    .ch-step .chk-mark { font-size: 11px; font-weight: 700; color: #16a34a; }
+
+    .sidebar-foot {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .prog-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .prog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .prog-bar {
+      height: 7px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #22c55e, #f97316);
+      width: 0;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ========== CENTER STAGE ========== */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 14px 20px;
+      gap: 11px;
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .crumb {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+    }
+
+    .stage-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 1.5px 1.5px 0 var(--border-strong);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.mint { background: var(--mint); color: var(--mint-ink); }
+    .pill.amber { background: var(--amber); color: var(--amber-ink); }
+    .pill.blue { background: var(--blue); color: var(--blue-ink); }
+    .pill.violet { background: var(--violet); color: var(--violet-ink); }
+    .pill.rose { background: var(--rose); color: var(--rose-ink); }
+
+    /* HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metrics {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 118px;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.2s ease;
+    }
+
+    .metric.good { border-left-color: #22c55e; }
+    .metric.warn { border-left-color: #f97316; }
+
+    .metric-k {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .metric-v {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric.good .metric-v { color: #15803d; }
+    [data-theme='dark'] .metric.good .metric-v { color: #4ade80; }
+    .metric.warn .metric-v { color: #c2410c; }
+    [data-theme='dark'] .metric.warn .metric-v { color: #fb923c; }
+
+    .controls { display: flex; gap: 6px; }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-hard);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.14s ease, box-shadow 0.12s ease;
+    }
+
+    .btn:hover { background: var(--bg-subtle); transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+    .btn.active { background: var(--amber); color: var(--amber-ink); }
+    .btn.primary { background: var(--mint); color: var(--mint-ink); }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    /* SVG CANVAS */
+    .canvas-box {
+      position: relative;
+      flex: 1;
+      min-height: 340px;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, var(--grid-accent), transparent 72%),
+        var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+    }
+
+    .iso-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(30deg, var(--grid) 1px, transparent 1px),
+        linear-gradient(150deg, var(--grid) 1px, transparent 1px);
+      background-size: 42px 24.25px;
+      mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 50%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 50%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .stage-svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      user-select: none;
+    }
+
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+      animation: nodeEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes nodeEnter {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .iso-node.dimmed { opacity: 0.24; }
+    .iso-node:hover .node-body { filter: brightness(1.04) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.1)); }
+    .iso-node .sel-ring { opacity: 0; transition: opacity 0.18s ease; }
+    .iso-node.selected .sel-ring { opacity: 1; }
+
+    .pulse-ring {
+      animation: haloPulse 2.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.55; }
+    }
+
+    .canvas-foot {
+      position: relative;
+      z-index: 2;
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    /* NODE INSPECTOR */
+    .inspector {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      width: min(315px, calc(100% - 28px));
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-hard-lg);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: none;
+    }
+
+    .inspector.open { display: block; animation: pop 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .insp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .insp-top strong { font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; }
+
+    .x-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .x-btn:hover { border-color: var(--border-strong); }
+
+    .insp-code {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--blue);
+      color: var(--blue-ink);
+      padding: 3px 7px;
+      border-radius: 6px;
+      margin-bottom: 7px;
+      word-break: break-all;
+    }
+
+    .insp-text { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+
+    /* TIMELINE */
+    .timeline {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 16px 12px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .timeline-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .step-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+      padding: 2px 0;
+    }
+
+    .step-btn:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: calc(50% + 15px);
+      width: calc(100% - 24px);
+      height: 2px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: background 0.25s ease;
+    }
+
+    .step-btn.done:not(:last-child)::after { background: #22c55e; }
+
+    .step-num {
+      position: relative;
+      z-index: 1;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      display: grid;
+      place-items: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.16s ease;
+    }
+
+    .step-btn:hover .step-num { border-color: var(--border-strong); color: var(--ink); }
+    .step-btn.done .step-num { background: var(--mint); border-color: #16a34a; color: var(--mint-ink); }
+    .step-btn.active .step-num {
+      background: var(--mint);
+      border-color: var(--border-strong);
+      color: var(--mint-ink);
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transform: scale(1.1);
+    }
+
+    .step-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .step-btn.active .step-lbl { color: var(--ink); font-weight: 700; }
+
+    /* ========== RIGHT GUIDE PANEL ========== */
+    .guide-col {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .guide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .guide-h {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+
+    .guide-p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.62;
+    }
+
+    .callout {
+      border-radius: 11px;
+      border: 1px solid transparent;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .callout.mint { background: var(--mint); color: var(--mint-ink); border-color: var(--mint-b); }
+    .callout.violet { background: var(--violet); color: var(--violet-ink); border-color: var(--violet-b); }
+    .callout.amber { background: var(--amber); color: var(--amber-ink); border-color: var(--amber-b); }
+    .callout.blue { background: var(--blue); color: var(--blue-ink); border-color: var(--blue-b); }
+
+    .callout-ico { flex-shrink: 0; margin-top: 2px; }
+
+    .callout b {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 2px;
+    }
+
+    .bullets {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.2px;
+      color: var(--ink-soft);
+    }
+
+    .bullets li { display: flex; gap: 8px; align-items: flex-start; }
+
+    .bullet-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--mint-ink);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .nav-row { display: flex; gap: 8px; margin-top: 2px; }
+    .nav-row .primary { flex: 1; justify-content: center; }
+
+    .keys-hint {
+      text-align: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .chk-title {
+      margin: 0;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .checklist {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12.2px;
+    }
+
+    .checklist li { display: flex; gap: 9px; color: var(--ink-muted); transition: color 0.2s ease; }
+    .checklist li.on { color: var(--ink); font-weight: 500; }
+
+    .chk {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .checklist li.on .chk { background: #22c55e; border-color: #15803d; color: #fff; }
+
+    /* ========== MODALS ========== */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 16, 20, 0.52);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+    }
+
+    .backdrop.open { display: flex; }
+
+    .modal {
+      width: min(550px, 92vw);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-hard-lg);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .modal-body {
+      max-height: 380px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .res-item {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: 9px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 10px;
+    }
+
+    .res-item:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .res-item strong { display: block; font-size: 13px; }
+    .res-item small { color: var(--ink-muted); font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+
+    @media (max-width: 1080px) {
+      html, body { overflow: auto; height: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .guide-col { border-left: none; border-top: 1px solid var(--border); }
+      .canvas-box { min-height: 380px; }
+      .top-nav, .search-btn span.txt { display: none; }
+      .search-btn { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <span>Itadaki</span>
+      <span class="brand-badge">Architecture</span>
+    </div>
+
+    <nav class="top-nav" aria-label="Modes">
+      <button type="button" class="tab-btn active" data-tab="explore">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        Explorer
+      </button>
+      <button type="button" class="tab-btn" data-tab="api">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        API REST
+      </button>
+      <button type="button" class="tab-btn" data-tab="stack">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Stack & CI
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <button type="button" class="search-btn" id="openSearch">
+        <span class="search-left">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="txt">Rechercher…</span>
+        </span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Changer de thème"></button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <strong>Parcours</strong>
+        <span>4 chap. · 16 étapes</span>
+      </div>
+      <div class="chapters" id="chaptersList"></div>
+      <div class="sidebar-foot">
+        <div class="prog-card">
+          <div class="prog-row">
+            <span>PROGRESSION</span>
+            <span id="progText">1 / 16</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <main class="stage">
+      <div class="stage-head">
+        <div>
+          <div class="crumb" id="crumb"></div>
+          <h1 class="stage-title" id="chTitle"></h1>
+          <p class="stage-sub" id="chSub"></p>
+        </div>
+        <span class="pill mint" id="chTag"></span>
+      </div>
+
+      <div class="hud">
+        <div class="metrics" id="metrics"></div>
+        <div class="controls">
+          <button type="button" class="btn" id="autoBtn" title="Défilement automatique">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Démo auto</span>
+          </button>
+          <button type="button" class="btn" id="replayBtn" title="Rejouer (R)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Replay
+          </button>
+          <button type="button" class="btn" id="pauseBtn" title="Pause (Espace)" aria-label="Pause"></button>
+        </div>
+      </div>
+
+      <section class="canvas-box">
+        <div class="iso-grid"></div>
+
+        <div class="inspector" id="inspector" role="dialog">
+          <div class="insp-top">
+            <strong id="inspTitle"></strong>
+            <button type="button" class="x-btn" id="closeInsp" aria-label="Fermer">×</button>
+          </div>
+          <div class="insp-code" id="inspFile"></div>
+          <p class="insp-text" id="inspDesc"></p>
+        </div>
+
+        <svg class="stage-svg" id="svg" viewBox="0 0 960 450" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <!-- Soft editorial pastel gradients -->
+            <linearGradient id="g-cream-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#efe8da"/></linearGradient>
+            <linearGradient id="g-cream-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3dac8"/><stop offset="100%" stop-color="#cfc3ad"/></linearGradient>
+            <linearGradient id="g-cream-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d5cab6"/><stop offset="100%" stop-color="#bfb29a"/></linearGradient>
+
+            <linearGradient id="g-amber-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef7dc"/><stop offset="100%" stop-color="#fbd37d"/></linearGradient>
+            <linearGradient id="g-amber-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7be4b"/><stop offset="100%" stop-color="#e59a1a"/></linearGradient>
+            <linearGradient id="g-amber-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e7a625"/><stop offset="100%" stop-color="#c97d0b"/></linearGradient>
+
+            <linearGradient id="g-blue-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8f3ff"/><stop offset="100%" stop-color="#a8cffc"/></linearGradient>
+            <linearGradient id="g-blue-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7eb6fa"/><stop offset="100%" stop-color="#4e8ef0"/></linearGradient>
+            <linearGradient id="g-blue-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5d9df4"/><stop offset="100%" stop-color="#3574df"/></linearGradient>
+
+            <linearGradient id="g-mint-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e5fceb"/><stop offset="100%" stop-color="#96eab3"/></linearGradient>
+            <linearGradient id="g-mint-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#56da8d"/><stop offset="100%" stop-color="#22b568"/></linearGradient>
+            <linearGradient id="g-mint-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34c574"/><stop offset="100%" stop-color="#149a52"/></linearGradient>
+
+            <linearGradient id="g-violet-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5edff"/><stop offset="100%" stop-color="#d5b8fc"/></linearGradient>
+            <linearGradient id="g-violet-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b48cf7"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>
+            <linearGradient id="g-violet-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#986cf3"/><stop offset="100%" stop-color="#7042db"/></linearGradient>
+
+            <linearGradient id="g-rose-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffecee"/><stop offset="100%" stop-color="#fcaeb8"/></linearGradient>
+            <linearGradient id="g-rose-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fa7d8e"/><stop offset="100%" stop-color="#e44b64"/></linearGradient>
+            <linearGradient id="g-rose-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ea5c73"/><stop offset="100%" stop-color="#cb314c"/></linearGradient>
+
+            <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5z" fill="#f97316"/></marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5z" fill="#16a34a"/></marker>
+            <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5z" fill="#7c3aed"/></marker>
+          </defs>
+
+          <g id="linksL"></g>
+          <g id="packetsL"></g>
+          <g id="nodesL"></g>
+          <g id="labelsL"></g>
+        </svg>
+
+        <div class="canvas-foot">
+          <div class="legend">
+            <span><i class="dot" style="background:var(--orange-pkt)"></i> Requête</span>
+            <span><i class="dot" style="background:var(--green-pkt)"></i> Réponse / Donnée</span>
+            <span><i class="dot" style="background:var(--violet-pkt)"></i> IA / MCP / @Tool</span>
+          </div>
+          <span>Cliquez sur un bloc 3D pour inspecter son fichier source</span>
+        </div>
+      </section>
+
+      <section class="timeline">
+        <div class="timeline-head">
+          <span>Étapes du chapitre</span>
+          <span id="tlCounter"></span>
+        </div>
+        <div class="stepper" id="stepper"></div>
+      </section>
+    </main>
+
+    <!-- RIGHT GUIDE -->
+    <aside class="guide-col">
+      <section class="card">
+        <div class="guide-top">
+          <span id="stepIdxLbl"></span>
+          <span class="pill blue" id="stepTag"></span>
+        </div>
+        <h2 class="guide-h" id="stepTitle"></h2>
+        <p class="guide-p" id="stepBody"></p>
+        <div class="callout mint" id="calloutBox">
+          <svg class="callout-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+          </svg>
+          <div>
+            <b id="calloutHead">À RETENIR</b>
+            <span id="calloutTxt"></span>
+          </div>
+        </div>
+        <ul class="bullets" id="bullets"></ul>
+        <div class="nav-row">
+          <button type="button" class="btn" id="prevBtn" aria-label="Étape précédente">←</button>
+          <button type="button" class="btn primary" id="nextBtn"></button>
+        </div>
+        <div class="keys-hint"><span class="kbd">←</span> <span class="kbd">→</span> naviguer · <span class="kbd">R</span> replay · <span class="kbd">Espace</span></div>
+      </section>
+
+      <section class="card">
+        <h3 class="chk-title">Notions clés</h3>
+        <ul class="checklist" id="checklist"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div class="backdrop" id="searchModal">
+    <div class="modal">
+      <div class="modal-head">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="modal-input" id="searchInput" placeholder="Rechercher : Atwater, MCP, Llama 4, H2, Docker…" />
+        <span class="kbd">Esc</span>
+      </div>
+      <div class="modal-body" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- REFERENCE MODAL -->
+  <div class="backdrop" id="refModal">
+    <div class="modal" style="width:min(640px, 94vw);">
+      <div class="modal-head" style="justify-content:space-between;">
+        <strong id="refTitle" class="display" style="font-size:15.5px;"></strong>
+        <button type="button" class="x-btn" id="closeRef" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body" id="refBody" style="padding:14px;gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CRISP VECTOR ICON PATHS (Zero blurry emojis!)
+    // =========================================================================
+    const ICONS = {
+      server: '<rect x="-10" y="-9" width="20" height="7" rx="2"/><rect x="-10" y="1" width="20" height="7" rx="2"/><circle cx="-6" cy="-5.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="-6" cy="4.5" r="1.2" fill="currentColor" stroke="none"/>',
+      spark: '<path d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z"/>',
+      calc: '<rect x="-8" y="-9" width="16" height="18" rx="2.5"/><line x1="-4" y1="-4" x2="4" y2="-4"/><circle cx="-3.5" cy="1.5" r="1" fill="currentColor" stroke="none"/><circle cx="0" cy="1.5" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="1.5" r="1" fill="currentColor" stroke="none"/><circle cx="-3.5" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="0" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="5.5" r="1" fill="currentColor" stroke="none"/>',
+      photo: '<rect x="-9" y="-7" width="18" height="14" rx="2.5"/><circle cx="-3.5" cy="-2" r="1.6"/><path d="M-8 5 L-2 -1 L3 3.5 L6 1 L9 5"/>',
+      globe: '<circle cx="0" cy="0" r="9"/><ellipse cx="0" cy="0" rx="4" ry="9"/><line x1="-9" y1="0" x2="9" y2="0"/>',
+      db: '<ellipse cx="0" cy="-6" rx="8.5" ry="3.2"/><path d="M-8.5 -6 V6 C-8.5 7.8 8.5 7.8 8.5 6 V-6"/><path d="M-8.5 0 C-8.5 1.8 8.5 1.8 8.5 0"/>',
+      shield: '<path d="M0 -9.5 L8 -6 V1 C8 5.8 4.4 8.6 0 10 C-4.4 8.6 -8 5.8 -8 1 V-6 Z"/><polyline points="-3.2 0.2 -0.8 2.8 3.8 -2.2"/>'
+    };
+
+    const SUN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const MOON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const PAUSE_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    const PLAY_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+
+    // =========================================================================
+    // 2. ISOMETRIC ARCHITECTURE NODES (Cleanly spaced on 30° grid)
+    // =========================================================================
+    const NODES = {
+      app: {
+        id: 'app', x: 155, y: 235, shape: 'device', palette: 'cream', icon: null,
+        title: 'Angular 19', tag: 'Taiga UI v5',
+        file: 'itadaki-front/src/app/features/chat/chat.component.ts',
+        desc: 'Interface conversationnelle + Dashboard TDEE. Upload fichier, drag & drop, Ctrl+V et caméra arrière directe sur mobile.'
+      },
+      api: {
+        id: 'api', x: 455, y: 150, shape: 'cube', palette: 'blue', icon: 'server',
+        title: 'Spring Boot', tag: 'API & Use Cases',
+        file: 'application/{controller,service}/*',
+        desc: 'Controllers REST OpenAPI 3 + Application Services orchestrant les cas d’usage (hors transaction DB pour les appels IA).'
+      },
+      domain: {
+        id: 'domain', x: 455, y: 350, shape: 'hex', palette: 'mint', icon: 'calc',
+        title: 'Domaine Pur', tag: 'Atwater & TDEE',
+        file: 'domain/service/CalorieCalculator.java',
+        desc: 'Cœur métier Java 21 sans dépendance Spring/JPA (garanti par ArchUnit). Formule 4G+4P+9L et Mifflin-St Jeor.'
+      },
+      disk: {
+        id: 'disk', x: 195, y: 355, shape: 'cylinder', palette: 'amber', icon: 'photo',
+        title: 'Disque JPEG', tag: '≤ 1024px',
+        file: 'adapters/storage/LocalFileStorageAdapter.java',
+        desc: 'Valide le MIME, redimensionne à 1024px max et compresse en JPEG dans ./data/uploads/{uuid}.jpg.'
+      },
+      vision: {
+        id: 'vision', x: 785, y: 120, shape: 'hex', palette: 'rose', icon: 'spark',
+        title: 'Groq Vision', tag: 'Llama 4 Scout',
+        file: 'adapters/ai/GroqVisionAdapter.java',
+        desc: 'Analyse photo et ré-analyse v2 via Spring AI Structured Output (.entity(VisionPayload.class)).'
+      },
+      coach: {
+        id: 'coach', x: 775, y: 135, shape: 'hex', palette: 'violet', icon: 'spark',
+        title: 'Groq Coach', tag: 'Llama 3.3 70B',
+        file: 'adapters/ai/GroqCoachAdapter.java',
+        desc: 'Modèle texte dédié au Tool Calling : combine macros restantes + MCP Open Food Facts + @Tool Atwater.'
+      },
+      mcp: {
+        id: 'mcp', x: 785, y: 345, shape: 'cube', palette: 'mint', icon: 'globe',
+        title: 'OpenFoodFacts', tag: 'MCP Read-Only',
+        file: 'infra/config/AiConfig.java',
+        desc: 'Serveur MCP externe (openfoodfacts-mcp en stdio) filtré en lecture seule pour vérifier macros et Nutri-Score.'
+      },
+      h2: {
+        id: 'h2', x: 775, y: 345, shape: 'cylinder', palette: 'violet', icon: 'db',
+        title: 'Base H2', tag: 'JPA Versionné',
+        file: 'adapters/persistence/JpaMealRepositoryAdapter.java',
+        desc: 'Base relationnelle fichier (./data/itadaki) stockant repas, versions d’analyses (v1→v2→v3) et profil.'
+      },
+      ci: {
+        id: 'ci', x: 780, y: 230, shape: 'cube', palette: 'mint', icon: 'shield',
+        title: 'CI & Docker', tag: 'Coverage ≥ 80%',
+        file: '.github/workflows/ci.yml + docker-compose.yml',
+        desc: '66 tests (JaCoCo 94,15 % + Istanbul 86,21 %), gates bloquants ≥ 80 % et stack Docker Compose multi-stage.'
+      }
+    };
+
+    // =========================================================================
+    // 3. 4 CHAPTERS · 16 CONCISE STEPS
+    // =========================================================================
+    const CHAPTERS = [
+      {
+        id: 'arch', num: '01', title: 'Clean Architecture', color: '#86efac',
+        sub: '4 couches isolées, zéro dépendance framework dans le métier.',
+        goals: [
+          'Domaine pur Java 21 (vérifié par ArchUnit)',
+          'Inversion de dépendances via Ports In / Out',
+          'Adaptateurs interchangeables (Groq, H2, Disque)'
+        ],
+        steps: [
+          {
+            short: 'Domaine pur', tag: ['DOMAIN', 'mint'],
+            title: 'Le cœur métier 100 % indépendant',
+            body: 'Les records Meal, MealAnalysis, Macros et CalorieCalculator ne dépendent ni de Spring ni de JPA.',
+            callout: ['mint', 'À RETENIR', 'Changer de base ou de LLM ne touche jamais la logique nutritionnelle.'],
+            bullets: ['10 records Java 21 immuables', 'ArchUnit interdit tout import Spring dans domain/'],
+            nodes: ['domain'], focus: ['domain'], links: [],
+            status: { domain: '0 import Spring' },
+            metrics: [{ k: 'Couche', v: '1 / 4' }, { k: 'ArchUnit', v: '0 violation', s: 'good' }, { k: 'Formules', v: 'Atwater + TDEE' }],
+            goalIdx: 1
+          },
+          {
+            short: 'Ports', tag: ['HEXAGONAL', 'blue'],
+            title: 'Contrats Ports In & Ports Out',
+            body: 'Spring Boot orchestre les Use Cases (port/in) et appelle le monde extérieur uniquement via des interfaces (port/out).',
+            callout: ['blue', 'TESTABILITÉ', 'Chaque port externe (IA, H2, Disque) se mocke en une ligne dans les tests.'],
+            bullets: ['7 Use Cases entrants (Analyze, Refine, Coach…)', '5 Ports sortants (AiVision, AiCoach, Storage, Repos)'],
+            nodes: ['api', 'domain'], focus: ['api', 'domain'],
+            links: [{ from: 'api', to: 'domain', color: 'green', label: 'port/in → Calculs' }],
+            status: { api: '7 Use Cases' },
+            metrics: [{ k: 'Ports In', v: '7' }, { k: 'Ports Out', v: '5' }, { k: 'Couplage', v: 'Inversé', s: 'good' }],
+            goalIdx: 2
+          },
+          {
+            short: 'Front + API', tag: ['REST', 'amber'],
+            title: 'Angular 19 ↔ REST OpenAPI 3',
+            body: 'Le front Angular (Taiga UI v5) dialogue avec 4 controllers REST documentés automatiquement par Swagger UI.',
+            callout: ['amber', 'CONTRAT CLAIR', 'Toutes les routes /api/* sont proxyfiées en dev et sous Nginx en Docker.'],
+            bullets: ['Meal, Dashboard, Profile & Coach Controllers', 'Erreurs propres gérées par GlobalExceptionHandler'],
+            nodes: ['app', 'api', 'domain'], focus: ['app', 'api'],
+            links: [
+              { from: 'app', to: 'api', color: 'orange', label: 'HTTP / JSON' },
+              { from: 'api', to: 'domain', color: 'green', label: 'Métier' }
+            ],
+            status: { api: 'OpenAPI 3' },
+            metrics: [{ k: 'Frontend', v: 'Angular 19' }, { k: 'Design System', v: 'Taiga UI v5' }, { k: 'Endpoints', v: '10 routes' }],
+            goalIdx: 2
+          },
+          {
+            short: 'Adaptateurs', tag: ['ADAPTERS', 'violet'],
+            title: 'Groq, Disque JPEG et H2 branchés en sortie',
+            body: 'Chaque adaptateur implémente un port sortant : Groq Vision, Disque local JPEG et Spring Data JPA sur H2.',
+            callout: ['violet', 'MODULARITÉ', 'Les @Entity JPA restent confinées dans infra/persistence grâce aux mappers.'],
+            bullets: ['LocalFileStorageAdapter (JPEG ≤ 1024px)', 'GroqVisionAdapter & JpaMealRepositoryAdapter'],
+            nodes: ['app', 'api', 'disk', 'vision', 'h2'], focus: ['disk', 'vision', 'h2'],
+            links: [
+              { from: 'app', to: 'api', color: 'orange', label: 'REST' },
+              { from: 'api', to: 'disk', color: 'orange', label: 'JPEG' },
+              { from: 'api', to: 'vision', color: 'violet', label: 'Llama 4' },
+              { from: 'api', to: 'h2', color: 'green', label: 'H2 JPA' }
+            ],
+            status: { h2: 'H2 Fichier' },
+            metrics: [{ k: 'Adapters', v: '5 classes', s: 'good' }, { k: 'IA Vision', v: 'Llama 4' }, { k: 'Stockage', v: 'H2 + JPEG' }],
+            goalIdx: 3
+          }
+        ]
+      },
+      {
+        id: 'scan', num: '02', title: 'Scan Photo → IA Vision', color: '#fdba74',
+        sub: 'Du cliché de votre assiette jusqu’à la fiche nutritionnelle exacte (v1).',
+        goals: [
+          'Compression JPEG ≤ 1024px avant l’appel IA',
+          'Analyse multimodale structurée via Groq Llama 4 Scout',
+          'Recalcul calorique exact Atwater + sauvegarde H2 v1'
+        ],
+        steps: [
+          {
+            short: 'Capture', tag: ['UPLOAD', 'blue'],
+            title: 'Photo mobile ou upload desktop',
+            body: 'L’utilisateur prend son plat en photo (caméra arrière directe sur mobile) ou glisse une image avec une précision optionnelle.',
+            callout: ['blue', 'PRÉCISION OPTIONNELLE', 'Un court indice (« 2 burgers maison ») améliore encore la détection des quantités.'],
+            bullets: ['POST /api/meals en multipart/form-data', 'Caméra directe sur mobile (≤ 768px)'],
+            nodes: ['app', 'api'], focus: ['app', 'api'],
+            links: [{ from: 'app', to: 'api', color: 'orange', label: 'POST /api/meals' }],
+            status: { app: 'Photo + hint' },
+            metrics: [{ k: 'Compression', v: '—' }, { k: 'Groq Vision', v: '—' }, { k: 'Total', v: '18 ms', s: 'warn' }],
+            goalIdx: 0
+          },
+          {
+            short: 'JPEG 1024px', tag: ['STORAGE', 'amber'],
+            title: 'Redimensionnement & sauvegarde locale',
+            body: 'LocalFileStorageAdapter valide l’image, la réduit à 1024px max (~180 Ko) et l’enregistre sous ./data/uploads/{uuid}.jpg.',
+            callout: ['mint', 'RAPIDE & SÛR', '5 à 10× moins lourd pour Groq, et suppression auto du fichier si l’IA échoue.'],
+            bullets: ['JPEG optimisé servi via GET /api/meals/{id}/image', 'Aucun stockage de BLOB lourd dans H2'],
+            nodes: ['app', 'api', 'disk'], focus: ['api', 'disk'],
+            links: [
+              { from: 'api', to: 'disk', color: 'orange', label: 'store() ≤ 1024px' },
+              { from: 'disk', to: 'api', color: 'green', label: 'uuid.jpg' }
+            ],
+            status: { disk: '~180 Ko' },
+            metrics: [{ k: 'Compression', v: '45 ms', s: 'good' }, { k: 'Groq Vision', v: '—' }, { k: 'Total', v: '63 ms' }],
+            goalIdx: 1
+          },
+          {
+            short: 'Llama 4', tag: ['VISION IA', 'rose'],
+            title: 'Analyse Groq Llama 4 Scout (JSON typé)',
+            body: 'Hors transaction DB, GroqVisionAdapter envoie l’image à Llama 4 Scout et récupère un JSON typé (plat, ingrédients, macros, conseil).',
+            callout: ['violet', 'STRUCTURED OUTPUT', 'Spring AI .entity(VisionPayload.class) garantit une réponse structurée fiable.'],
+            bullets: ['Modèle : llama-4-scout-17b-16e-instruct', 'Prompt calibré anti-surcomptage d’ingrédients'],
+            nodes: ['api', 'vision'], focus: ['api', 'vision'],
+            links: [
+              { from: 'api', to: 'vision', color: 'violet', label: 'Image + Prompt' },
+              { from: 'vision', to: 'api', color: 'violet', label: 'VisionPayload JSON' }
+            ],
+            status: { vision: '1 180 ms' },
+            metrics: [{ k: 'Compression', v: '45 ms' }, { k: 'Groq Vision', v: '1 180 ms', s: 'warn' }, { k: 'Total', v: '1,2 s' }],
+            goalIdx: 2
+          },
+          {
+            short: 'Atwater', tag: ['DOMAINE', 'mint'],
+            title: 'Recalcul exact côté serveur (4G + 4P + 9L)',
+            body: 'CalorieCalculator normalise chaque ingrédient et recalcule les calories exactes : on ne laisse jamais le LLM faire les additions.',
+            callout: ['mint', 'ZÉRO HALLUCINATION MATHÉMATIQUE', 'La somme des ingrédients égale toujours le total affiché du plat.'],
+            bullets: ['4 kcal/g glucides · 4 kcal/g protéines · 9 kcal/g lipides', 'Exécuté en moins de 1 ms en Java pur'],
+            nodes: ['api', 'domain'], focus: ['api', 'domain'],
+            links: [{ from: 'api', to: 'domain', color: 'green', label: 'caloriesFrom(macros)' }],
+            status: { domain: '< 1 ms · exact' },
+            metrics: [{ k: 'Atwater', v: '< 1 ms', s: 'good' }, { k: 'Exactitude', v: '100 %', s: 'good' }, { k: 'Total', v: '1,2 s' }],
+            goalIdx: 2
+          },
+          {
+            short: 'H2 & 201', tag: ['PERSISTÉ', 'mint'],
+            title: 'Sauvegarde v1 (AI_INITIAL) & réponse 201',
+            body: 'Le repas et son analyse v1 sont enregistrés dans H2. Angular affiche la carte nutritionnelle et met à jour le budget du jour.',
+            callout: ['mint', 'PIPELINE COMPLET', 'Environ 1,2 s de bout en bout, prêt pour affiner en v2 si besoin.'],
+            bullets: ['INSERT meals + meal_analyses (version = 1)', 'Redirection directe vers /chat/{id}'],
+            nodes: ['app', 'api', 'h2', 'domain'], focus: ['app', 'api', 'h2'],
+            links: [
+              { from: 'api', to: 'h2', color: 'green', label: 'save v1 (AI_INITIAL)' },
+              { from: 'api', to: 'app', color: 'green', label: '201 Created' }
+            ],
+            status: { h2: 'v1 enregistrée', app: 'Carte affichée' },
+            metrics: [{ k: 'H2 DB', v: '14 ms', s: 'good' }, { k: 'Version', v: 'v1 AI_INITIAL', s: 'good' }, { k: 'Total', v: '~1,2 s', s: 'good' }],
+            goalIdx: 3
+          }
+        ]
+      },
+      {
+        id: 'refine', num: '03', title: 'Corriger un repas', color: '#c4b5fd',
+        sub: 'Ré-analyse IA conversationnelle (v2) ou édition manuelle (v3), sans rien écraser.',
+        goals: [
+          'Ré-analyser en renvoyant photo locale + v1 + feedback',
+          'Corriger manuellement avec Atwater instantané',
+          'Conserver tout l’historique v1 → v2 → v3'
+        ],
+        steps: [
+          {
+            short: 'Chat v2 IA', tag: ['AI_REFINED', 'rose'],
+            title: 'Ré-analyse IA avec le feedback utilisateur',
+            body: 'L’utilisateur précise dans le chat (« 200g de riz, c’est du thon »). Le serveur recharge la photo locale + v1 et réinterroge Groq Vision.',
+            callout: ['violet', 'ZÉRO RE-UPLOAD', 'Seul le texte de correction transite : la photo compressée est relue sur disque.'],
+            bullets: ['POST /api/meals/{id}/reanalyze', 'Nouvelle version v2 (source = AI_REFINED)'],
+            nodes: ['app', 'api', 'disk', 'vision'], focus: ['api', 'vision'],
+            links: [
+              { from: 'app', to: 'api', color: 'orange', label: 'feedback texte' },
+              { from: 'disk', to: 'api', color: 'green', label: 'JPEG local' },
+              { from: 'api', to: 'vision', color: 'violet', label: 'Photo + v1 + feedback' }
+            ],
+            status: { vision: 'v1 → v2' },
+            metrics: [{ k: 'Upload', v: '0 Ko', s: 'good' }, { k: 'Source', v: 'AI_REFINED', s: 'warn' }, { k: 'Historique', v: 'Conservé', s: 'good' }],
+            goalIdx: 1
+          },
+          {
+            short: 'Manuel v3', tag: ['USER_MANUAL', 'mint'],
+            title: 'Édition directe des macros (sans IA)',
+            body: 'Pour un plat pesé sur balance, l’éditeur inline modifie directement les macros. CalorieCalculator recalcule Atwater instantanément.',
+            callout: ['mint', 'INSTANTANÉ', 'Aucun appel LLM : validation et sauvegarde en ~12 ms.'],
+            bullets: ['POST /api/meals/{id}/manual-correction', 'Prévisualisation 4G+4P+9L en direct dans Angular'],
+            nodes: ['app', 'api', 'domain', 'h2'], focus: ['app', 'domain', 'h2'],
+            links: [
+              { from: 'app', to: 'api', color: 'orange', label: 'Macros pesées' },
+              { from: 'api', to: 'domain', color: 'green', label: 'Atwater exact' },
+              { from: 'api', to: 'h2', color: 'green', label: 'INSERT v3' }
+            ],
+            status: { h2: 'v3 USER_MANUAL' },
+            metrics: [{ k: 'Appel IA', v: 'Aucun', s: 'good' }, { k: 'Latence', v: '12 ms', s: 'good' }, { k: 'Source', v: 'USER_MANUAL', s: 'good' }],
+            goalIdx: 2
+          },
+          {
+            short: 'Historique', tag: ['VERSIONNÉ', 'violet'],
+            title: 'Traçabilité complète & Dashboard synchronisé',
+            body: 'Toutes les versions restent visibles dans la conversation (badges IA initiale, IA affinée, Manuelle). Le Dashboard se base toujours sur la dernière.',
+            callout: ['violet', 'ZÉRO PERTE', 'Meal.latestAnalysis() sélectionne automatiquement la version la plus haute.'],
+            bullets: ['Fil chronologique v1 → v2 → v3', 'Jauges du jour & courbe 7j recalculées en direct'],
+            nodes: ['app', 'api', 'h2'], focus: ['app', 'h2'],
+            links: [
+              { from: 'h2', to: 'api', color: 'green', label: '[v3, v2, v1]' },
+              { from: 'api', to: 'app', color: 'green', label: 'Fil + Dashboard' }
+            ],
+            status: { h2: '3 versions', app: 'Budget à jour' },
+            metrics: [{ k: 'Versions', v: 'v1 → v3', s: 'good' }, { k: 'Active', v: 'v3 (latest)', s: 'good' }, { k: 'Dashboard', v: 'Synchro', s: 'good' }],
+            goalIdx: 3
+          }
+        ]
+      },
+      {
+        id: 'coach-ci', num: '04', title: 'Coach MCP & CI', color: '#93c5fd',
+        sub: 'Recette adaptée aux macros restantes (Open Food Facts MCP + @Tool) et qualité CI ≥ 80 %.',
+        goals: [
+          'Calculer le budget restant (TDEE − repas du jour)',
+          'Orchestrer Llama 3.3 + Open Food Facts MCP + @Tool',
+          'Déployer en Docker avec CI bloquante ≥ 80 %'
+        ],
+        steps: [
+          {
+            short: 'Budget restant', tag: ['TDEE', 'mint'],
+            title: 'Calcul des macros restantes du jour',
+            body: 'Sur POST /api/coach/suggest, le service calcule d’abord ce qu’il vous reste à manger aujourd’hui selon votre profil Mifflin-St Jeor.',
+            callout: ['mint', 'SUR-MESURE', 'Ex : « 640 kcal et 48g de protéines restantes » injectés automatiquement au Coach.'],
+            bullets: ['DashboardApplicationService.getDashboard(1)', 'Basé sur vos vrais repas scannés du jour'],
+            nodes: ['app', 'api', 'domain'], focus: ['api', 'domain'],
+            links: [
+              { from: 'app', to: 'api', color: 'orange', label: 'POST /coach/suggest' },
+              { from: 'api', to: 'domain', color: 'green', label: 'TDEE − Consommé' }
+            ],
+            status: { domain: '640 kcal rest.' },
+            metrics: [{ k: 'Restant', v: '640 kcal', s: 'good' }, { k: 'Protéines', v: '48 g', s: 'good' }, { k: 'Modèle', v: 'Llama 3.3 70B' }],
+            goalIdx: 1
+          },
+          {
+            short: 'MCP Off', tag: ['MCP STDIO', 'violet'],
+            title: 'Vérification produits via Open Food Facts MCP',
+            body: 'GroqCoachAdapter utilise Llama 3.3 70B (séparé de la Vision) connecté au serveur MCP Open Food Facts filtré en lecture seule.',
+            callout: ['blue', 'GRATUIT & SÉCURISÉ', 'Open data sans clé API, uniquement en lecture seule via spring-ai-starter-mcp-client.'],
+            bullets: ['Vérification macros réelles & Nutri-Score', 'Fallback propre si MCP indisponible'],
+            nodes: ['api', 'coach', 'mcp'], focus: ['coach', 'mcp'],
+            links: [
+              { from: 'api', to: 'coach', color: 'violet', label: 'Prompt + Budget' },
+              { from: 'coach', to: 'mcp', color: 'violet', label: 'MCP search' },
+              { from: 'mcp', to: 'coach', color: 'green', label: 'Nutri-Score' }
+            ],
+            status: { mcp: 'Read-Only' },
+            metrics: [{ k: 'Protocole', v: 'MCP stdio', s: 'good' }, { k: 'Source', v: 'OpenFoodFacts' }, { k: 'Accès', v: 'Read-only', s: 'good' }],
+            goalIdx: 2
+          },
+          {
+            short: '@Tool Atwater', tag: ['@TOOL', 'amber'],
+            title: 'Validation calorique + carte recette',
+            body: 'Le LLM appelle l’outil local @Tool CalorieCalculatorTool pour certifier les calories de la recette, puis renvoie une carte JSON structurée au Chat.',
+            callout: ['amber', 'MÊME MOTEUR', 'Le Coach IA partage exactement le même CalorieCalculator que le Scanner Vision.'],
+            bullets: ['@Tool calculateCalories(G, L, P)', 'Carte recette affichée dans /chat (200 OK)'],
+            nodes: ['app', 'api', 'coach', 'domain'], focus: ['coach', 'domain', 'app'],
+            links: [
+              { from: 'coach', to: 'domain', color: 'violet', label: '@Tool Atwater' },
+              { from: 'coach', to: 'api', color: 'green', label: 'RecipeSuggestion' },
+              { from: 'api', to: 'app', color: 'green', label: 'Carte Recette' }
+            ],
+            status: { app: '200 OK' },
+            metrics: [{ k: 'Tool local', v: '@Tool Atwater', s: 'good' }, { k: 'Statut', v: '200 OK', s: 'good' }, { k: 'Format', v: 'JSON typé' }],
+            goalIdx: 2
+          },
+          {
+            short: 'Docker & CI', tag: ['CI ≥ 80%', 'mint'],
+            title: 'Docker Compose & GitHub Actions bloquant',
+            body: 'docker-compose.yml lance Back + Front Nginx en 1 commande. La CI GitHub exécute les 66 tests et bloque tout merge sous 80 % de couverture.',
+            callout: ['mint', 'TOUT EST AU VERT', 'Backend : 34/34 tests (JaCoCo 94,15 %) · Frontend : 32/32 tests (Istanbul 86,21 %).'],
+            bullets: ['./mvnw -B verify (jacoco:check ≥ 80 %)', 'npm run test:ci + ng build (Istanbul ≥ 80 %)'],
+            nodes: ['app', 'api', 'ci'], focus: ['app', 'api', 'ci'],
+            links: [
+              { from: 'app', to: 'ci', color: 'green', label: 'Karma 86,2 % ✓' },
+              { from: 'api', to: 'ci', color: 'green', label: 'JaCoCo 94,1 % ✓' }
+            ],
+            status: { ci: '66 / 66 PASS' },
+            metrics: [{ k: 'JaCoCo Back', v: '94,15 %', s: 'good' }, { k: 'Istanbul Front', v: '86,21 %', s: 'good' }, { k: 'Gate CI', v: '≥ 80 % ✓', s: 'good' }],
+            goalIdx: 3
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE & ISOMETRIC RENDERER
+    // =========================================================================
+    const state = {
+      ch: 0, st: 0, paused: false, auto: false, autoTimer: null,
+      visited: new Set(['0:0']), openCh: new Set(['arch']), selectedNode: null
+    };
+
+    let packets = [];
+    let lastTs = 0;
+    const $ = (id) => document.getElementById(id);
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (t, a = {}) => {
+      const n = document.createElementNS(NS, t);
+      for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+      return n;
+    };
+
+    const totalSteps = CHAPTERS.reduce((s, c) => s + c.steps.length, 0);
+
+    function drawNode(node, dimmed, selected, isFocal, statusText) {
+      const g = el('g', {
+        class: `iso-node${dimmed ? ' dimmed' : ''}${selected ? ' selected' : ''}`,
+        transform: `translate(${node.x},${node.y})`,
+        'data-id': node.id,
+        role: 'button',
+        tabindex: '0'
+      });
+
+      const stroke = 'var(--node-stroke)';
+      const top = `url(#g-${node.palette}-t)`;
+      const left = `url(#g-${node.palette}-l)`;
+      const right = `url(#g-${node.palette}-r)`;
+
+      // Ambient ground shadow
+      g.appendChild(el('ellipse', { cx: 0, cy: 38, rx: 58, ry: 21, fill: 'var(--iso-shadow)' }));
+
+      // Subtle pulsing focus halo on active nodes
+      if (isFocal && !dimmed) {
+        g.appendChild(el('ellipse', {
+          class: 'pulse-ring',
+          cx: 0, cy: 12, rx: 72, ry: 38,
+          fill: 'none', stroke: '#f97316', 'stroke-width': 1.6, 'stroke-dasharray': '4 5'
+        }));
+      }
+
+      // Click selection ring
+      g.appendChild(el('ellipse', {
+        class: 'sel-ring', cx: 0, cy: 10, rx: 76, ry: 42,
+        fill: 'none', stroke: '#f97316', 'stroke-width': 2.5
+      }));
+
+      const body = el('g', { class: 'node-body' });
+
+      if (node.shape === 'device') {
+        // Detailed isometric laptop with screen UI bars
+        body.appendChild(el('path', { d: 'M0 -24 L60 4 L0 32 L-60 4 Z', fill: top, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('path', { d: 'M-60 4 L0 32 L0 40 L-60 12 Z', fill: left, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('path', { d: 'M60 4 L0 32 L0 40 L60 12 Z', fill: right, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        // Keyboard inset
+        body.appendChild(el('path', { d: 'M-24 2 L0 -10 L32 5 L8 17 Z', fill: 'rgba(0,0,0,0.08)' }));
+        // Upright monitor
+        body.appendChild(el('path', { d: 'M-28 -8 L20 -31 L20 -65 L-28 -42 Z', fill: '#1c1d24', stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('path', { d: 'M-23 -13 L15 -31 L15 -58 L-23 -40 Z', fill: '#10b981', opacity: 0.92 }));
+        // Mini chart bar on screen
+        body.appendChild(el('path', { d: 'M-17 -32 L7 -43 L7 -39 L-17 -28 Z', fill: '#ffffff', opacity: 0.85 }));
+        body.appendChild(el('path', { d: 'M-17 -24 L-1 -31 L-1 -27 L-17 -20 Z', fill: '#fde68a', opacity: 0.9 }));
+      } else if (node.shape === 'cylinder') {
+        // Multi-ring database / storage cylinder
+        body.appendChild(el('path', { d: 'M-48 -18 L-48 16 A48 21 0 0 0 48 16 L48 -18 Z', fill: left, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('path', { d: 'M-48 -2 A48 20 0 0 0 48 -2', fill: 'none', stroke, 'stroke-width': 1.1, opacity: 0.3 }));
+        body.appendChild(el('path', { d: 'M-48 8 A48 20 0 0 0 48 8', fill: 'none', stroke, 'stroke-width': 1.1, opacity: 0.25 }));
+        body.appendChild(el('ellipse', { cx: 0, cy: -18, rx: 48, ry: 21, fill: top, stroke, 'stroke-width': 1.8 }));
+      } else if (node.shape === 'hex') {
+        // Faceted isometric hexagonal prism
+        body.appendChild(el('polygon', { points: '-56,-14 0,14 0,38 -56,10', fill: left, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('polygon', { points: '56,-14 0,14 0,38 56,10', fill: right, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('polygon', { points: '0,-42 56,-14 0,14 -56,-14', fill: top, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+      } else {
+        // Isometric server block with subtle LED dots
+        body.appendChild(el('polygon', { points: '-56,-14 0,14 0,38 -56,10', fill: left, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('polygon', { points: '56,-14 0,14 0,38 56,10', fill: right, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        body.appendChild(el('polygon', { points: '0,-42 56,-14 0,14 -56,-14', fill: top, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+        // Server rack LEDs on left face
+        body.appendChild(el('circle', { cx: -38, cy: 7, r: 2.2, fill: '#fef08a', stroke, 'stroke-width': 0.9 }));
+        body.appendChild(el('circle', { cx: -29, cy: 11.5, r: 2.2, fill: '#86efac', stroke, 'stroke-width': 0.9 }));
+      }
+
+      g.appendChild(body);
+
+      // Crisp SVG vector icon inside top face (non-device nodes)
+      if (node.icon && ICONS[node.icon]) {
+        const iconY = node.shape === 'cylinder' ? -25 : -24;
+        const ig = el('g', {
+          transform: `translate(0, ${iconY}) scale(0.76)`,
+          fill: 'none',
+          stroke: '#1b1815',
+          'stroke-width': 2,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        });
+        ig.innerHTML = ICONS[node.icon];
+        g.appendChild(ig);
+      }
+
+      // Crisp title centered inside pastel top face
+      const title = el('text', {
+        x: 0,
+        y: node.shape === 'device' ? 14 : node.shape === 'cylinder' ? -6 : -3,
+        'text-anchor': 'middle',
+        fill: '#1b1815',
+        'font-family': 'Space Grotesk, sans-serif',
+        'font-weight': '700',
+        'font-size': '12'
+      });
+      title.textContent = node.title;
+      g.appendChild(title);
+
+      // Single crisp floating tag pill beneath node
+      const pw = Math.max(92, node.tag.length * 6.9 + 20);
+      g.appendChild(el('rect', { x: -pw / 2 + 2, y: 45, width: pw, height: 22, rx: 11, fill: 'var(--border-strong)', opacity: 0.85 }));
+      g.appendChild(el('rect', { x: -pw / 2, y: 43, width: pw, height: 22, rx: 11, fill: 'var(--pill-bg)', stroke: 'var(--border-strong)', 'stroke-width': 1.4 }));
+      const ptxt = el('text', {
+        x: 0, y: 57.5, 'text-anchor': 'middle', fill: 'var(--ink)',
+        'font-family': 'IBM Plex Mono, monospace', 'font-size': '10', 'font-weight': '700'
+      });
+      ptxt.textContent = node.tag;
+      g.appendChild(ptxt);
+
+      // Live status badge with glowing indicator dot above active node
+      if (statusText) {
+        const sw = Math.max(84, statusText.length * 6.7 + 28);
+        const sy = node.shape === 'device' ? -92 : -72;
+        g.appendChild(el('rect', { x: -sw / 2 + 2, y: sy + 2, width: sw, height: 22, rx: 11, fill: 'var(--border-strong)', opacity: 0.85 }));
+        g.appendChild(el('rect', { x: -sw / 2, y: sy, width: sw, height: 22, rx: 11, fill: 'var(--mint)', stroke: 'var(--border-strong)', 'stroke-width': 1.4 }));
+        g.appendChild(el('circle', { cx: -sw / 2 + 11, cy: sy + 11, r: 3.3, fill: '#16a34a' }));
+        const stxt = el('text', {
+          x: 5, y: sy + 14.5, 'text-anchor': 'middle', fill: 'var(--mint-ink)',
+          'font-family': 'IBM Plex Mono, monospace', 'font-size': '10', 'font-weight': '700'
+        });
+        stxt.textContent = statusText;
+        g.appendChild(stxt);
+      }
+
+      const open = (e) => { e.stopPropagation(); openInspector(node.id); };
+      g.addEventListener('click', open);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } });
+      return g;
+    }
+
+    function openInspector(id) {
+      const n = NODES[id];
+      if (!n) return;
+      state.selectedNode = id;
+      $('inspTitle').textContent = `${n.title} · ${n.tag}`;
+      $('inspFile').textContent = n.file;
+      $('inspDesc').textContent = n.desc;
+      $('inspector').classList.add('open');
+      document.querySelectorAll('.iso-node').forEach((x) => x.classList.toggle('selected', x.getAttribute('data-id') === id));
+    }
+
+    function closeInspector() {
+      state.selectedNode = null;
+      $('inspector').classList.remove('open');
+      document.querySelectorAll('.iso-node.selected').forEach((x) => x.classList.remove('selected'));
+    }
+
+    // Build clean rounded orthogonal / isometric elbow connector path
+    function buildOrthoIsoPath(a, b, offsetSide) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const vert = Math.abs(dx) < 45;
+
+      const padS = vert && dy > 0 ? 72 : 62;
+      const padE = vert && dy < 0 ? 72 : 58;
+      const sx = a.x + (dx / len) * padS;
+      const sy = a.y + (dy / len) * padS;
+      const ex = b.x - (dx / len) * padE;
+      const ey = b.y - (dy / len) * padE;
+
+      if (vert) {
+        const shift = offsetSide === 0 ? 0 : offsetSide * 26;
+        const mx = (sx + ex) / 2 + shift;
+        const my = (sy + ey) / 2;
+        const d = shift === 0
+          ? `M${sx.toFixed(1)} ${sy.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}`
+          : `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        return { d, lx: mx + (shift === 0 ? 64 : shift * 1.1), ly: my };
+      }
+
+      // Clean isometric 2-segment elbow with rounded corner
+      const elbowRatio = offsetSide === 0 ? 0.5 : (offsetSide > 0 ? 0.38 : 0.62);
+      const exMid = sx + (ex - sx) * elbowRatio;
+      const r = 14;
+      const dirX = Math.sign(ex - sx) || 1;
+      const dirY = Math.sign(ey - sy) || 1;
+
+      if (Math.abs(ey - sy) < 28) {
+        const cy = (sy + ey) / 2 + offsetSide * 26;
+        return {
+          d: `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${((sx + ex) / 2).toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+          lx: (sx + ex) / 2,
+          ly: (sy + ey) / 2 + offsetSide * 18
+        };
+      }
+
+      // Rounded Z-elbow connector (signature architectural blueprint look)
+      const p1x = exMid - dirX * r;
+      const p2y = sy + dirY * r;
+      const p3y = ey - dirY * r;
+      const p4x = exMid + dirX * r;
+      const d = `M${sx.toFixed(1)} ${sy.toFixed(1)} L${p1x.toFixed(1)} ${sy.toFixed(1)} Q${exMid.toFixed(1)} ${sy.toFixed(1)} ${exMid.toFixed(1)} ${p2y.toFixed(1)} L${exMid.toFixed(1)} ${p3y.toFixed(1)} Q${exMid.toFixed(1)} ${ey.toFixed(1)} ${p4x.toFixed(1)} ${ey.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      return { d, lx: exMid, ly: (sy + ey) / 2 };
+    }
+
+    function renderDiagram(step) {
+      const linksL = $('linksL'), packetsL = $('packetsL'), nodesL = $('nodesL'), labelsL = $('labelsL');
+      linksL.innerHTML = packetsL.innerHTML = nodesL.innerHTML = labelsL.innerHTML = '';
+      packets = [];
+
+      const colors = {
+        orange: { stroke: '#f97316', arr: 'url(#arr-orange)' },
+        green: { stroke: '#16a34a', arr: 'url(#arr-green)' },
+        violet: { stroke: '#7c3aed', arr: 'url(#arr-violet)' }
+      };
+
+      const seen = {};
+      step.links.forEach((lk, i) => {
+        const a = NODES[lk.from], b = NODES[lk.to];
+        if (!a || !b) return;
+        const key = [lk.from, lk.to].sort().join('-');
+        const dup = step.links.some((o, j) => j !== i && [o.from, o.to].sort().join('-') === key);
+        const idx = seen[key] || 0;
+        seen[key] = idx + 1;
+        const side = dup ? (idx === 0 ? 1 : -1) : 0;
+
+        const geom = buildOrthoIsoPath(a, b, side);
+        const c = colors[lk.color] || colors.orange;
+
+        const path = el('path', {
+          d: geom.d,
+          fill: 'none',
+          stroke: c.stroke,
+          'stroke-width': 2.3,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'stroke-dasharray': lk.color === 'violet' ? '6 4' : 'none',
+          'marker-end': c.arr
+        });
+        linksL.appendChild(path);
+
+        if (lk.label) {
+          const w = Math.max(66, lk.label.length * 6.5 + 18);
+          const g = el('g', { transform: `translate(${geom.lx.toFixed(1)},${geom.ly.toFixed(1)})` });
+          g.appendChild(el('rect', { x: -w / 2 + 1.5, y: -9.5, width: w, height: 21, rx: 10.5, fill: 'var(--border-strong)', opacity: 0.72 }));
+          g.appendChild(el('rect', { x: -w / 2, y: -11, width: w, height: 21, rx: 10.5, fill: 'var(--pill-bg)', stroke: 'var(--border-strong)', 'stroke-width': 1.3 }));
+          const t = el('text', {
+            x: 0, y: 2.8, 'text-anchor': 'middle', fill: 'var(--ink)',
+            'font-family': 'IBM Plex Mono, monospace', 'font-size': '9.6', 'font-weight': '700'
+          });
+          t.textContent = lk.label;
+          g.appendChild(t);
+          labelsL.appendChild(g);
+        }
+
+        const totalLen = path.getTotalLength();
+        for (let p = 0; p < 2; p++) {
+          const dot = el('circle', { r: 4.8, fill: c.stroke, stroke: '#1f1b17', 'stroke-width': 1.5 });
+          packetsL.appendChild(dot);
+          packets.push({ el: dot, path, totalLen, prog: p * 0.5, speed: 0.34 });
+        }
+      });
+
+      const focusSet = new Set(step.focus || step.nodes);
+      step.nodes
+        .map((id) => NODES[id])
+        .filter(Boolean)
+        .sort((a, b) => a.y - b.y)
+        .forEach((n) => {
+          const isFocal = focusSet.has(n.id);
+          nodesL.appendChild(drawNode(n, !isFocal, state.selectedNode === n.id, isFocal, step.status?.[n.id]));
+        });
+
+      tickPackets(0);
+    }
+
+    function tickPackets(dt) {
+      for (const p of packets) {
+        if (!state.paused) p.prog = (p.prog + p.speed * dt) % 1;
+        const pt = p.path.getPointAtLength(p.prog * p.totalLen);
+        p.el.setAttribute('cx', pt.x.toFixed(1));
+        p.el.setAttribute('cy', pt.y.toFixed(1));
+      }
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      tickPackets(dt);
+      requestAnimationFrame(loop);
+    }
+
+    function renderSidebar() {
+      const box = $('chaptersList');
+      box.innerHTML = '';
+      CHAPTERS.forEach((ch, cIdx) => {
+        const wrap = document.createElement('div');
+        wrap.className = `chapter-wrap${state.openCh.has(ch.id) ? ' open' : ''}`;
+        const done = ch.steps.filter((_, s) => state.visited.has(`${cIdx}:${s}`)).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chapter-btn${cIdx === state.ch ? ' current' : ''}`;
+        btn.innerHTML = `<span class="ch-num" style="background:${ch.color}">${ch.num}</span><span>${ch.title}</span><span class="ch-count">${done}/${ch.steps.length}</span>`;
+        btn.onclick = () => {
+          if (state.openCh.has(ch.id)) state.openCh.delete(ch.id);
+          else state.openCh.add(ch.id);
+          renderSidebar();
+        };
+
+        const list = document.createElement('div');
+        list.className = 'ch-steps';
+        ch.steps.forEach((st, sIdx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `ch-step${cIdx === state.ch && sIdx === state.st ? ' active' : ''}`;
+          const vis = state.visited.has(`${cIdx}:${sIdx}`);
+          b.innerHTML = `<span>${sIdx + 1}. ${st.short}</span><span class="chk-mark">${vis ? '✓' : ''}</span>`;
+          b.onclick = () => go(cIdx, sIdx);
+          list.appendChild(b);
+        });
+
+        wrap.append(btn, list);
+        box.appendChild(wrap);
+      });
+
+      const pct = Math.round((state.visited.size / totalSteps) * 100);
+      $('progText').textContent = `${state.visited.size} / ${totalSteps} · ${pct}%`;
+      $('progFill').style.width = `${pct}%`;
+    }
+
+    function render() {
+      const ch = CHAPTERS[state.ch];
+      const st = ch.steps[state.st];
+      state.visited.add(`${state.ch}:${state.st}`);
+      state.openCh.add(ch.id);
+      history.replaceState(null, '', `#${ch.id}/${state.st + 1}`);
+
+      renderSidebar();
+
+      $('crumb').textContent = `${ch.num}. ${ch.title} · Chapitre ${state.ch + 1} sur ${CHAPTERS.length}`;
+      $('chTitle').textContent = ch.title;
+      $('chSub').textContent = ch.sub;
+      $('chTag').textContent = `${ch.steps.length} étapes`;
+
+      $('metrics').innerHTML = st.metrics
+        .map((m) => `<div class="metric${m.s ? ' ' + m.s : ''}"><div class="metric-k">${m.k}</div><div class="metric-v">${m.v}</div></div>`)
+        .join('');
+
+      $('tlCounter').textContent = `Étape ${state.st + 1} / ${ch.steps.length}`;
+      const stepper = $('stepper');
+      stepper.innerHTML = '';
+      ch.steps.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `step-btn${i < state.st ? ' done' : ''}${i === state.st ? ' active' : ''}`;
+        b.innerHTML = `<span class="step-num">${i + 1}</span><span class="step-lbl">${s.short}</span>`;
+        b.onclick = () => go(state.ch, i);
+        stepper.appendChild(b);
+      });
+
+      $('stepIdxLbl').textContent = `ÉTAPE ${state.st + 1} / ${ch.steps.length}`;
+      $('stepTag').textContent = st.tag[0];
+      $('stepTag').className = `pill ${st.tag[1]}`;
+      $('stepTitle').textContent = st.title;
+      $('stepBody').textContent = st.body;
+
+      $('calloutBox').className = `callout ${st.callout[0]}`;
+      $('calloutHead').textContent = st.callout[1];
+      $('calloutTxt').textContent = st.callout[2];
+
+      $('bullets').innerHTML = st.bullets.map((x) => `<li><span class="bullet-dot">✓</span><span>${x}</span></li>`).join('');
+
+      const first = state.ch === 0 && state.st === 0;
+      const last = state.ch === CHAPTERS.length - 1 && state.st === ch.steps.length - 1;
+      $('prevBtn').disabled = first;
+      $('nextBtn').disabled = last;
+      $('nextBtn').textContent =
+        state.st < ch.steps.length - 1
+          ? `Suivant : ${ch.steps[state.st + 1].short} →`
+          : state.ch < CHAPTERS.length - 1
+            ? `Chapitre ${CHAPTERS[state.ch + 1].num} →`
+            : 'Terminé ✓';
+
+      $('checklist').innerHTML = ch.goals
+        .map((g, i) => `<li class="${i < st.goalIdx ? 'on' : ''}"><span class="chk">${i < st.goalIdx ? '✓' : ''}</span><span>${g}</span></li>`)
+        .join('');
+
+      closeInspector();
+      renderDiagram(st);
+    }
+
+    function go(c, s) { state.ch = c; state.st = s; render(); }
+
+    function next() {
+      const ch = CHAPTERS[state.ch];
+      if (state.st < ch.steps.length - 1) go(state.ch, state.st + 1);
+      else if (state.ch < CHAPTERS.length - 1) go(state.ch + 1, 0);
+      else if (state.auto) go(0, 0);
+    }
+
+    function prev() {
+      if (state.st > 0) go(state.ch, state.st - 1);
+      else if (state.ch > 0) go(state.ch - 1, CHAPTERS[state.ch - 1].steps.length - 1);
+    }
+
+    function toggleAuto() {
+      state.auto = !state.auto;
+      $('autoBtn').classList.toggle('active', state.auto);
+      $('autoBtn').innerHTML = state.auto
+        ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg><span>Stop démo</span>'
+        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Démo auto</span>';
+      clearInterval(state.autoTimer);
+      if (state.auto) {
+        if (state.paused) togglePause();
+        state.autoTimer = setInterval(next, 3800);
+      }
+    }
+
+    function togglePause() {
+      state.paused = !state.paused;
+      $('pauseBtn').classList.toggle('active', state.paused);
+      $('pauseBtn').innerHTML = state.paused ? PLAY_SVG : PAUSE_SVG;
+    }
+
+    function syncThemeIcon() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      $('themeBtn').innerHTML = dark ? SUN_SVG : MOON_SVG;
+    }
+
+    // Search & Ref modals
+    function openSearch() {
+      $('searchModal').classList.add('open');
+      $('searchInput').value = '';
+      renderSearch('');
+      setTimeout(() => $('searchInput').focus(), 20);
+    }
+
+    function renderSearch(q) {
+      const term = q.trim().toLowerCase();
+      const box = $('searchResults');
+      box.innerHTML = '';
+      CHAPTERS.forEach((ch, c) => ch.steps.forEach((st, s) => {
+        const hay = `${ch.title} ${st.short} ${st.title} ${st.body}`.toLowerCase();
+        if (!term || hay.includes(term)) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'res-item';
+          b.innerHTML = `<div><strong>${st.title}</strong><small>${ch.num}. ${ch.title} · Étape ${s + 1}</small></div><span class="pill ${st.tag[1]}">${st.tag[0]}</span>`;
+          b.onclick = () => { $('searchModal').classList.remove('open'); go(c, s); };
+          box.appendChild(b);
+        }
+      }));
+    }
+
+    function openRef(kind) {
+      $('refTitle').textContent = kind === 'api' ? 'Endpoints REST Itadaki' : 'Stack technique & Qualité CI ≥ 80 %';
+      $('refBody').innerHTML = kind === 'api'
+        ? `<div class="callout blue"><div><b>REPAS</b><code class="mono">POST /api/meals</code> (photo + hint) · <code class="mono">GET /api/meals/{id}/image</code><br/><code class="mono">POST /api/meals/{id}/reanalyze</code> · <code class="mono">POST /api/meals/{id}/manual-correction</code></div></div>
+           <div class="callout mint"><div><b>DASHBOARD & PROFIL</b><code class="mono">GET /api/dashboard?days=7</code> · <code class="mono">GET/PUT /api/profile</code></div></div>
+           <div class="callout violet"><div><b>COACH MCP</b><code class="mono">POST /api/coach/suggest</code> { preferences }</div></div>`
+        : `<div class="callout mint"><div><b>BACKEND</b>Java 21 · Spring Boot 4.2 · Spring AI 2.1 · H2 · ArchUnit<br/><strong>34 / 34 tests</strong> · JaCoCo <strong>94,15 %</strong> (gate CI ≥ 80 %)</div></div>
+           <div class="callout blue"><div><b>FRONTEND</b>Angular 19.2 · Taiga UI v5 · Chart.js<br/><strong>32 / 32 specs</strong> · Istanbul <strong>86,21 %</strong> (gate CI ≥ 80 %)</div></div>
+           <div class="callout amber"><div><b>IA & INFRA</b>Groq (Llama 4 Scout + Llama 3.3 70B) · Open Food Facts MCP · Docker Compose</div></div>`;
+      $('refModal').classList.add('open');
+    }
+
+    // Bindings
+    $('prevBtn').onclick = prev;
+    $('nextBtn').onclick = next;
+    $('autoBtn').onclick = toggleAuto;
+    $('pauseBtn').onclick = togglePause;
+    $('replayBtn').onclick = () => { packets.forEach((p, i) => p.prog = (i % 2) * 0.5); if (state.paused) togglePause(); };
+    $('closeInsp').onclick = closeInspector;
+    $('svg').onclick = closeInspector;
+    $('openSearch').onclick = openSearch;
+    $('searchInput').oninput = (e) => renderSearch(e.target.value);
+    $('searchModal').onclick = (e) => { if (e.target === $('searchModal')) $('searchModal').classList.remove('open'); };
+    $('closeRef').onclick = () => $('refModal').classList.remove('open');
+    $('refModal').onclick = (e) => { if (e.target === $('refModal')) $('refModal').classList.remove('open'); };
+
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.onclick = () => {
+        const t = b.dataset.tab;
+        if (t === 'explore') $('refModal').classList.remove('open');
+        else openRef(t);
+      };
+    });
+
+    $('themeBtn').onclick = () => {
+      const nextT = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nextT);
+      syncThemeIcon();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
+      if (e.key === 'Escape') { $('searchModal').classList.remove('open'); $('refModal').classList.remove('open'); closeInspector(); return; }
+      if ($('searchModal').classList.contains('open')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+      else if (e.key.toLowerCase() === 'r') { e.preventDefault(); $('replayBtn').click(); }
+      else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    });
+
+    (function init() {
+      syncThemeIcon();
+      $('pauseBtn').innerHTML = PAUSE_SVG;
+      const [cid, snum] = location.hash.replace(/^#/, '').split('/');
+      const ci = CHAPTERS.findIndex((c) => c.id === cid);
+      if (ci >= 0) {
+        state.ch = ci;
+        state.st = Math.max(0, Math.min(CHAPTERS[ci].steps.length - 1, (parseInt(snum, 10) || 1) - 1));
+      }
+      render();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
