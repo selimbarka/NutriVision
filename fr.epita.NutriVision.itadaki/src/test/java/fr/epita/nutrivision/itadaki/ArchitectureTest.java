@@ -58,7 +58,6 @@ class ArchitectureTest {
         noClasses()
                 .that().resideInAPackage("..adapters..")
                 .should().dependOnClassesThat().resideInAPackage("..application..")
-                .allowEmptyShould(true)
                 .check(classes);
     }
 }
