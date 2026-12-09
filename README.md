@@ -6,8 +6,10 @@ Application full-stack d'analyse nutritionnelle de repas à partir de photos : *
 
 ```text
 .
-├── fr.epita.NutriVision.itadaki/   Backend Spring Boot 4.2 (Java 21, Maven, Clean Architecture 4 couches)
-└── itadaki-front/                  Frontend Angular 19 (standalone, Signals, Chart.js / ng2-charts, responsive mobile + PWA)
+├── docker-compose.yml              Orchestration complète front + back + volume H2/uploads persistant
+├── .env.example                    Variables d'environnement Docker (copier vers .env)
+├── fr.epita.NutriVision.itadaki/   Backend Spring Boot 4.2 (Java 21, Maven, Clean Architecture 4 couches, Dockerfile)
+└── itadaki-front/                  Frontend Angular 19 (standalone, Signals, Chart.js, Nginx, Dockerfile)
 ```
 
 ## Architecture Backend (Clean Architecture — 4 couches)
@@ -45,7 +47,22 @@ Pour activer **TheMealDB MCP** en plus d'Open Food Facts, ajoutez dans `fr.epita
 * **Page Conversation (`/chat` & `/chat/:id`)** : écran d'accueil avec 4 chips, fil chronologique multi-versions (`AI_INITIAL` → `AI_REFINED` → `USER_MANUAL`), cartes nutritionnelles riches (barre macros, accordéon ingrédients pliable, lightbox photo, édition manuelle inline Atwater), cartes recettes Coach MCP et composer flottant (upload, glisser-déposer, `Ctrl+V`, bouton `📸 Caméra` sur mobile, précision `hint` optionnelle, pill `🍳 Coach Recette`).
 * **Page Dashboard & Suivi (`/dashboard`)** en 3 onglets : *Vue d'ensemble* (KPIs, 4 jauges macros, courbe 7 jours `ng2-charts` adaptée Dark/Light), *Galerie* avec recherche live, et *Profil & TDEE*.
 
-## Prérequis
+## Lancer avec Docker (recommandé)
+
+Prérequis : Docker & Docker Compose uniquement.
+
+```bash
+cp .env.example .env
+# Éditer .env pour renseigner GROQ_API_KEY (et optionnellement ITADAKI_MCP_ENABLED=true)
+docker compose up --build
+```
+
+* **Application Frontend (Nginx + proxy `/api/`)** : http://localhost:4200
+* **API Backend & Swagger UI** : http://localhost:8080/swagger-ui.html
+* **Persistance** : la base H2 et les photos uploadées sont stockées dans le volume Docker nommé `itadaki_data` (`/app/data`).
+* Arrêt propre : `docker compose down` (ajouter `-v` pour réinitialiser la base de données).
+
+## Prérequis (sans Docker)
 
 * Java 21
 * Node.js 20+ et npm
@@ -85,19 +102,21 @@ npm install
 npm start          # http://localhost:4200 (proxy /api -> http://localhost:8080)
 ```
 
-## Tests & vérifications
+## Tests & couverture
 
 Les tests n'appellent pas Groq et ne nécessitent aucune clé API :
 
 ```bash
-# Backend (27 tests : domaine + ArchUnit + persistance + stockage image + intégration MockMvc + OpenAPI)
+# Backend (34 tests : domaine + ArchUnit + persistance + stockage + intégration MockMvc + OpenAPI + rapport JaCoCo)
 cd fr.epita.NutriVision.itadaki
 ./mvnw test
+# Rapport HTML : target/site/jacoco/index.html
 
-# Frontend (build prod + 9 tests unitaires Karma/ChromeHeadless)
+# Frontend (build prod + 25 tests unitaires Karma/ChromeHeadless + couverture)
 cd itadaki-front
 npm run build
-npx ng test --watch=false --browsers=ChromeHeadless
+npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+# Rapport HTML : coverage/itadaki-front/index.html
 ```
 
 ## Contrat API REST
