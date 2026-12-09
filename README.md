@@ -23,8 +23,8 @@ Vérifiée automatiquement à chaque build par [ArchitectureTest.java](fr.epita.
 
 | Rôle | Techno / Modèle | Détail |
 |---|---|---|
-| **Vision v1 & Ré-analyse v2** | Groq — `meta-llama/llama-4-scout-17b-16e-instruct` | `visionChatClient` dédié, Structured Output (`.entity(...)`), sans tools |
-| **Coach Cuisine + Tools / MCP** | Groq — `llama-3.3-70b-versatile` | `coachChatClient` dédié avec `CalorieCalculatorTool` (`@Tool`) + MCP |
+| **Vision v1 & Ré-analyse v2** | Groq — `qwen/qwen3.8-27b` | `visionChatClient` dédié, Structured Output (`.entity(...)`), sans tools |
+| **Coach Cuisine + Tools / MCP** | Groq — `openai/gpt-oss-120b` | `coachChatClient` dédié avec `CalorieCalculatorTool` (`@Tool`) + MCP |
 | **MCP Nutrition** | Open Food Facts (`domdomegg/openfoodfacts-mcp`) | Configuré dans `src/main/resources/mcp-servers.json` (activable via `ITADAKI_MCP_ENABLED=true`) |
 | **MCP Recettes (optionnel)** | TheMealDB (`Traves-Theberge/mealdb-mcp`) | À cloner/builder localement puis déclarer dans `mcp-servers.json` |
 
