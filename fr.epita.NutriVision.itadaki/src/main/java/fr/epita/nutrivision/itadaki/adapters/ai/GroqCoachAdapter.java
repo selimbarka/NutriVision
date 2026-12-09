@@ -19,25 +19,45 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Adaptateur Coach Cuisine sur le modèle texte dédié (Llama 3.3 70B),
- * équipé de CalorieCalculatorTool (@Tool) et des serveurs MCP (Open Food Facts / TheMealDB) si actifs.
+ * Adaptateur Coach Cuisine en 2 étapes propres (sans collision Tool Calling / Structured Output) :
+ * 1. Recherche & calculs via CalorieCalculatorTool (@Tool) + outils MCP lecture seule (Open Food Facts / TheMealDB).
+ * 2. Mise en forme JSON structurée (BeanOutputConverter) + recalcul Atwater déterministe côté Java.
  */
 @Component
 public class GroqCoachAdapter implements AiCoachPort {
 
     private static final Logger log = LoggerFactory.getLogger(GroqCoachAdapter.class);
 
-    private static final String SYSTEM_PROMPT = """
+    /**
+     * Seuls les outils MCP de consultation (lecture seule) sont exposés au LLM :
+     * exclut les outils d'écriture volumineux (ex. add_or_edit_product = 12 Ko) pour rester léger et sûr.
+     */
+    private static final Set<String> ALLOWED_MCP_KEYWORDS = Set.of(
+            "search_products_standard",
+            "get_product",
+            "search_meal",
+            "lookup_meal",
+            "random_meal",
+            "filter_by"
+    );
+
+    private static final String RESEARCH_SYSTEM_PROMPT = """
             Tu es le Coach Cuisine Itadaki, un chef nutritionniste bienveillant.
-            Ton rôle est de proposer UNE recette simple, savoureuse et équilibrée en français,
-            spécialement calibrée pour couvrir les calories et macronutriments restants de la journée.
-            Utilise les outils disponibles (calculateur calorique Atwater, Open Food Facts, TheMealDB)
-            quand ils sont disponibles pour vérifier les apports nutritionnels ou t'inspirer d'une recette.
-            Respecte strictement le schéma JSON demandé en sortie.
+            À partir du budget nutritionnel restant de l'utilisateur, conçois UNE recette équilibrée en français.
+            Si des outils sont disponibles (calculateur calorique Atwater, Open Food Facts, TheMealDB),
+            utilise-les brièvement (1 à 2 appels max) pour vérifier les macros d'un produit clé ou calculer les calories,
+            puis résume la recette complète en français (titre, description, ingrédients avec quantités, étapes,
+            macros estimées en grammes, justification nutritionnelle et sources utilisées).
+            """;
+
+    private static final String FORMAT_SYSTEM_PROMPT = """
+            Tu es un assistant de mise en forme nutritionnelle.
+            Transforme la proposition de recette fournie en un objet JSON respectant strictement le schéma demandé.
+            Toutes les valeurs numériques doivent être positives ou nulles. Réponds uniquement avec le JSON demandé.
             """;
 
     private final ChatClient coachChatClient;
@@ -63,7 +83,7 @@ public class GroqCoachAdapter implements AiCoachPort {
                 ? "Préférences ou contraintes de l'utilisateur : " + userPreferences.strip()
                 : "Aucune contrainte alimentaire particulière.";
 
-        String prompt = """
+        String budgetPrompt = """
                 Voici le bilan nutritionnel d'aujourd'hui (%s) :
                 - Objectif journalier : %.0f kcal (G: %.1f g, L: %.1f g, P: %.1f g)
                 - Déjà consommé : %.0f kcal (G: %.1f g, L: %.1f g, P: %.1f g)
@@ -89,8 +109,9 @@ public class GroqCoachAdapter implements AiCoachPort {
                 prefLine
         );
 
-        List<ToolCallback> mcpCallbacks = collectMcpCallbacks();
-        RecipeSuggestionPayload payload = invokeCoach(prompt, mcpCallbacks);
+        List<ToolCallback> mcpCallbacks = collectReadOnlyMcpCallbacks();
+        String researchedDraft = runResearchStep(budgetPrompt, mcpCallbacks);
+        RecipeSuggestionPayload payload = runFormatStep(budgetPrompt, researchedDraft);
 
         if (payload == null || !StringUtils.hasText(payload.title())) {
             throw new AiAnalysisException("Le Coach Cuisine n'a pas pu générer de suggestion exploitable.");
@@ -115,47 +136,78 @@ public class GroqCoachAdapter implements AiCoachPort {
         );
     }
 
-    private RecipeSuggestionPayload invokeCoach(String prompt, List<ToolCallback> mcpCallbacks) {
+    private String runResearchStep(String budgetPrompt, List<ToolCallback> mcpCallbacks) {
         try {
             var spec = coachChatClient.prompt()
-                    .system(SYSTEM_PROMPT)
-                    .user(prompt)
+                    .system(RESEARCH_SYSTEM_PROMPT)
+                    .user(budgetPrompt)
                     .tools(calculatorTool);
             if (!mcpCallbacks.isEmpty()) {
                 spec = spec.toolCallbacks(mcpCallbacks);
             }
-            return spec.call().entity(outputConverter);
+            return spec.call().content();
         } catch (RuntimeException e) {
-            if (!mcpCallbacks.isEmpty()) {
-                log.warn("Échec de l'appel Coach avec MCP ({}), repli sur CalorieCalculatorTool seul.", e.getMessage());
-                try {
-                    return coachChatClient.prompt()
-                            .system(SYSTEM_PROMPT)
-                            .user(prompt)
-                            .tools(calculatorTool)
-                            .call()
-                            .entity(outputConverter);
-                } catch (RuntimeException fallbackEx) {
-                    throw new AiAnalysisException("Le Coach Cuisine est temporairement indisponible : " + fallbackEx.getMessage(), fallbackEx);
-                }
-            }
+            log.warn("Étape recherche/MCP indisponible ({}), génération directe structurée.", e.getMessage());
+            return null;
+        }
+    }
+
+    private RecipeSuggestionPayload runFormatStep(String budgetPrompt, String researchedDraft) {
+        String formattingInput = StringUtils.hasText(researchedDraft)
+                ? "Recette élaborée (avec données outils/MCP) :\n" + researchedDraft
+                : budgetPrompt;
+        try {
+            return coachChatClient.prompt()
+                    .system(FORMAT_SYSTEM_PROMPT)
+                    .user(formattingInput)
+                    .call()
+                    .entity(outputConverter);
+        } catch (RuntimeException e) {
             throw new AiAnalysisException("Le Coach Cuisine est temporairement indisponible : " + e.getMessage(), e);
         }
     }
 
-    private List<ToolCallback> collectMcpCallbacks() {
+    private List<ToolCallback> collectReadOnlyMcpCallbacks() {
         List<ToolCallback> callbacks = new ArrayList<>();
         mcpProviders.orderedStream().forEach(provider -> {
             try {
                 ToolCallback[] found = provider.getToolCallbacks();
                 if (found != null) {
-                    callbacks.addAll(Arrays.asList(found));
+                    for (ToolCallback cb : found) {
+                        String name = cb.getToolDefinition().name().toLowerCase();
+                        boolean allowed = ALLOWED_MCP_KEYWORDS.stream().anyMatch(name::contains);
+                        if (allowed) {
+                            callbacks.add(truncateResponses(cb, 3500));
+                        }
+                    }
                 }
             } catch (RuntimeException e) {
                 log.warn("Impossible de charger un fournisseur MCP : {}", e.getMessage());
             }
         });
+        if (!callbacks.isEmpty()) {
+            log.info("Outils MCP actifs pour le Coach Cuisine : {}",
+                    callbacks.stream().map(cb -> cb.getToolDefinition().name()).toList());
+        }
         return callbacks;
+    }
+
+    private static ToolCallback truncateResponses(ToolCallback delegate, int maxChars) {
+        return new ToolCallback() {
+            @Override
+            public org.springframework.ai.tool.definition.ToolDefinition getToolDefinition() {
+                return delegate.getToolDefinition();
+            }
+
+            @Override
+            public String call(String toolInput) {
+                String out = delegate.call(toolInput);
+                if (out == null || out.length() <= maxChars) {
+                    return out;
+                }
+                return out.substring(0, maxChars) + "\n...[tronqué]";
+            }
+        };
     }
 
     private static double safePositive(Double value) {
