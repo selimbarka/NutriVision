@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Itadaki · Architecture Interactive — NutriVision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #f6f1e7;
+      --bg-panel: #fbf7ef;
+      --bg-card: #fffdf9;
+      --bg-subtle: #f0e8da;
+      --ink: #1f1c18;
+      --ink-muted: #696055;
+      --border: #d8cebe;
+      --border-strong: #231f1b;
+      --shadow-hard: 2px 2px 0 #231f1b;
+      --shadow-soft: 0 8px 24px rgba(31, 28, 24, 0.06);
+      --grid-line: rgba(31, 28, 24, 0.055);
+
+      --mint: #c9eccf;
+      --mint-text: #165e2d;
+      --amber: #fae3b0;
+      --amber-text: #7c4a03;
+      --blue: #cde2fa;
+      --blue-text: #154b8a;
+      --violet: #e1d4fb;
+      --violet-text: #4c238f;
+      --rose: #fbd2d5;
+      --rose-text: #8c1d28;
+      --orange-dot: #f97316;
+      --green-dot: #22c55e;
+      --violet-dot: #8b5cf6;
+
+      --node-stroke: #231f1b;
+      --pill-bg: #fffdf9;
+    }
+
+    [data-theme='dark'] {
+      --bg: #121316;
+      --bg-panel: #17191d;
+      --bg-card: #1d2026;
+      --bg-subtle: #242830;
+      --ink: #f3efe6;
+      --ink-muted: #9aa3b2;
+      --border: #2e3440;
+      --border-strong: #e5dfd3;
+      --shadow-hard: 2px 2px 0 rgba(0, 0, 0, 0.65);
+      --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --grid-line: rgba(255, 255, 255, 0.045);
+
+      --mint: #1d3c2b;
+      --mint-text: #86efac;
+      --amber: #3d2f16;
+      --amber-text: #fcd34d;
+      --blue: #1b2f4a;
+      --blue-text: #93c5fd;
+      --violet: #2d204a;
+      --violet-text: #d8b4fe;
+      --rose: #421d24;
+      --rose-text: #fda4af;
+      --orange-dot: #fb923c;
+      --green-dot: #4ade80;
+      --violet-dot: #a78bfa;
+
+      --node-stroke: #e5dfd3;
+      --pill-bg: #22262e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* ================= TOP HEADER ================= */
+    .topbar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: var(--bg-panel);
+      border-bottom: 1.5px solid var(--border);
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #22c55e, #f97316);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-hard);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .brand small {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 4px;
+    }
+
+    .top-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-tab {
+      border: 1.5px solid transparent;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .top-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .top-tab.active {
+      background: var(--mint);
+      color: var(--mint-text);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-muted);
+      font-size: 12px;
+      min-width: 220px;
+      justify-content: space-between;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-trigger:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .kbd {
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .icon-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hard);
+      transform: translate(-1px, -1px);
+    }
+
+    /* ================= 3-COLUMN WORKSPACE ================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 258px minmax(0, 1fr) 340px;
+      height: calc(100vh - 54px);
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar-left {
+      background: var(--bg-panel);
+      border-right: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-head {
+      padding: 14px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .sidebar-head span.muted {
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .curriculum-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .module-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .module-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .module-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .module-chevron {
+      font-size: 10px;
+      color: var(--ink-muted);
+      transition: transform 0.18s ease;
+      width: 12px;
+      display: inline-block;
+    }
+
+    .module-group.open .module-chevron {
+      transform: rotate(90deg);
+    }
+
+    .module-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .module-count {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .module-lessons {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 16px;
+      margin-bottom: 4px;
+    }
+
+    .module-group.open .module-lessons {
+      display: flex;
+    }
+
+    .lesson-item {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      padding: 6px 9px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .lesson-item:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .lesson-item.active {
+      background: var(--mint);
+      color: var(--mint-text);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hard);
+      font-weight: 700;
+    }
+
+    .lesson-item .check {
+      margin-left: auto;
+      font-size: 11px;
+      color: #16a34a;
+    }
+
+    .sidebar-foot {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .progress-box {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #f97316);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* ================= CENTER STAGE ================= */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 14px 18px;
+      gap: 11px;
+      overflow-y: auto;
+    }
+
+    .lesson-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .lesson-title {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .lesson-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .tag-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 1.5px 1.5px 0 var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .pill.amber { background: var(--amber); color: var(--amber-text); }
+    .pill.mint { background: var(--mint); color: var(--mint-text); }
+    .pill.violet { background: var(--violet); color: var(--violet-text); }
+    .pill.blue { background: var(--blue); color: var(--blue-text); }
+    .pill.rose { background: var(--rose); color: var(--rose-text); }
+
+    /* HUD METRICS BAR */
+    .hud-bar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metrics-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      min-width: 102px;
+      transition: all 0.2s ease;
+    }
+
+    .metric-card.highlight {
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16);
+    }
+
+    .metric-card.good {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.16);
+    }
+
+    .metric-label {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-card.highlight .metric-value { color: #ea580c; }
+    [data-theme='dark'] .metric-card.highlight .metric-value { color: #fb923c; }
+    .metric-card.good .metric-value { color: #16a34a; }
+    [data-theme='dark'] .metric-card.good .metric-value { color: #4ade80; }
+
+    .playback-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-hard);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--bg-subtle);
+      transform: translate(-1px, -1px);
+    }
+
+    .ctrl-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    .ctrl-btn.paused {
+      background: var(--amber);
+      color: var(--amber-text);
+    }
+
+    /* ISOMETRIC CANVAS STAGE */
+    .canvas-card {
+      position: relative;
+      flex: 1;
+      min-height: 380px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .iso-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(30deg, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(150deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 36px 21px;
+      mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 55%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 55%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .stage-svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      user-select: none;
+    }
+
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .iso-node:hover .node-body {
+      filter: brightness(1.05);
+    }
+
+    .iso-node.dimmed {
+      opacity: 0.24;
+    }
+
+    .iso-node.selected .node-ring {
+      opacity: 1;
+    }
+
+    .node-ring {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .canvas-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 11px;
+      color: var(--ink-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      display: inline-block;
+    }
+
+    .dot.orange { background: var(--orange-dot); }
+    .dot.green { background: var(--green-dot); }
+    .dot.violet { background: var(--violet-dot); }
+
+    /* NODE INSPECTOR POPOVER */
+    .node-inspector {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      z-index: 10;
+      max-width: 310px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 3px 3px 0 var(--border-strong);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: none;
+      animation: popIn 0.16s ease-out;
+    }
+
+    .node-inspector.open {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .insp-head strong {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.5px;
+    }
+
+    .insp-close {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .insp-file {
+      font-size: 10.5px;
+      color: var(--blue-text);
+      background: var(--blue);
+      padding: 2px 6px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .insp-desc {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* BOTTOM TIMELINE STEPPER */
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px 12px;
+    }
+
+    .timeline-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .step-node-btn {
+      flex: 1;
+      min-width: 78px;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 2px;
+      position: relative;
+    }
+
+    .step-node-btn:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: calc(50% + 14px);
+      width: calc(100% - 24px);
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+
+    .step-node-btn.done:not(:last-child)::after {
+      background: #22c55e;
+    }
+
+    .step-circle {
+      position: relative;
+      z-index: 1;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .step-node-btn:hover .step-circle {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .step-node-btn.done .step-circle {
+      background: var(--mint);
+      border-color: #16a34a;
+      color: var(--mint-text);
+    }
+
+    .step-node-btn.active .step-circle {
+      background: var(--mint);
+      border-color: var(--border-strong);
+      color: var(--mint-text);
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transform: scale(1.1);
+    }
+
+    .step-short {
+      font-size: 10px;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.2;
+      max-width: 86px;
+    }
+
+    .step-node-btn.active .step-short {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* ================= RIGHT SIDEBAR ================= */
+    .sidebar-right {
+      background: var(--bg-panel);
+      border-left: 1.5px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .guide-card,
+    .learn-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .guide-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .guide-title {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .guide-body {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .callout {
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 10px 11px;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .callout.mint { background: var(--mint); color: var(--mint-text); border-color: rgba(22, 163, 74, 0.35); }
+    .callout.violet { background: var(--violet); color: var(--violet-text); border-color: rgba(139, 92, 246, 0.35); }
+    .callout.amber { background: var(--amber); color: var(--amber-text); border-color: rgba(217, 119, 6, 0.35); }
+    .callout.blue { background: var(--blue); color: var(--blue-text); border-color: rgba(37, 99, 235, 0.35); }
+
+    .callout-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .changes-block h4 {
+      margin: 0 0 6px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .changes-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+
+    .changes-list li {
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+    }
+
+    .diff-sym {
+      font-weight: 700;
+      width: 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .diff-sym.plus { color: #16a34a; }
+    .diff-sym.tilde { color: #d97706; }
+    .diff-sym.check { color: #2563eb; }
+
+    .nav-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .nav-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-hard);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.12s ease;
+    }
+
+    .nav-btn.primary {
+      flex: 1;
+      min-width: 0;
+      background: var(--mint);
+      color: var(--mint-text);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .nav-btn:not(:disabled):hover {
+      transform: translate(-1px, -1px);
+    }
+
+    .shortcuts-hint {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .learn-card h4 {
+      margin: 0;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .checklist {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11.5px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--ink-muted);
+      transition: color 0.2s ease;
+    }
+
+    .checklist li.checked {
+      color: var(--ink);
+    }
+
+    .chk-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: var(--bg-panel);
+    }
+
+    .checklist li.checked .chk-box {
+      background: #22c55e;
+      border-color: #15803d;
+      color: #fff;
+    }
+
+    /* ================= SEARCH COMMAND PALETTE (Ctrl+K) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 16, 20, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .cmd-palette {
+      width: min(560px, 92vw);
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      box-shadow: 6px 6px 0 var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .cmd-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .cmd-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cmd-item {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: 9px;
+      padding: 9px 11px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cmd-item:hover,
+    .cmd-item.selected {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .cmd-item strong {
+      display: block;
+      font-size: 12.5px;
+    }
+
+    .cmd-item small {
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    /* ================= ARCHITECTURE OVERVIEW / CHEATSHEET MODAL ================= */
+    .info-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+    }
+
+    .info-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1120px) {
+      html, body { overflow: auto; height: auto; }
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .sidebar-left {
+        border-right: none;
+        border-bottom: 1.5px solid var(--border);
+      }
+      .sidebar-right {
+        border-left: none;
+        border-top: 1.5px solid var(--border);
+      }
+      .canvas-card {
+        min-height: 400px;
+      }
+      .search-trigger {
+        min-width: auto;
+      }
+      .search-trigger span.label-txt {
+        display: none;
+      }
+      .top-tabs {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🍃</div>
+      <span>Itadaki Architecture</span>
+      <small>NutriVision · EPITA</small>
+    </div>
+
+    <nav class="top-tabs" aria-label="Modes">
+      <button type="button" class="top-tab active" data-mode="learn">◈ Explorer</button>
+      <button type="button" class="top-tab" data-mode="endpoints">⇄ Endpoints REST</button>
+      <button type="button" class="top-tab" data-mode="stack">⬡ Stack & CI</button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" class="search-trigger" id="openSearchBtn" aria-label="Rechercher">
+        <span>🔍 <span class="label-txt">Rechercher flux, classes, MCP…</span></span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Changer de thème">🌙</button>
+    </div>
+  </header>
+
+  <!-- 3-COLUMN APP SHELL -->
+  <div class="workspace">
+    <!-- LEFT CURRICULUM SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="sidebar-head">
+        <span>Architecture</span>
+        <span class="muted" id="totalLessonsCount">5 modules · 29 étapes</span>
+      </div>
+      <div class="curriculum-list" id="curriculumList"></div>
+      <div class="sidebar-foot">
+        <div class="progress-box">
+          <div class="progress-row">
+            <span>PROGRESSION</span>
+            <span id="progressText">1 / 29 étapes</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER INTERACTIVE STAGE -->
+    <main class="stage-col">
+      <div class="lesson-header">
+        <div>
+          <div class="breadcrumb" id="lessonBreadcrumb">01. Architecture / Module 1 sur 5</div>
+          <h1 class="lesson-title" id="lessonTitle">Clean Architecture en 4 couches</h1>
+          <p class="lesson-sub" id="lessonSub">Comment Itadaki isole le domaine métier pur de Spring Boot, Groq et H2.</p>
+        </div>
+        <div class="tag-pills" id="lessonPills"></div>
+      </div>
+
+      <!-- LIVE TELEMETRY HUD + PLAYBACK -->
+      <div class="hud-bar">
+        <div class="metrics-row" id="metricsRow"></div>
+        <div class="playback-controls">
+          <button type="button" class="ctrl-btn" id="replayBtn" title="Rejouer l'animation (R)">↻ Replay</button>
+          <button type="button" class="ctrl-btn" id="pauseBtn" title="Pause / Lecture (Espace)">⏸ Pause</button>
+        </div>
+      </div>
+
+      <!-- ISOMETRIC SVG DIAGRAM CANVAS -->
+      <section class="canvas-card" aria-label="Diagramme d'architecture isométrique interactif">
+        <div class="iso-grid-bg"></div>
+
+        <!-- Clickable Node Inspector -->
+        <div class="node-inspector" id="nodeInspector" role="dialog" aria-label="Détails du composant">
+          <div class="insp-head">
+            <strong id="inspTitle">Composant</strong>
+            <button type="button" class="insp-close" id="inspCloseBtn" aria-label="Fermer">×</button>
+          </div>
+          <div class="insp-file" id="inspFile">path/to/file</div>
+          <p class="insp-desc" id="inspDesc"></p>
+        </div>
+
+        <svg class="stage-svg" id="stageSvg" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <!-- High-contrast pastel isometric gradients (readable in Light & Dark modes) -->
+            <linearGradient id="g-amber-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef3c7" /><stop offset="100%" stop-color="#fcd34d" />
+            </linearGradient>
+            <linearGradient id="g-amber-side" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#d97706" />
+            </linearGradient>
+
+            <linearGradient id="g-blue-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dbeafe" /><stop offset="100%" stop-color="#93c5fd" />
+            </linearGradient>
+            <linearGradient id="g-blue-side" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#60a5fa" /><stop offset="100%" stop-color="#3b82f6" />
+            </linearGradient>
+
+            <linearGradient id="g-mint-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dcfce7" /><stop offset="100%" stop-color="#86efac" />
+            </linearGradient>
+            <linearGradient id="g-mint-side" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399" /><stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+
+            <linearGradient id="g-violet-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f3e8ff" /><stop offset="100%" stop-color="#d8b4fe" />
+            </linearGradient>
+            <linearGradient id="g-violet-side" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a78bfa" /><stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+
+            <linearGradient id="g-rose-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe4e6" /><stop offset="100%" stop-color="#fda4af" />
+            </linearGradient>
+            <linearGradient id="g-rose-side" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fb7185" /><stop offset="100%" stop-color="#e11d48" />
+            </linearGradient>
+
+            <linearGradient id="g-cream-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#efe8dc" />
+            </linearGradient>
+            <linearGradient id="g-cream-side" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dfd5c5" /><stop offset="100%" stop-color="#c5b8a4" />
+            </linearGradient>
+
+            <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f97316" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#22c55e" />
+            </marker>
+            <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8b5cf6" />
+            </marker>
+            <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9ca3af" />
+            </marker>
+          </defs>
+
+          <g id="linksLayer"></g>
+          <g id="packetsLayer"></g>
+          <g id="nodesLayer"></g>
+          <g id="badgesLayer"></g>
+        </svg>
+
+        <div class="canvas-footer">
+          <div class="legend">
+            <span class="legend-item"><i class="dot orange"></i> Requête / Flux entrant</span>
+            <span class="legend-item"><i class="dot green"></i> Réponse / Persistance</span>
+            <span class="legend-item"><i class="dot violet"></i> Appel IA / MCP / @Tool</span>
+          </div>
+          <span>💡 Cliquez sur un bloc 3D pour inspecter son fichier réel</span>
+        </div>
+      </section>
+
+      <!-- BOTTOM NUMBERED TIMELINE -->
+      <section class="timeline-card">
+        <div class="timeline-top">
+          <span>Dans ce module</span>
+          <span id="timelineCounter">Étape 1 sur 5</span>
+        </div>
+        <div class="stepper-row" id="stepperRow"></div>
+      </section>
+    </main>
+
+    <!-- RIGHT STEP GUIDE & CHECKLIST -->
+    <aside class="sidebar-right">
+      <section class="guide-card">
+        <div class="guide-meta">
+          <span id="stepCounter">ÉTAPE 1 / 5</span>
+          <span class="pill blue" id="stepBadge">ARCHITECTURE</span>
+        </div>
+        <h2 class="guide-title" id="stepTitle">Titre de l'étape</h2>
+        <p class="guide-body" id="stepBody"></p>
+
+        <div class="callout violet" id="stepCallout">
+          <span class="callout-label" id="calloutLabel">IDÉE CLÉ</span>
+          <span id="calloutText"></span>
+        </div>
+
+        <div class="changes-block">
+          <h4>Ce qui se passe</h4>
+          <ul class="changes-list" id="changesList"></ul>
+        </div>
+
+        <div class="nav-btns">
+          <button type="button" class="nav-btn" id="prevStepBtn">← Retour</button>
+          <button type="button" class="nav-btn primary" id="nextStepBtn">Suivant →</button>
+        </div>
+        <div class="shortcuts-hint">
+          <span class="kbd">←</span> <span class="kbd">→</span> étape · <span class="kbd">R</span> replay · <span class="kbd">Espace</span> pause
+        </div>
+      </section>
+
+      <section class="learn-card">
+        <h4>Points clés couverts</h4>
+        <ul class="checklist" id="checklist"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <!-- SEARCH PALETTE MODAL -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Recherche rapide">
+    <div class="cmd-palette">
+      <div class="cmd-input-row">
+        <span>🔍</span>
+        <input type="text" class="cmd-input" id="cmdInput" placeholder="Rechercher un module, une étape, un concept (MCP, Atwater, H2, Docker…)" />
+        <span class="kbd">Esc</span>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
+    </div>
+  </div>
+
+  <!-- QUICK REFERENCE MODAL (Endpoints / Stack) -->
+  <div class="modal-backdrop" id="refModal" role="dialog" aria-modal="true">
+    <div class="cmd-palette" style="width:min(680px, 94vw);">
+      <div class="cmd-input-row" style="justify-content:space-between;">
+        <strong id="refModalTitle" style="font-family:'Space Grotesk',sans-serif;font-size:15px;">Référence</strong>
+        <button type="button" class="insp-close" id="closeRefModal">×</button>
+      </div>
+      <div class="cmd-results" id="refModalBody" style="padding:14px;gap:10px;"></div>
+    </div>
+  </div>
+
+  <div class="info-toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL ITADAKI ARCHITECTURE NODES CATALOG (Clickable in SVG!)
+    // =========================================================================
+    const NODES = {
+      user: {
+        id: 'user', x: 108, y: 248, shape: 'device', palette: 'cream',
+        label: 'Angular 19', sub: 'Taiga UI v5', pill: '👤 Utilisateur',
+        file: 'itadaki-front/src/app/features/chat/chat.component.ts',
+        desc: 'SPA Angular 19 + Design System officiel Taiga UI v5. Upload drag & drop, Ctrl+V, caméra arrière mobile (capture="environment") et Dashboard Chart.js.'
+      },
+      api: {
+        id: 'api', x: 315, y: 112, shape: 'hex', palette: 'amber',
+        label: 'REST API', sub: 'Controllers', pill: '/api/*',
+        file: 'application/controller/{Meal,Coach,Dashboard,Profile}Controller.java',
+        desc: 'Couche Application REST + OpenAPI 3 / Swagger UI. Valide les requêtes, mappe les DTOs et expose les endpoints sans aucune logique métier.'
+      },
+      service: {
+        id: 'service', x: 480, y: 238, shape: 'cube', palette: 'blue',
+        label: 'Use Cases', sub: 'App Service', pill: 'Spring Boot',
+        file: 'application/service/{Meal,Coach,Dashboard,Profile}ApplicationService.java',
+        desc: 'Orchestre les cas d’usage entrants (port/in) : stockage image, appel Vision hors transaction DB, recalcul Atwater et persistance versionnée.'
+      },
+      domain: {
+        id: 'domain', x: 480, y: 418, shape: 'hex', palette: 'mint',
+        label: 'CalorieCalc', sub: 'Domain Pur', pill: '4G + 4P + 9L',
+        file: 'domain/service/CalorieCalculator.java + domain/model/*.java',
+        desc: 'Cœur métier pur Java 21 (vérifié par ArchUnit : 0 dépendance Spring/JPA). Formule d’Atwater exacte, somme ingrédients, BMR/TDEE Mifflin-St Jeor.'
+      },
+      storage: {
+        id: 'storage', x: 235, y: 398, shape: 'cylinder', palette: 'amber',
+        label: 'Disque JPEG', sub: '≤ 1024px', pill: './data/uploads',
+        file: 'adapters/storage/LocalFileStorageAdapter.java',
+        desc: 'Implémente ImageStoragePort : valide le MIME, redimensionne (max 1024px) et compresse en JPEG dans ./data/uploads/{uuid}.jpg.'
+      },
+      groqVision: {
+        id: 'groqVision', x: 785, y: 105, shape: 'hex', palette: 'rose',
+        label: 'Groq Vision', sub: 'Llama 4', pill: 'Structured JSON',
+        file: 'adapters/ai/GroqVisionAdapter.java',
+        desc: 'Implémente AiVisionPort via Spring AI ChatClient. Appelle meta-llama/llama-4-scout-17b-16e-instruct avec Structured Output (.entity(VisionPayload.class)).'
+      },
+      groqCoach: {
+        id: 'groqCoach', x: 785, y: 120, shape: 'hex', palette: 'violet',
+        label: 'Groq Coach', sub: 'Llama 3.3', pill: 'Tools + MCP',
+        file: 'adapters/ai/GroqCoachAdapter.java',
+        desc: 'Implémente AiCoachPort sur llama-3.3-70b-versatile. Combine contexte macros restantes + MCP Open Food Facts + @Tool CalorieCalculatorTool.'
+      },
+      mcp: {
+        id: 'mcp', x: 845, y: 325, shape: 'cube', palette: 'mint',
+        label: 'OpenFood', sub: 'MCP stdio', pill: 'Read-only',
+        file: 'infra/config/AiConfig.java (spring-ai-starter-mcp-client)',
+        desc: 'Serveur MCP externe (domdomegg/openfoodfacts-mcp) branché en stdio avec filtrage strict en lecture seule pour vérifier macros et Nutri-Score.'
+      },
+      h2: {
+        id: 'h2', x: 730, y: 405, shape: 'cylinder', palette: 'violet',
+        label: 'Base H2', sub: 'JPA / SQL', pill: './data/itadaki',
+        file: 'adapters/persistence/JpaMealRepositoryAdapter.java + infra/persistence/*',
+        desc: 'Persistance relationnelle H2 fichier : tables meals, meal_analyses (versionnées v1→v2→v3), meal_analysis_ingredients et user_profiles.'
+      },
+      ci: {
+        id: 'ci', x: 805, y: 238, shape: 'cube', palette: 'mint',
+        label: 'GitHub CI', sub: 'Cov ≥ 80%', pill: 'Docker Ready',
+        file: '.github/workflows/ci.yml + docker-compose.yml',
+        desc: 'Workflow CI bloquant : Backend JDK 21 (34 tests · JaCoCo 94,15 %) + Frontend Node 22 (32 tests · Istanbul 86,21 % + build prod) + conteneurs Docker.'
+      }
+    };
+
+    // =========================================================================
+    // 2. CURRICULUM MODULES & STEPS (100% REAL ITADAKI CODEBASE)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: 'clean-arch',
+        number: '01',
+        title: 'Clean Architecture',
+        color: '#22c55e',
+        duration: '5 min',
+        level: 'Fondations',
+        subtitle: 'Architecture hexagonale en 4 couches vérifiée par ArchUnit.',
+        objectives: [
+          'Isoler le domaine pur (0 import Spring/JPA)',
+          'Inverser les dépendances via port/in & port/out',
+          'Séparer les adaptateurs IA, JPA et Stockage',
+          'Garantir les règles d’architecture en CI avec ArchUnit'
+        ],
+        steps: [
+          {
+            short: 'Domaine pur',
+            title: 'Le cœur métier sans aucun framework',
+            badge: { text: 'DOMAIN', tone: 'mint' },
+            body: 'Tout part du package domain/ : records Java 21 immuables (Meal, MealAnalysis, Ingredient, Macros, UserProfile) et service pur CalorieCalculator. Aucune annotation @Entity ni @Service ici.',
+            callout: { tone: 'mint', label: 'IDÉE CLÉ', text: 'Si demain on remplace H2 par PostgreSQL ou Groq par Gemini, zéro ligne du domaine ne change.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Records immuables avec invariants validés au constructeur' },
+              { sym: '✓', cls: 'check', text: 'CalorieCalculator teste Atwater & Mifflin-St Jeor en 16 ms' }
+            ],
+            nodes: ['domain'],
+            focus: ['domain'],
+            links: [],
+            metrics: [
+              { label: 'Imports Spring', value: '0', state: 'good' },
+              { label: 'Records métier', value: '10', state: '' },
+              { label: 'Tests Domain', value: '6 / 6', state: 'good' },
+              { label: 'Couche', value: '1 / 4', state: '' }
+            ],
+            checklistUpTo: 1
+          },
+          {
+            short: 'Ports In/Out',
+            title: 'Contrats hexagonaux (port/in & port/out)',
+            badge: { text: 'HEXAGONAL', tone: 'blue' },
+            body: 'Le domaine déclare ses ports entrants (AnalyzeMealUseCase, RefineMealAnalysisUseCase, SuggestRecipeUseCase…) et sortants (AiVisionPort, AiCoachPort, MealRepositoryPort, ImageStoragePort).',
+            callout: { tone: 'violet', label: 'INVERSION DE DÉPENDANCE', text: 'Les couches externes dépendent toujours des interfaces du domaine, jamais l’inverse.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: '7 Use Cases (port/in) & 5 Ports sortants (port/out)' },
+              { sym: '~', cls: 'tilde', text: 'Couplage faible : chaque port se mocke en 1 ligne en test' }
+            ],
+            nodes: ['service', 'domain'],
+            focus: ['service', 'domain'],
+            links: [
+              { from: 'service', to: 'domain', color: 'green', label: 'port/in → CalorieCalculator' }
+            ],
+            metrics: [
+              { label: 'Ports In', value: '7 interfaces', state: '' },
+              { label: 'Ports Out', value: '5 interfaces', state: 'good' },
+              { label: 'Couplage', value: 'Inversé', state: 'good' },
+              { label: 'Couche', value: '2 / 4', state: '' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'Application',
+            title: 'Controllers REST & Application Services',
+            badge: { text: 'APPLICATION', tone: 'amber' },
+            body: 'MealController, DashboardController, ProfileController et CoachController reçoivent le HTTP/JSON, valident les DTOs et délèguent aux services d’application qui orchestrent les ports.',
+            callout: { tone: 'amber', label: 'BON À SAVOIR', text: 'Contrat OpenAPI 3 généré automatiquement sur /swagger-ui.html et /v3/api-docs.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'GlobalExceptionHandler renvoie des erreurs RFC 7807 propres' },
+              { sym: '~', cls: 'tilde', text: 'Angular communique uniquement via ItadakiApiService' }
+            ],
+            nodes: ['user', 'api', 'service', 'domain'],
+            focus: ['user', 'api', 'service'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'HTTP / JSON' },
+              { from: 'api', to: 'service', color: 'orange', label: 'UseCase call' },
+              { from: 'service', to: 'domain', color: 'green', label: 'Atwater / TDEE' }
+            ],
+            metrics: [
+              { label: 'Controllers', value: '4 REST', state: '' },
+              { label: 'OpenAPI 3', value: 'Swagger UI', state: 'good' },
+              { label: 'Frontend', value: 'Angular 19', state: '' },
+              { label: 'Couche', value: '3 / 4', state: '' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'Adapters',
+            title: 'Adaptateurs IA, Stockage JPEG & Persistance JPA',
+            badge: { text: 'ADAPTERS', tone: 'violet' },
+            body: 'Chaque port sortant est implémenté dans adapters/ : GroqVisionAdapter (Llama 4), GroqCoachAdapter (Llama 3.3 + MCP), LocalFileStorageAdapter (JPEG 1024px) et JpaMealRepositoryAdapter (H2).',
+            callout: { tone: 'blue', label: 'ISOLATION', text: 'Les @Entity JPA vivent dans infra/persistence et sont converties par MealPersistenceMapper.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'GroqVisionAdapter → AiVisionPort' },
+              { sym: '+', cls: 'plus', text: 'LocalFileStorageAdapter → ImageStoragePort' },
+              { sym: '+', cls: 'plus', text: 'JpaMealRepositoryAdapter → MealRepositoryPort' }
+            ],
+            nodes: ['user', 'api', 'service', 'domain', 'storage', 'groqVision', 'h2'],
+            focus: ['storage', 'groqVision', 'h2', 'service'],
+            links: [
+              { from: 'service', to: 'storage', color: 'orange', label: 'ImageStoragePort' },
+              { from: 'service', to: 'groqVision', color: 'violet', label: 'AiVisionPort' },
+              { from: 'service', to: 'h2', color: 'green', label: 'MealRepositoryPort' }
+            ],
+            metrics: [
+              { label: 'Adapters', value: '5 classes', state: 'good' },
+              { label: 'Stockage', value: 'JPEG 1024px', state: '' },
+              { label: 'Base', value: 'H2 Fichier', state: '' },
+              { label: 'Couche', value: '4 / 4', state: 'good' }
+            ],
+            checklistUpTo: 3
+          },
+          {
+            short: 'ArchUnit',
+            title: 'Garde-fou automatique en CI (ArchUnit)',
+            badge: { text: 'GARANTIE', tone: 'mint' },
+            body: 'Une suite CleanArchitectureTest (ArchUnit JUnit 5) tourne à chaque ./mvnw verify et échoue immédiatement si une classe de domain/ importe Spring, JPA ou un adapter.',
+            callout: { tone: 'mint', label: 'RÉSULTAT', text: 'L’architecture reste propre même à plusieurs développeurs sur la durée du projet.' },
+            changes: [
+              { sym: '✓', cls: 'check', text: 'Règle ArchUnit validée sur chaque PR GitHub' },
+              { sym: '✓', cls: 'check', text: 'Couverture Backend globale : 94,15 % de lignes' }
+            ],
+            nodes: ['user', 'api', 'service', 'domain', 'storage', 'groqVision', 'h2', 'ci'],
+            focus: ['domain', 'ci'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'REST' },
+              { from: 'api', to: 'service', color: 'orange', label: 'port/in' },
+              { from: 'service', to: 'domain', color: 'green', label: 'domain' },
+              { from: 'service', to: 'h2', color: 'green', label: 'H2' },
+              { from: 'service', to: 'ci', color: 'violet', label: 'ArchUnit OK' }
+            ],
+            metrics: [
+              { label: 'ArchUnit', value: 'PASS', state: 'good' },
+              { label: 'Violations', value: '0', state: 'good' },
+              { label: 'JaCoCo', value: '94,15 %', state: 'good' },
+              { label: 'Statut', value: 'Verrouillé', state: 'good' }
+            ],
+            checklistUpTo: 4
+          }
+        ]
+      },
+      {
+        id: 'scan-photo',
+        number: '02',
+        title: 'Scan Photo & Vision IA',
+        color: '#f97316',
+        duration: '8 min',
+        level: 'Flux principal',
+        subtitle: 'Du déclenchement photo (ou caméra mobile) jusqu’à la fiche nutritionnelle exacte v1.',
+        objectives: [
+          'Comprendre l’upload multipart + précision (hint)',
+          'Pourquoi l’image est compressée en JPEG ≤ 1024px avant l’IA',
+          'Comment Structured Output + Atwater évitent les erreurs de calcul',
+          'Comment la version v1 AI_INITIAL est persistée et servie'
+        ],
+        steps: [
+          {
+            short: 'Capture',
+            title: 'Prise de photo mobile ou upload desktop',
+            badge: { text: 'FRONTEND', tone: 'blue' },
+            body: 'Dans ChatComponent (Angular 19 + Taiga UI v5), l’utilisateur sélectionne une image, glisse-dépose, colle (Ctrl+V) ou ouvre directement la caméra arrière sur mobile (capture="environment") avec une précision optionnelle.',
+            callout: { tone: 'blue', label: 'UX MOBILE', text: 'Le bouton caméra s’affiche uniquement sur mobile (≤ 768px) pour une capture directe de l’assiette.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Aperçu immédiat dans l’onglet photo animé du composer' },
+              { sym: '+', cls: 'plus', text: 'Validation client : format image et taille ≤ 5 Mo' }
+            ],
+            nodes: ['user', 'api'],
+            focus: ['user'],
+            links: [],
+            metrics: [
+              { label: 'Compression', value: '—', state: '' },
+              { label: 'Groq Vision', value: '—', state: '' },
+              { label: 'Atwater', value: '—', state: '' },
+              { label: 'H2 DB', value: '—', state: '' },
+              { label: 'Total', value: '0 ms', state: '' }
+            ],
+            checklistUpTo: 0
+          },
+          {
+            short: 'POST /meals',
+            title: 'Envoi multipart/form-data vers MealController',
+            badge: { text: 'REQUÊTE HTTP', tone: 'amber' },
+            body: 'ItadakiApiService envoie un FormData (file + hint optionnel) sur POST /api/meals. MealController contrôle la présence du fichier et transmet les octets bruts à AnalyzeMealUseCase.',
+            callout: { tone: 'amber', label: 'PROXY ANGULAR / NGINX', text: 'En dev (proxy.conf.json) comme en prod Docker (nginx.conf), /api/* est routé proprement vers Spring Boot :8080.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'POST /api/meals (multipart/form-data)' },
+              { sym: '~', cls: 'tilde', text: 'Précision texte limitée à 2000 caractères max' }
+            ],
+            nodes: ['user', 'api', 'service'],
+            focus: ['user', 'api'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'POST /api/meals' },
+              { from: 'api', to: 'service', color: 'orange', label: 'analyzeNewMeal()' }
+            ],
+            metrics: [
+              { label: 'Compression', value: '—', state: '' },
+              { label: 'Groq Vision', value: '—', state: '' },
+              { label: 'Atwater', value: '—', state: '' },
+              { label: 'H2 DB', value: '—', state: '' },
+              { label: 'Total', value: '18 ms', state: 'highlight' }
+            ],
+            checklistUpTo: 1
+          },
+          {
+            short: 'JPEG 1024px',
+            title: 'Validation MIME & compression disque JPEG',
+            badge: { text: 'STORAGE', tone: 'amber' },
+            body: 'LocalFileStorageAdapter vérifie la signature image (ImageIO), redimensionne à 1024 px max et sauvegarde un JPEG optimisé dans ./data/uploads/{uuid}.jpg.',
+            callout: { tone: 'mint', label: 'POURQUOI COMPRESSER AVANT GROQ ?', text: 'On divise le poids de l’image par 5 à 10 : appel Groq beaucoup plus rapide, moins de tokens Vision, et rollback disque automatique en cas d’erreur.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Image réduite de ~3,5 Mo à ~180 Ko (≤ 1024px)' },
+              { sym: '✓', cls: 'check', text: 'Nettoyage automatique (imageStorage.delete) si Groq échoue' }
+            ],
+            nodes: ['user', 'api', 'service', 'storage'],
+            focus: ['service', 'storage'],
+            links: [
+              { from: 'service', to: 'storage', color: 'orange', label: 'store() ≤ 1024px' },
+              { from: 'storage', to: 'service', color: 'green', label: 'uuid.jpg (~180 Ko)' }
+            ],
+            metrics: [
+              { label: 'Compression', value: '45 ms', state: 'good' },
+              { label: 'Groq Vision', value: '—', state: '' },
+              { label: 'Atwater', value: '—', state: '' },
+              { label: 'H2 DB', value: '—', state: '' },
+              { label: 'Total', value: '63 ms', state: 'highlight' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'Llama 4 Scout',
+            title: 'Analyse multimodale Groq Vision (hors transaction DB)',
+            badge: { text: 'VISION IA', tone: 'rose' },
+            body: 'MealApplicationService appelle AiVisionPort hors transaction SQL pour ne jamais bloquer le pool Hikari. GroqVisionAdapter interroge meta-llama/llama-4-scout-17b-16e-instruct avec un prompt strict de comptage visuel.',
+            callout: { tone: 'violet', label: 'STRUCTURED OUTPUT', text: 'Spring AI utilise .entity(VisionPayload.class) pour obtenir directement un JSON typé : nom du plat, liste d’ingrédients pesés, macros et conseil santé.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Envoi image compressée + hint utilisateur à Groq Cloud' },
+              { sym: '~', cls: 'tilde', text: 'Prompt anti-surcomptage : 1 élément visible = 1 quantité réelle' }
+            ],
+            nodes: ['user', 'api', 'service', 'storage', 'groqVision'],
+            focus: ['service', 'groqVision'],
+            links: [
+              { from: 'service', to: 'groqVision', color: 'violet', label: 'Image + Prompt Vision' },
+              { from: 'groqVision', to: 'service', color: 'violet', label: 'VisionPayload JSON' }
+            ],
+            metrics: [
+              { label: 'Compression', value: '45 ms', state: '' },
+              { label: 'Groq Vision', value: '1 180 ms', state: 'highlight' },
+              { label: 'Atwater', value: '—', state: '' },
+              { label: 'H2 DB', value: '—', state: '' },
+              { label: 'Total', value: '1 243 ms', state: 'highlight' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'Atwater',
+            title: 'Recalcul calorique exact côté serveur (4G + 4P + 9L)',
+            badge: { text: 'ATWATER', tone: 'mint' },
+            body: 'On ne fait jamais confiance au calcul arithmétique d’un LLM ! CalorieCalculator normalise chaque ingrédient, additionne les macros et recalcule les calories exactes selon la formule d’Atwater (4×Glucides + 4×Protéines + 9×Lipides).',
+            callout: { tone: 'mint', label: 'FIABILITÉ MÉTIER', text: 'Garantie mathématique : la somme des ingrédients correspond toujours exactement au total du plat.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'normalizeIngredient() & sumIngredients()' },
+              { sym: '✓', cls: 'check', text: 'caloriesFrom(macros) = 4G + 4P + 9L arrondi au dixième' }
+            ],
+            nodes: ['user', 'api', 'service', 'groqVision', 'domain'],
+            focus: ['service', 'domain'],
+            links: [
+              { from: 'service', to: 'domain', color: 'green', label: 'caloriesFrom(macros)' }
+            ],
+            metrics: [
+              { label: 'Compression', value: '45 ms', state: '' },
+              { label: 'Groq Vision', value: '1 180 ms', state: '' },
+              { label: 'Atwater', value: '< 1 ms', state: 'good' },
+              { label: 'H2 DB', value: '—', state: '' },
+              { label: 'Total', value: '1 244 ms', state: '' }
+            ],
+            checklistUpTo: 3
+          },
+          {
+            short: 'Persistance H2',
+            title: 'Sauvegarde Meal + MealAnalysis v1 (AI_INITIAL)',
+            badge: { text: 'PERSISTANCE', tone: 'violet' },
+            body: 'JpaMealRepositoryAdapter enregistre le Meal (chemin image + date) et sa première analyse versionnée (version = 1, source = AI_INITIAL) avec ses ingrédients dans la base H2.',
+            callout: { tone: 'violet', label: 'HISTORIQUE VERSIONNÉ', text: 'Un repas possède une liste d’analyses (1..*). On ne détruit jamais une version : chaque raffinement ajoute v2, v3…' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'INSERT meals + meal_analyses (v1, AI_INITIAL)' },
+              { sym: '+', cls: 'plus', text: 'INSERT meal_analysis_ingredients (@ElementCollection)' }
+            ],
+            nodes: ['user', 'api', 'service', 'domain', 'storage', 'groqVision', 'h2'],
+            focus: ['service', 'h2'],
+            links: [
+              { from: 'service', to: 'h2', color: 'green', label: 'saveMealWithAnalysis(v1)' },
+              { from: 'h2', to: 'service', color: 'green', label: 'Meal #id persisté' }
+            ],
+            metrics: [
+              { label: 'Compression', value: '45 ms', state: '' },
+              { label: 'Groq Vision', value: '1 180 ms', state: '' },
+              { label: 'Atwater', value: '< 1 ms', state: '' },
+              { label: 'H2 DB', value: '14 ms', state: 'good' },
+              { label: 'Total', value: '1 258 ms', state: 'good' }
+            ],
+            checklistUpTo: 4
+          },
+          {
+            short: 'Réponse 201',
+            title: 'Affichage conversationnel & mise à jour du budget',
+            badge: { text: 'RÉPONSE 201', tone: 'mint' },
+            body: 'MealController renvoie HTTP 201 Created avec MealDetailDto. Angular affiche la carte nutritionnelle (anneaux Taiga UI + ingrédients + conseil santé), met à jour la jauge calorique du jour et bascule sur /chat/{id}.',
+            callout: { tone: 'mint', label: 'IMAGE SERVIE PAR L’API', text: 'L’URL /api/meals/{id}/image sert le JPEG local avec en-têtes propres sans exposer le système de fichiers.' },
+            changes: [
+              { sym: '✓', cls: 'check', text: '201 Created + MealDetailDto (v1)' },
+              { sym: '✓', cls: 'check', text: 'Sidebar & Dashboard synchronisés via WorkspaceStateService' }
+            ],
+            nodes: ['user', 'api', 'service', 'storage', 'groqVision', 'domain', 'h2'],
+            focus: ['user', 'api'],
+            links: [
+              { from: 'service', to: 'api', color: 'green', label: 'MealDetailDto' },
+              { from: 'api', to: 'user', color: 'green', label: '201 Created' }
+            ],
+            metrics: [
+              { label: 'Compression', value: '45 ms', state: '' },
+              { label: 'Groq Vision', value: '1 180 ms', state: '' },
+              { label: 'Atwater', value: '< 1 ms', state: '' },
+              { label: 'H2 DB', value: '14 ms', state: '' },
+              { label: 'Total', value: '1 268 ms', state: 'good' }
+            ],
+            checklistUpTo: 4
+          },
+          {
+            short: 'Récapitulatif',
+            title: 'Vue complète du pipeline Vision v1',
+            badge: { text: 'RÉCAP', tone: 'blue' },
+            body: 'En ~1,2 seconde, une photo brute est validée, compressée, analysée par Llama 4 Scout, vérifiée mathématiquement par Atwater et sauvegardée en version v1 dans H2.',
+            callout: { tone: 'blue', label: 'ET EN CAS D’ERREUR IA ?', text: 'Si Groq échoue (timeout/quota), le catch supprime le fichier JPEG orphelin et renvoie un 502 lisible dans le chat.' },
+            changes: [
+              { sym: '✓', cls: 'check', text: 'Pipeline sans fuite de fichiers ni blocage DB' },
+              { sym: '✓', cls: 'check', text: 'Prêt pour une ré-analyse IA (v2) ou correction manuelle' }
+            ],
+            nodes: ['user', 'api', 'service', 'storage', 'groqVision', 'domain', 'h2'],
+            focus: ['user', 'api', 'service', 'storage', 'groqVision', 'domain', 'h2'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'POST /api/meals' },
+              { from: 'api', to: 'service', color: 'orange', label: 'UseCase' },
+              { from: 'service', to: 'storage', color: 'orange', label: 'JPEG 1024px' },
+              { from: 'service', to: 'groqVision', color: 'violet', label: 'Llama 4 Scout' },
+              { from: 'service', to: 'domain', color: 'green', label: 'Atwater' },
+              { from: 'service', to: 'h2', color: 'green', label: 'H2 v1' }
+            ],
+            metrics: [
+              { label: 'Compression', value: '45 ms', state: 'good' },
+              { label: 'Groq Vision', value: '1 180 ms', state: '' },
+              { label: 'Atwater', value: '< 1 ms', state: 'good' },
+              { label: 'H2 DB', value: '14 ms', state: 'good' },
+              { label: 'Total', value: '~1,2 s', state: 'good' }
+            ],
+            checklistUpTo: 4
+          }
+        ]
+      },
+      {
+        id: 'refinement',
+        number: '03',
+        title: 'Corrections v2 & Manuel',
+        color: '#8b5cf6',
+        duration: '5 min',
+        level: 'Versionning',
+        subtitle: 'Affiner une analyse par chat IA (v2) ou éditer manuellement (v3) sans perdre l’historique.',
+        objectives: [
+          'Comprendre le contexte renvoyé à Groq en ré-analyse v2',
+          'Distinguer AI_INITIAL, AI_REFINED et USER_MANUAL',
+          'Vérifier la prévisualisation Atwater en direct côté Angular'
+        ],
+        steps: [
+          {
+            short: 'Feedback Chat',
+            title: 'L’utilisateur corrige dans la conversation',
+            badge: { text: 'CONVERSATION', tone: 'blue' },
+            body: 'Sur /chat/{id}, l’utilisateur tape directement ce qui ne va pas : « Ce sont 2 burgers maison, pas 3 pains, et sans sauce ». Angular poste ce feedback sur POST /api/meals/{id}/reanalyze.',
+            callout: { tone: 'blue', label: 'UX CONVERSATIONNELLE', text: 'Chaque version s’empile chronologiquement dans le fil comme une discussion ChatGPT / DeepSeek.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'POST /api/meals/{id}/reanalyze { feedback }' },
+              { sym: '~', cls: 'tilde', text: 'Version précédente conservée comme contexte' }
+            ],
+            nodes: ['user', 'api', 'service'],
+            focus: ['user', 'api'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'POST /reanalyze' },
+              { from: 'api', to: 'service', color: 'orange', label: 'refineMeal(id, feedback)' }
+            ],
+            metrics: [
+              { label: 'Version actuelle', value: 'v1', state: '' },
+              { label: 'Mode', value: 'AI_REFINED', state: 'highlight' },
+              { label: 'Historique', value: 'Conservé', state: 'good' }
+            ],
+            checklistUpTo: 0
+          },
+          {
+            short: 'Contexte v1',
+            title: 'Rechargement de la photo et de l’analyse v1',
+            badge: { text: 'CONTEXTE', tone: 'amber' },
+            body: 'MealApplicationService relit le Meal en base H2 (pour récupérer la dernière analyse v1) et recharge le JPEG déjà compressé sur disque local — zéro nouvel upload réseau.',
+            callout: { tone: 'amber', label: 'ÉCONOMIE BANDE PASSANTE', text: 'L’image reste sur le serveur : seul le texte de feedback (quelques octets) transite depuis le navigateur.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'mealRepository.findById(id) → analyse v1' },
+              { sym: '+', cls: 'plus', text: 'imageStorage.load(meal.imagePath) → JPEG local' }
+            ],
+            nodes: ['service', 'h2', 'storage'],
+            focus: ['service', 'h2', 'storage'],
+            links: [
+              { from: 'h2', to: 'service', color: 'green', label: 'MealAnalysis v1' },
+              { from: 'storage', to: 'service', color: 'green', label: 'StoredImage' }
+            ],
+            metrics: [
+              { label: 'Upload client', value: '0 Ko', state: 'good' },
+              { label: 'Lecture H2', value: '4 ms', state: 'good' },
+              { label: 'Lecture JPEG', value: '2 ms', state: 'good' }
+            ],
+            checklistUpTo: 1
+          },
+          {
+            short: 'Ré-analyse IA',
+            title: 'Groq Vision réévalue (Photo + v1 + Feedback)',
+            badge: { text: 'AI_REFINED', tone: 'rose' },
+            body: 'GroqVisionAdapter renvoie à Llama 4 Scout la photo originale, le récapitulatif de v1 et la correction de l’utilisateur. Le modèle ajuste précisément les ingrédients et quantités demandés.',
+            callout: { tone: 'violet', label: 'MÉMOIRE VISUELLE', text: 'Renvoyer l’image + v1 évite au LLM d’oublier les autres ingrédients déjà correctement détectés.' },
+            changes: [
+              { sym: '~', cls: 'tilde', text: 'Recalibrage ciblé des ingrédients mentionnés' },
+              { sym: '✓', cls: 'check', text: 'Recalcul Atwater immédiat via CalorieCalculator' }
+            ],
+            nodes: ['service', 'groqVision', 'domain'],
+            focus: ['service', 'groqVision', 'domain'],
+            links: [
+              { from: 'service', to: 'groqVision', color: 'violet', label: 'Photo + v1 + feedback' },
+              { from: 'groqVision', to: 'service', color: 'violet', label: 'VisionPayload v2' },
+              { from: 'service', to: 'domain', color: 'green', label: 'Atwater exact' }
+            ],
+            metrics: [
+              { label: 'Version', value: 'v1 → v2', state: 'good' },
+              { label: 'Source', value: 'AI_REFINED', state: 'highlight' },
+              { label: 'Atwater', value: 'Recalculé', state: 'good' }
+            ],
+            checklistUpTo: 1
+          },
+          {
+            short: 'Édition manuelle',
+            title: 'Alternative : Correction manuelle (USER_MANUAL)',
+            badge: { text: 'USER_MANUAL', tone: 'mint' },
+            body: 'Si l’utilisateur a pesé son plat sur balance, il ouvre l’éditeur inline (TuiInput) et saisit directement le nom du plat et ses glucides/lipides/protéines. Angular prévisualise les kcal Atwater en direct avant envoi sur POST /api/meals/{id}/manual-correction.',
+            callout: { tone: 'mint', label: 'ZERO LATENCE IA', text: 'Aucun appel LLM n’est effectué : CalorieCalculator calcule l’Atwater en < 1 ms et crée la nouvelle version USER_MANUAL.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'POST /api/meals/{id}/manual-correction' },
+              { sym: '✓', cls: 'check', text: 'Badge vert « Manuelle » dans le fil et la Galerie' }
+            ],
+            nodes: ['user', 'api', 'service', 'domain', 'h2'],
+            focus: ['user', 'domain', 'h2'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'POST /manual-correction' },
+              { from: 'api', to: 'service', color: 'orange', label: 'correctManually()' },
+              { from: 'service', to: 'domain', color: 'green', label: '4G + 4P + 9L' },
+              { from: 'service', to: 'h2', color: 'green', label: 'INSERT v3 USER_MANUAL' }
+            ],
+            metrics: [
+              { label: 'Appel LLM', value: 'Aucun', state: 'good' },
+              { label: 'Source', value: 'USER_MANUAL', state: 'good' },
+              { label: 'Latence', value: '12 ms', state: 'good' }
+            ],
+            checklistUpTo: 3
+          },
+          {
+            short: 'Traçabilité',
+            title: 'Timeline complète v1 → v2 → v3 & Dashboard à jour',
+            badge: { text: 'HISTORIQUE', tone: 'violet' },
+            body: 'Meal.latestAnalysis() sélectionne toujours la version la plus récente pour les jauges journalières et la courbe 7 jours, tout en gardant l’historique complet consultable dans la conversation.',
+            callout: { tone: 'violet', label: 'AUDITABILITÉ', text: 'Chaque version porte son badge (IA initiale / IA affinée / Manuelle), son horodatage et le feedback associé.' },
+            changes: [
+              { sym: '✓', cls: 'check', text: 'v1 (AI_INITIAL) → v2 (AI_REFINED) → v3 (USER_MANUAL)' },
+              { sym: '✓', cls: 'check', text: 'Dashboard & TDEE automatiquement recalculés sur la dernière version' }
+            ],
+            nodes: ['user', 'api', 'service', 'h2'],
+            focus: ['user', 'h2'],
+            links: [
+              { from: 'h2', to: 'service', color: 'green', label: 'analyses [v3, v2, v1]' },
+              { from: 'service', to: 'api', color: 'green', label: 'currentAnalysis = v3' },
+              { from: 'api', to: 'user', color: 'green', label: 'Fil + Dashboard OK' }
+            ],
+            metrics: [
+              { label: 'Versions', value: '3 gardées', state: 'good' },
+              { label: 'Active', value: 'v3 (latest)', state: 'good' },
+              { label: 'Perte données', value: '0', state: 'good' }
+            ],
+            checklistUpTo: 3
+          }
+        ]
+      },
+      {
+        id: 'coach-mcp',
+        number: '04',
+        title: 'Coach MCP & @Tool',
+        color: '#3b82f6',
+        duration: '6 min',
+        level: 'IA Agentique',
+        subtitle: 'Recette personnalisée selon vos macros restantes avec Llama 3.3 70B, Open Food Facts MCP et @Tool.',
+        objectives: [
+          'Pourquoi on sépare le modèle Vision du modèle Texte + Tools',
+          'Comment le budget nutritionnel restant est injecté dans le prompt',
+          'Comment Spring AI orchestre MCP Open Food Facts (read-only) + @Tool Atwater'
+        ],
+        steps: [
+          {
+            short: 'Mode Coach',
+            title: 'L’utilisateur sollicite le Coach MCP',
+            badge: { text: 'COACH MCP', tone: 'violet' },
+            body: 'Dans le composer du Chat, l’utilisateur bascule en mode « Coach MCP » et demande par exemple : « Une idée de dîner rapide en 15 min, riche en protéines ».',
+            callout: { tone: 'violet', label: 'SÉPARATION DES MODÈLES', text: 'On utilise Llama 4 Scout uniquement pour la Vision, et Llama 3.3 70B Versatile pour le raisonnement + Tool Calling / MCP : plus fiable et zéro conflit.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'POST /api/coach/suggest { preferences }' }
+            ],
+            nodes: ['user', 'api', 'service'],
+            focus: ['user', 'api'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'POST /api/coach/suggest' },
+              { from: 'api', to: 'service', color: 'orange', label: 'suggestRecipe()' }
+            ],
+            metrics: [
+              { label: 'Modèle', value: 'Llama 3.3 70B', state: '' },
+              { label: 'MCP', value: 'OpenFoodFacts', state: '' },
+              { label: 'Tool local', value: '@Tool Atwater', state: '' }
+            ],
+            checklistUpTo: 1
+          },
+          {
+            short: 'Macros restantes',
+            title: 'Calcul du budget restant du jour (TDEE − Consommé)',
+            badge: { text: 'MIFLIN-ST JEOR', tone: 'mint' },
+            body: 'CoachApplicationService appelle DashboardApplicationService.getDashboard(1) : le domaine calcule la cible TDEE du profil (Mifflin-St Jeor) et soustrait les repas déjà mangés aujourd’hui.',
+            callout: { tone: 'mint', label: 'CONTEXTE PERSONNALISÉ', text: 'Exemple injecté au Coach : « Il reste 640 kcal, 48g protéines, 62g glucides et 22g lipides pour finir la journée ».' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Lecture UserProfile + repas du jour dans H2' },
+              { sym: '✓', cls: 'check', text: 'DashboardSummary.remainingCalories & remainingMacros' }
+            ],
+            nodes: ['service', 'domain', 'h2'],
+            focus: ['service', 'domain', 'h2'],
+            links: [
+              { from: 'h2', to: 'service', color: 'green', label: 'Repas du jour + Profil' },
+              { from: 'service', to: 'domain', color: 'green', label: 'calculateDailyTargets()' }
+            ],
+            metrics: [
+              { label: 'Restant', value: '640 kcal', state: 'good' },
+              { label: 'Protéines', value: '48 g', state: 'good' },
+              { label: 'Glucides / Lip.', value: '62g / 22g', state: '' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'Llama 3.3 70B',
+            title: 'Raisonnement texte + outils enregistrés sur Groq',
+            badge: { text: 'SPRING AI', tone: 'violet' },
+            body: 'GroqCoachAdapter construit la requête Spring AI ChatClient sur llama-3.3-70b-versatile en lui exposant 2 familles d’outils : le serveur MCP Open Food Facts et le @Tool local CalorieCalculatorTool.',
+            callout: { tone: 'blue', label: 'FILTRAGE SÉCURITÉ MCP', text: 'AiConfig filtre les outils MCP Open Food Facts pour n’exposer que les outils de lecture seule (zéro mutation externe).' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Prompt système + budget restant + préférences' },
+              { sym: '+', cls: 'plus', text: 'Injection SyncMcpToolCallbackProvider + CalorieCalculatorTool' }
+            ],
+            nodes: ['service', 'groqCoach', 'mcp', 'domain'],
+            focus: ['service', 'groqCoach'],
+            links: [
+              { from: 'service', to: 'groqCoach', color: 'violet', label: 'Prompt + Tools Registry' }
+            ],
+            metrics: [
+              { label: 'Modèle', value: 'Llama 3.3 70B', state: 'highlight' },
+              { label: 'Tools actifs', value: 'MCP + @Tool', state: 'good' },
+              { label: 'Sécurité', value: 'Read-only', state: 'good' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'MCP OpenFoodFacts',
+            title: 'Vérification nutritionnelle via MCP (stdio)',
+            badge: { text: 'MCP EXTERNE', tone: 'mint' },
+            body: 'Lorsque Llama 3.3 veut vérifier un aliment ou un Nutri-Score, Spring AI exécute le tool call vers le processus MCP Open Food Facts (npx -y openfoodfacts-mcp) en stdio et réinjecte le résultat réel au LLM.',
+            callout: { tone: 'mint', label: 'GRATUIT & SANS CLÉ', text: 'Open Food Facts MCP est 100 % open data, gratuit et fonctionne sans clé API supplémentaire.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Tool call MCP → recherche produit Open Food Facts' },
+              { sym: '✓', cls: 'check', text: 'Macros réelles & Nutri-Score renvoyés au LLM' }
+            ],
+            nodes: ['service', 'groqCoach', 'mcp'],
+            focus: ['groqCoach', 'mcp'],
+            links: [
+              { from: 'groqCoach', to: 'mcp', color: 'violet', label: 'MCP tool call (stdio)' },
+              { from: 'mcp', to: 'groqCoach', color: 'green', label: 'Macros & Nutri-Score' }
+            ],
+            metrics: [
+              { label: 'Protocole', value: 'MCP stdio', state: 'good' },
+              { label: 'Source', value: 'Open Food Facts', state: 'good' },
+              { label: 'Clé requise', value: 'Aucune', state: 'good' }
+            ],
+            checklistUpTo: 3
+          },
+          {
+            short: '@Tool Atwater',
+            title: 'Vérification calorique exacte via @Tool local',
+            badge: { text: '@TOOL SPRING AI', tone: 'amber' },
+            body: 'Pour garantir que la recette proposée respecte mathématiquement le budget, le LLM invoque CalorieCalculatorTool (@Tool Spring AI) qui délègue directement à domain/service/CalorieCalculator.',
+            callout: { tone: 'amber', label: 'MÊME SOURCE DE VÉRITÉ', text: 'Le Coach IA, le Scanner Vision et le Dashboard utilisent exactement la même classe CalorieCalculator.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'Appel @Tool calculateCalories(carbsG, fatG, proteinG)' },
+              { sym: '✓', cls: 'check', text: 'Calories certifiées exactes : 4G + 4P + 9L' }
+            ],
+            nodes: ['groqCoach', 'domain'],
+            focus: ['groqCoach', 'domain'],
+            links: [
+              { from: 'groqCoach', to: 'domain', color: 'violet', label: '@Tool calculateCalories()' },
+              { from: 'domain', to: 'groqCoach', color: 'green', label: 'kcal exactes' }
+            ],
+            metrics: [
+              { label: 'Formule', value: '4G + 4P + 9L', state: 'good' },
+              { label: 'Précision', value: '100 % exact', state: 'good' },
+              { label: 'Fallback', value: 'Actif', state: 'good' }
+            ],
+            checklistUpTo: 3
+          },
+          {
+            short: 'Carte Recette',
+            title: 'Réponse structurée affichée dans le Chat',
+            badge: { text: 'RÉPONSE 200', tone: 'mint' },
+            body: 'GroqCoachAdapter mappe la réponse en RecipeSuggestion (titre, description, ingrédients, étapes, macros, rationale nutritionnelle, source). Angular affiche une carte recette interactive dans le fil.',
+            callout: { tone: 'mint', label: 'RÉSILIENCE', text: 'Si le serveur MCP externe est indisponible ou lent, l’adaptateur bascule proprement en mode Coach seul sans faire planter l’utilisateur.' },
+            changes: [
+              { sym: '✓', cls: 'check', text: '200 OK → RecipeSuggestionDto JSON' },
+              { sym: '✓', cls: 'check', text: 'Recette alignée sur les macros restantes du jour' }
+            ],
+            nodes: ['user', 'api', 'service', 'groqCoach', 'mcp', 'domain'],
+            focus: ['user', 'api', 'groqCoach'],
+            links: [
+              { from: 'groqCoach', to: 'service', color: 'green', label: 'RecipeSuggestion' },
+              { from: 'service', to: 'api', color: 'green', label: 'RecipeSuggestionDto' },
+              { from: 'api', to: 'user', color: 'green', label: '200 OK · Carte Recette' }
+            ],
+            metrics: [
+              { label: 'Statut', value: '200 OK', state: 'good' },
+              { label: 'Outils utilisés', value: 'MCP + @Tool', state: 'good' },
+              { label: 'Format', value: 'JSON typé', state: 'good' }
+            ],
+            checklistUpTo: 3
+          }
+        ]
+      },
+      {
+        id: 'devops-ci',
+        number: '05',
+        title: 'Docker, Tests & CI ≥ 80%',
+        color: '#ec4899',
+        duration: '4 min',
+        level: 'Production',
+        subtitle: 'Déploiement docker-compose multi-stage et pipeline GitHub Actions bloquant à 80 % de couverture.',
+        objectives: [
+          'Comprendre les Dockerfiles multi-stage (Back + Front Nginx)',
+          'Vérifier les 66 tests unitaires & intégration (34 Back + 32 Front)',
+          'Comprendre les gates bloquants JaCoCo ≥ 80 % et Istanbul ≥ 80 %'
+        ],
+        steps: [
+          {
+            short: 'Docker Compose',
+            title: 'Déploiement unifié en 1 commande',
+            badge: { text: 'DOCKER', tone: 'blue' },
+            body: 'docker-compose.yml orchestre 2 conteneurs légers : itadaki-back (build Maven + JRE 21 Alpine + Node pour MCP) et itadaki-front (build Angular 19 + Nginx Alpine proxyfiant /api/* vers le backend).',
+            callout: { tone: 'blue', label: 'PERSISTANCE VOLUME', text: 'Un volume Docker dédié conserve ./data/itadaki.mv.db (H2) et ./data/uploads/ (JPEG) entre les redémarrages.' },
+            changes: [
+              { sym: '+', cls: 'plus', text: 'docker compose up -d --build --wait' },
+              { sym: '✓', cls: 'check', text: 'Healthcheck Spring Boot vérifié avant ouverture du front' }
+            ],
+            nodes: ['user', 'api', 'h2', 'storage'],
+            focus: ['user', 'api', 'h2', 'storage'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'Nginx :4200 → :8080' },
+              { from: 'api', to: 'h2', color: 'green', label: 'Volume H2' },
+              { from: 'api', to: 'storage', color: 'green', label: 'Volume JPEG' }
+            ],
+            metrics: [
+              { label: 'Conteneurs', value: '2 services', state: 'good' },
+              { label: 'Images', value: 'Multi-stage', state: 'good' },
+              { label: 'Secrets', value: '.env ignoré', state: 'good' }
+            ],
+            checklistUpTo: 1
+          },
+          {
+            short: 'Tests Backend',
+            title: '34 tests JUnit 5, MockMvc & ArchUnit (JaCoCo 94,15 %)',
+            badge: { text: 'JACOCO 94%', tone: 'mint' },
+            body: './mvnw -B verify exécute les tests unitaires domaine, adaptateurs, controllers d’intégration H2 en mémoire et règles ArchUnit, puis vérifie le gate jacoco:check ≥ 80 %.',
+            callout: { tone: 'mint', label: 'SEUIL BLOQUANT POM.XML', text: 'Si LINE, INSTRUCTION ou METHOD passe sous 80 %, Maven échoue immédiatement le build.' },
+            changes: [
+              { sym: '✓', cls: 'check', text: '34 / 34 tests passés (0 échec)' },
+              { sym: '✓', cls: 'check', text: 'Lignes 94,15 % · Instructions 92,56 % · Méthodes 96,22 %' }
+            ],
+            nodes: ['service', 'domain', 'h2', 'ci'],
+            focus: ['domain', 'ci'],
+            links: [
+              { from: 'service', to: 'ci', color: 'green', label: './mvnw -B verify' },
+              { from: 'domain', to: 'ci', color: 'green', label: 'JaCoCo 94,15 %' }
+            ],
+            metrics: [
+              { label: 'Tests JUnit', value: '34 / 34', state: 'good' },
+              { label: 'Lignes', value: '94,15 %', state: 'good' },
+              { label: 'Seuil CI', value: '≥ 80 % OK', state: 'good' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'Tests Frontend',
+            title: '32 tests Karma/Jasmine + Istanbul ≥ 80 % + Build Prod',
+            badge: { text: 'ISTANBUL 86%', tone: 'mint' },
+            body: 'npm run test:ci lance ChromeHeadlessCI avec karma.conf.js (seuil global 80 % statements/lines/functions), suivi de npm run build vérifiant le bundle Angular 19 + Taiga UI v5.',
+            callout: { tone: 'violet', label: 'ZERO DEAD CODE', text: 'Tous les anciens composants maison ont été supprimés lors de la migration Taiga UI v5 (−892 lignes nettes).' },
+            changes: [
+              { sym: '✓', cls: 'check', text: '32 / 32 specs Angular passées (ChromeHeadlessCI)' },
+              { sym: '✓', cls: 'check', text: 'Lignes 86,21 % · Statements 84,48 % · Fonctions 89,44 %' }
+            ],
+            nodes: ['user', 'ci'],
+            focus: ['user', 'ci'],
+            links: [
+              { from: 'user', to: 'ci', color: 'green', label: 'npm run test:ci + build' }
+            ],
+            metrics: [
+              { label: 'Specs Karma', value: '32 / 32', state: 'good' },
+              { label: 'Lignes', value: '86,21 %', state: 'good' },
+              { label: 'Bundle init', value: '131 Ko gz', state: 'good' }
+            ],
+            checklistUpTo: 2
+          },
+          {
+            short: 'GitHub Actions',
+            title: 'Pipeline CI parallèle sur chaque Push & Pull Request',
+            badge: { text: 'CI PASS', tone: 'mint' },
+            body: '.github/workflows/ci.yml exécute les jobs Backend (JDK 21) et Frontend (Node 22) en parallèle, publie le tableau JaCoCo dans le Summary GitHub et archive les rapports HTML en artifacts.',
+            callout: { tone: 'mint', label: 'PR #1 MERGÉE DANS DEV', text: 'Les 4 checks CI ont été validés au vert avant la fusion de feat/clean-architecture-itadaki dans dev.' },
+            changes: [
+              { sym: '✓', cls: 'check', text: 'Job Backend : ~54 s (Java 21 + JaCoCo ≥ 80 %)' },
+              { sym: '✓', cls: 'check', text: 'Job Frontend : ~1 min 15 s (Karma ≥ 80 % + ng build)' }
+            ],
+            nodes: ['user', 'api', 'service', 'domain', 'ci'],
+            focus: ['ci'],
+            links: [
+              { from: 'user', to: 'ci', color: 'green', label: 'Frontend CI ✓' },
+              { from: 'service', to: 'ci', color: 'green', label: 'Backend CI ✓' }
+            ],
+            metrics: [
+              { label: 'Jobs CI', value: '2 / 2 PASS', state: 'good' },
+              { label: 'Tests total', value: '66 / 66', state: 'good' },
+              { label: 'Gate min', value: '80 %', state: 'good' }
+            ],
+            checklistUpTo: 3
+          },
+          {
+            short: 'Prêt Soutenance',
+            title: 'Architecture complète, documentée et vérifiée',
+            badge: { text: 'READY', tone: 'mint' },
+            body: 'Vous disposez désormais de l’application Dockerisée, du modèle natif ArchiMate (.archimate), des diagrammes UML et de cette visite interactive hors-ligne pour présenter Itadaki au jury.',
+            callout: { tone: 'amber', label: 'ASTUCE SOUTENANCE', text: 'Utilisez les flèches ← / → du clavier et cliquez sur n’importe quel bloc 3D pendant votre démo pour répondre aux questions techniques !' },
+            changes: [
+              { sym: '✓', cls: 'check', text: 'Clean Architecture + Groq Vision + MCP Open Food Facts' },
+              { sym: '✓', cls: 'check', text: 'Taiga UI v5 responsive + CI ≥ 80 % + Docker Compose' }
+            ],
+            nodes: ['user', 'api', 'service', 'domain', 'storage', 'groqVision', 'mcp', 'h2', 'ci'],
+            focus: ['user', 'api', 'service', 'domain', 'storage', 'groqVision', 'mcp', 'h2', 'ci'],
+            links: [
+              { from: 'user', to: 'api', color: 'orange', label: 'REST' },
+              { from: 'api', to: 'service', color: 'orange', label: 'UseCases' },
+              { from: 'service', to: 'domain', color: 'green', label: 'Atwater' },
+              { from: 'service', to: 'groqVision', color: 'violet', label: 'Groq AI' },
+              { from: 'groqVision', to: 'mcp', color: 'violet', label: 'MCP' },
+              { from: 'service', to: 'h2', color: 'green', label: 'H2' },
+              { from: 'service', to: 'storage', color: 'orange', label: 'JPEG' }
+            ],
+            metrics: [
+              { label: 'Backend', value: '94,15 %', state: 'good' },
+              { label: 'Frontend', value: '86,21 %', state: 'good' },
+              { label: 'Tests', value: '66 / 66', state: 'good' },
+              { label: 'Statut', value: 'Prêt ✓', state: 'good' }
+            ],
+            checklistUpTo: 3
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & HELPERS
+    // =========================================================================
+    let state = {
+      moduleIdx: 0,
+      stepIdx: 0,
+      paused: false,
+      visited: new Set(['0:0']),
+      openModules: new Set(['clean-arch', 'scan-photo']),
+      selectedNodeId: null
+    };
+
+    let activePackets = [];
+    let animFrameId = null;
+    let lastTimestamp = 0;
+
+    const $ = (id) => document.getElementById(id);
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function totalStepsCount() {
+      return MODULES.reduce((acc, m) => acc + m.steps.length, 0);
+    }
+
+    // =========================================================================
+    // 4. ISOMETRIC SVG NODE RENDERER (Pure Vector Pseudo-3D)
+    // =========================================================================
+    function createIsoNodeGroup(node, isDimmed, isSelected) {
+      const g = svgEl('g', {
+        class: `iso-node${isDimmed ? ' dimmed' : ''}${isSelected ? ' selected' : ''}`,
+        transform: `translate(${node.x}, ${node.y})`,
+        'data-id': node.id,
+        role: 'button',
+        tabindex: '0',
+        'aria-label': `${node.label} ${node.sub}`
+      });
+
+      const stroke = 'var(--node-stroke)';
+      const topFill = `url(#g-${node.palette}-top)`;
+      const sideFill = `url(#g-${node.palette}-side)`;
+
+      // Ground shadow
+      g.appendChild(svgEl('ellipse', {
+        cx: 0, cy: 36, rx: 52, ry: 20,
+        fill: 'rgba(0,0,0,0.12)'
+      }));
+
+      // Selection ring
+      g.appendChild(svgEl('ellipse', {
+        class: 'node-ring',
+        cx: 0, cy: 10, rx: 64, ry: 38,
+        fill: 'none', stroke: '#f97316', 'stroke-width': 2.5, 'stroke-dasharray': '5 4'
+      }));
+
+      const body = svgEl('g', { class: 'node-body' });
+
+      if (node.shape === 'cylinder') {
+        // Database / Storage isometric cylinder (wider top face for crisp 2-line text)
+        body.appendChild(svgEl('path', {
+          d: 'M -46 -18 L -46 16 A 46 20 0 0 0 46 16 L 46 -18 Z',
+          fill: sideFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('ellipse', {
+          cx: 0, cy: -18, rx: 46, ry: 20,
+          fill: topFill, stroke, 'stroke-width': 1.8
+        }));
+        body.appendChild(svgEl('path', {
+          d: 'M -46 -3 A 46 19 0 0 0 46 -3',
+          fill: 'none', stroke, 'stroke-width': 1.1, opacity: 0.35
+        }));
+      } else if (node.shape === 'device') {
+        // Isometric laptop / mobile platform
+        body.appendChild(svgEl('path', {
+          d: 'M 0 -22 L 54 2 L 0 26 L -54 2 Z',
+          fill: topFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('path', {
+          d: 'M -54 2 L 0 26 L 0 34 L -54 10 Z',
+          fill: sideFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('path', {
+          d: 'M 54 2 L 0 26 L 0 34 L 54 10 Z',
+          fill: sideFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round', opacity: 0.85
+        }));
+        // Screen upright
+        body.appendChild(svgEl('path', {
+          d: 'M -24 -8 L 16 -27 L 16 -56 L -24 -37 Z',
+          fill: '#1e1b2e', stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('path', {
+          d: 'M -19 -13 L 11 -27 L 11 -50 L -19 -36 Z',
+          fill: '#34d399', opacity: 0.9
+        }));
+      } else if (node.shape === 'hex') {
+        // Isometric hexagonal prism (wider pastel top face for crisp text)
+        body.appendChild(svgEl('path', {
+          d: 'M -54 -14 L -54 10 L 0 34 L 54 10 L 54 -14 Z',
+          fill: sideFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('polygon', {
+          points: '0,-38 54,-14 0,10 -54,-14',
+          fill: topFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('line', {
+          x1: 0, y1: 10, x2: 0, y2: 34, stroke, 'stroke-width': 1.4, opacity: 0.45
+        }));
+      } else {
+        // Isometric server cube (wider pastel top face)
+        body.appendChild(svgEl('polygon', {
+          points: '0,-38 54,-14 0,10 -54,-14',
+          fill: topFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('polygon', {
+          points: '-54,-14 0,10 0,32 -54,8',
+          fill: sideFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+        body.appendChild(svgEl('polygon', {
+          points: '54,-14 0,10 0,32 54,8',
+          fill: sideFill, stroke, 'stroke-width': 1.8, 'stroke-linejoin': 'round', opacity: 0.84
+        }));
+      }
+
+      g.appendChild(body);
+
+      // Text centered strictly inside the bright pastel top face (crisp contrast in both themes)
+      const labelTxt = svgEl('text', {
+        x: 0, y: node.shape === 'device' ? 6 : node.shape === 'cylinder' ? -20 : -16,
+        'text-anchor': 'middle',
+        fill: '#181512',
+        'font-family': 'Space Grotesk, sans-serif',
+        'font-weight': '700',
+        'font-size': '11.5'
+      });
+      labelTxt.textContent = node.label;
+      g.appendChild(labelTxt);
+
+      if (node.shape !== 'device') {
+        const subTxt = svgEl('text', {
+          x: 0, y: node.shape === 'cylinder' ? -8 : -4,
+          'text-anchor': 'middle',
+          fill: '#2b2520',
+          'font-family': 'IBM Plex Mono, monospace',
+          'font-weight': '600',
+          'font-size': '9.2'
+        });
+        subTxt.textContent = node.sub;
+        g.appendChild(subTxt);
+      }
+
+      // Floating tactile pill tag below node
+      const pillW = Math.max(82, node.pill.length * 6.9 + 18);
+      const pillY = 39;
+      g.appendChild(svgEl('rect', {
+        x: -pillW / 2 + 2, y: pillY + 2, width: pillW, height: 22, rx: 11,
+        fill: 'var(--border-strong)', opacity: 0.85
+      }));
+      g.appendChild(svgEl('rect', {
+        x: -pillW / 2, y: pillY, width: pillW, height: 22, rx: 11,
+        fill: 'var(--pill-bg)', stroke, 'stroke-width': 1.5
+      }));
+      const pillTxt = svgEl('text', {
+        x: 0, y: pillY + 14.5,
+        'text-anchor': 'middle',
+        fill: 'var(--ink)',
+        'font-family': 'IBM Plex Mono, monospace',
+        'font-weight': '700',
+        'font-size': '10'
+      });
+      pillTxt.textContent = node.pill;
+      g.appendChild(pillTxt);
+
+      const openInsp = (ev) => {
+        ev.stopPropagation();
+        selectNode(node.id);
+      };
+      g.addEventListener('click', openInsp);
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openInsp(e);
+        }
+      });
+
+      return g;
+    }
+
+    function selectNode(nodeId) {
+      state.selectedNodeId = nodeId;
+      const node = NODES[nodeId];
+      if (!node) return;
+      $('inspTitle').textContent = `${node.label} · ${node.sub}`;
+      $('inspFile').textContent = node.file;
+      $('inspDesc').textContent = node.desc;
+      $('nodeInspector').classList.add('open');
+
+      document.querySelectorAll('.iso-node').forEach((el) => {
+        el.classList.toggle('selected', el.getAttribute('data-id') === nodeId);
+      });
+    }
+
+    function closeInspector() {
+      state.selectedNodeId = null;
+      $('nodeInspector').classList.remove('open');
+      document.querySelectorAll('.iso-node.selected').forEach((el) => el.classList.remove('selected'));
+    }
+
+    // =========================================================================
+    // 5. CONNECTORS & CONTINUOUS PACKET ANIMATION ENGINE
+    // =========================================================================
+    function buildCurvedPath(fromNode, toNode, offsetIdx = 0) {
+      const dx = toNode.x - fromNode.x;
+      const dy = toNode.y - fromNode.y;
+      const len = Math.hypot(dx, dy) || 1;
+      // Pull endpoints slightly back from node center (extra bottom margin to clear node pill)
+      const padStart = dy > 45 && Math.abs(dx) < 60 ? 64 : 56;
+      const padEnd = 52;
+      const sx = fromNode.x + (dx / len) * padStart;
+      const sy = fromNode.y + (dy / len) * padStart;
+      const ex = toNode.x - (dx / len) * padEnd;
+      const ey = toNode.y - (dy / len) * padEnd;
+
+      // Gentle curve offset; shift vertical links slightly right so badge never touches node pills
+      const nx = -dy / len;
+      const ny = dx / len;
+      const isVertical = Math.abs(dx) < 35;
+      const bend = offsetIdx === 0 ? (isVertical ? -22 : 20) : offsetIdx * 34;
+      const cx = (sx + ex) / 2 + nx * bend;
+      const cy = (sy + ey) / 2 + ny * bend;
+
+      return {
+        d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        midX: (sx + 2 * cx + ex) / 4 + (isVertical ? 14 : 0),
+        midY: (sy + 2 * cy + ey) / 4 + (isVertical ? 10 : 0)
+      };
+    }
+
+    function renderStage(step) {
+      const linksLayer = $('linksLayer');
+      const packetsLayer = $('packetsLayer');
+      const nodesLayer = $('nodesLayer');
+      const badgesLayer = $('badgesLayer');
+
+      linksLayer.innerHTML = '';
+      packetsLayer.innerHTML = '';
+      nodesLayer.innerHTML = '';
+      badgesLayer.innerHTML = '';
+      activePackets = [];
+
+      const colorMap = {
+        orange: { stroke: '#f97316', marker: 'url(#arrow-orange)' },
+        green: { stroke: '#22c55e', marker: 'url(#arrow-green)' },
+        violet: { stroke: '#8b5cf6', marker: 'url(#arrow-violet)' }
+      };
+
+      // Detect reverse pairs so bidirectional arrows curve cleanly apart
+      const pairSeen = {};
+      step.links.forEach((lk, i) => {
+        const key = [lk.from, lk.to].sort().join('--');
+        const idx = pairSeen[key] || 0;
+        pairSeen[key] = idx + 1;
+        const offset = idx === 0 ? (step.links.some((o, j) => j !== i && [o.from, o.to].sort().join('--') === key) ? 1 : 0) : -1;
+
+        const fromN = NODES[lk.from];
+        const toN = NODES[lk.to];
+        if (!fromN || !toN) return;
+
+        const geom = buildCurvedPath(fromN, toN, offset);
+        const sty = colorMap[lk.color] || colorMap.orange;
+
+        const pathEl = svgEl('path', {
+          d: geom.d,
+          fill: 'none',
+          stroke: sty.stroke,
+          'stroke-width': 2.2,
+          'stroke-dasharray': lk.color === 'violet' ? '6 4' : 'none',
+          'marker-end': sty.marker,
+          opacity: 0.92
+        });
+        linksLayer.appendChild(pathEl);
+
+        // Link pill badge at midpoint
+        if (lk.label) {
+          const w = Math.max(70, lk.label.length * 6.5 + 16);
+          const gBadge = svgEl('g', { transform: `translate(${geom.midX.toFixed(1)}, ${geom.midY.toFixed(1)})` });
+          gBadge.appendChild(svgEl('rect', {
+            x: -w / 2 + 1.5, y: -10 + 1.5, width: w, height: 20, rx: 10,
+            fill: 'var(--border-strong)', opacity: 0.75
+          }));
+          gBadge.appendChild(svgEl('rect', {
+            x: -w / 2, y: -10, width: w, height: 20, rx: 10,
+            fill: 'var(--pill-bg)', stroke: 'var(--node-stroke)', 'stroke-width': 1.3
+          }));
+          const txt = svgEl('text', {
+            x: 0, y: 3.5, 'text-anchor': 'middle', fill: 'var(--ink)',
+            'font-family': 'IBM Plex Mono, monospace', 'font-size': '9.5', 'font-weight': '700'
+          });
+          txt.textContent = lk.label;
+          gBadge.appendChild(txt);
+          badgesLayer.appendChild(gBadge);
+        }
+
+        // Spawn 2 animated packet dots per link
+        const totalLen = pathEl.getTotalLength();
+        for (let p = 0; p < 2; p++) {
+          const dot = svgEl('circle', {
+            r: 4.8,
+            fill: sty.stroke,
+            stroke: 'var(--node-stroke)',
+            'stroke-width': 1.5
+          });
+          packetsLayer.appendChild(dot);
+          activePackets.push({
+            el: dot,
+            path: pathEl,
+            totalLen,
+            progress: p * 0.5,
+            speed: 0.34 // loops per second
+          });
+        }
+      });
+
+      // Render visible nodes sorted by Y (painter's order for clean isometric overlap)
+      const visibleIds = step.nodes || [];
+      const focusSet = new Set(step.focus || visibleIds);
+      const sortedNodes = visibleIds
+        .map((id) => NODES[id])
+        .filter(Boolean)
+        .sort((a, b) => a.y - b.y);
+
+      sortedNodes.forEach((node) => {
+        const isDimmed = !focusSet.has(node.id);
+        const isSelected = state.selectedNodeId === node.id;
+        nodesLayer.appendChild(createIsoNodeGroup(node, isDimmed, isSelected));
+      });
+
+      // Position packets immediately for frame 0
+      updatePackets(0);
+    }
+
+    function updatePackets(dtSeconds) {
+      for (const pkt of activePackets) {
+        if (!state.paused) {
+          pkt.progress = (pkt.progress + pkt.speed * dtSeconds) % 1;
+        }
+        const pt = pkt.path.getPointAtLength(pkt.progress * pkt.totalLen);
+        pkt.el.setAttribute('cx', pt.x.toFixed(1));
+        pkt.el.setAttribute('cy', pt.y.toFixed(1));
+      }
+    }
+
+    function animateLoop(ts) {
+      if (!lastTimestamp) lastTimestamp = ts;
+      const dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+      lastTimestamp = ts;
+      updatePackets(dt);
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING (SIDEBAR, HEADER, HUD, STEPPER, RIGHT PANEL)
+    // =========================================================================
+    function renderCurriculum() {
+      const container = $('curriculumList');
+      container.innerHTML = '';
+
+      MODULES.forEach((mod, mIdx) => {
+        const visitedInMod = mod.steps.filter((_, sIdx) => state.visited.has(`${mIdx}:${sIdx}`)).length;
+        const group = document.createElement('div');
+        group.className = `module-group${state.openModules.has(mod.id) ? ' open' : ''}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'module-btn';
+        btn.innerHTML = `
+          <span class="module-chevron">▶</span>
+          <span class="module-dot" style="background:${mod.color}"></span>
+          <span>${mod.number}. ${mod.title}</span>
+          <span class="module-count">${visitedInMod}/${mod.steps.length}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (state.openModules.has(mod.id)) {
+            state.openModules.delete(mod.id);
+          } else {
+            state.openModules.add(mod.id);
+          }
+          renderCurriculum();
+        });
+
+        const lessonsDiv = document.createElement('div');
+        lessonsDiv.className = 'module-lessons';
+        mod.steps.forEach((st, sIdx) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          const isActive = mIdx === state.moduleIdx && sIdx === state.stepIdx;
+          const isVisited = state.visited.has(`${mIdx}:${sIdx}`);
+          item.className = `lesson-item${isActive ? ' active' : ''}`;
+          item.innerHTML = `
+            <span>${sIdx + 1}. ${st.short}</span>
+            ${isVisited ? '<span class="check">✓</span>' : ''}
+          `;
+          item.addEventListener('click', () => goTo(mIdx, sIdx));
+          lessonsDiv.appendChild(item);
+        });
+
+        group.appendChild(btn);
+        group.appendChild(lessonsDiv);
+        container.appendChild(group);
+      });
+
+      const total = totalStepsCount();
+      const done = state.visited.size;
+      $('totalLessonsCount').textContent = `${MODULES.length} modules · ${total} étapes`;
+      $('progressText').textContent = `${done} / ${total} étapes`;
+      $('progressFill').style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function renderAll() {
+      const mod = MODULES[state.moduleIdx];
+      const step = mod.steps[state.stepIdx];
+
+      state.visited.add(`${state.moduleIdx}:${state.stepIdx}`);
+      state.openModules.add(mod.id);
+      history.replaceState(null, '', `#${mod.id}/${state.stepIdx + 1}`);
+
+      renderCurriculum();
+
+      // Header
+      $('lessonBreadcrumb').textContent = `${mod.number}. ${mod.title} / Module ${state.moduleIdx + 1} sur ${MODULES.length}`;
+      $('lessonTitle').textContent = mod.title;
+      $('lessonSub').textContent = mod.subtitle;
+      $('lessonPills').innerHTML = `
+        <span class="pill amber">⏱ ${mod.duration}</span>
+        <span class="pill mint">▤ ${mod.level}</span>
+        <span class="pill violet">≡ ${mod.steps.length} étapes</span>
+      `;
+
+      // Metrics HUD
+      const metricsRow = $('metricsRow');
+      metricsRow.innerHTML = '';
+      step.metrics.forEach((m) => {
+        const card = document.createElement('div');
+        card.className = `metric-card${m.state ? ' ' + m.state : ''}`;
+        card.innerHTML = `
+          <div class="metric-label">${m.label}</div>
+          <div class="metric-value">${m.value}</div>
+        `;
+        metricsRow.appendChild(card);
+      });
+
+      // Bottom Stepper
+      $('timelineCounter').textContent = `Étape ${state.stepIdx + 1} sur ${mod.steps.length}`;
+      const stepperRow = $('stepperRow');
+      stepperRow.innerHTML = '';
+      mod.steps.forEach((st, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const isDone = idx < state.stepIdx;
+        const isActive = idx === state.stepIdx;
+        b.className = `step-node-btn${isDone ? ' done' : ''}${isActive ? ' active' : ''}`;
+        b.innerHTML = `
+          <span class="step-circle">${idx + 1}</span>
+          <span class="step-short">${st.short}</span>
+        `;
+        b.addEventListener('click', () => goTo(state.moduleIdx, idx));
+        stepperRow.appendChild(b);
+      });
+
+      // Right Narrative Guide
+      $('stepCounter').textContent = `ÉTAPE ${state.stepIdx + 1} / ${mod.steps.length}`;
+      const badge = $('stepBadge');
+      badge.textContent = step.badge.text;
+      badge.className = `pill ${step.badge.tone}`;
+      $('stepTitle').textContent = step.title;
+      $('stepBody').textContent = step.body;
+
+      const callout = $('stepCallout');
+      callout.className = `callout ${step.callout.tone}`;
+      $('calloutLabel').textContent = step.callout.label;
+      $('calloutText').textContent = step.callout.text;
+
+      const changesList = $('changesList');
+      changesList.innerHTML = '';
+      step.changes.forEach((c) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="diff-sym ${c.cls}">${c.sym}</span><span>${c.text}</span>`;
+        changesList.appendChild(li);
+      });
+
+      // Prev / Next buttons
+      const isFirstOverall = state.moduleIdx === 0 && state.stepIdx === 0;
+      const isLastOverall = state.moduleIdx === MODULES.length - 1 && state.stepIdx === mod.steps.length - 1;
+      $('prevStepBtn').disabled = isFirstOverall;
+      $('nextStepBtn').disabled = isLastOverall;
+
+      if (state.stepIdx < mod.steps.length - 1) {
+        $('nextStepBtn').textContent = `Suivant : ${mod.steps[state.stepIdx + 1].short} →`;
+      } else if (state.moduleIdx < MODULES.length - 1) {
+        $('nextStepBtn').textContent = `Module ${MODULES[state.moduleIdx + 1].number} →`;
+      } else {
+        $('nextStepBtn').textContent = 'Parcours terminé ✓';
+      }
+
+      // Checklist
+      const checklist = $('checklist');
+      checklist.innerHTML = '';
+      mod.objectives.forEach((obj, idx) => {
+        const checked = idx < step.checklistUpTo;
+        const li = document.createElement('li');
+        li.className = checked ? 'checked' : '';
+        li.innerHTML = `<span class="chk-box">${checked ? '✓' : ''}</span><span>${obj}</span>`;
+        checklist.appendChild(li);
+      });
+
+      // Render Isometric Stage
+      closeInspector();
+      renderStage(step);
+    }
+
+    function goTo(mIdx, sIdx) {
+      state.moduleIdx = mIdx;
+      state.stepIdx = sIdx;
+      renderAll();
+    }
+
+    function nextStep() {
+      const mod = MODULES[state.moduleIdx];
+      if (state.stepIdx < mod.steps.length - 1) {
+        goTo(state.moduleIdx, state.stepIdx + 1);
+      } else if (state.moduleIdx < MODULES.length - 1) {
+        goTo(state.moduleIdx + 1, 0);
+      }
+    }
+
+    function prevStep() {
+      if (state.stepIdx > 0) {
+        goTo(state.moduleIdx, state.stepIdx - 1);
+      } else if (state.moduleIdx > 0) {
+        const prevMod = MODULES[state.moduleIdx - 1];
+        goTo(state.moduleIdx - 1, prevMod.steps.length - 1);
+      }
+    }
+
+    function replayStep() {
+      activePackets.forEach((p, idx) => { p.progress = (idx % 2) * 0.5; });
+      if (state.paused) togglePause();
+      showToast('↻ Animation rejouée');
+    }
+
+    function togglePause() {
+      state.paused = !state.paused;
+      const btn = $('pauseBtn');
+      btn.classList.toggle('paused', state.paused);
+      btn.textContent = state.paused ? '▶ Lecture' : '⏸ Pause';
+    }
+
+    // =========================================================================
+    // 7. SEARCH PALETTE (Ctrl+K) & TOP MODES
+    // =========================================================================
+    function openSearch() {
+      $('searchModal').classList.add('open');
+      const input = $('cmdInput');
+      input.value = '';
+      renderSearchResults('');
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closeSearch() {
+      $('searchModal').classList.remove('open');
+    }
+
+    function renderSearchResults(query) {
+      const q = query.trim().toLowerCase();
+      const box = $('cmdResults');
+      box.innerHTML = '';
+
+      const matches = [];
+      MODULES.forEach((mod, mIdx) => {
+        mod.steps.forEach((st, sIdx) => {
+          const hay = `${mod.title} ${st.short} ${st.title} ${st.body} ${st.badge.text}`.toLowerCase();
+          if (!q || hay.includes(q)) {
+            matches.push({ mod, st, mIdx, sIdx });
+          }
+        });
+      });
+
+      if (matches.length === 0) {
+        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--ink-muted)">Aucun résultat pour cette recherche.</div>';
+        return;
+      }
+
+      matches.slice(0, 14).forEach(({ mod, st, mIdx, sIdx }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cmd-item';
+        btn.innerHTML = `
+          <div>
+            <strong>${st.title}</strong>
+            <small>${mod.number}. ${mod.title} · Étape ${sIdx + 1}</small>
+          </div>
+          <span class="pill ${st.badge.tone}">${st.badge.text}</span>
+        `;
+        btn.addEventListener('click', () => {
+          closeSearch();
+          goTo(mIdx, sIdx);
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function openRefModal(mode) {
+      const title = $('refModalTitle');
+      const body = $('refModalBody');
+      if (mode === 'endpoints') {
+        title.textContent = '⇄ Contrats API REST Itadaki (/swagger-ui.html)';
+        body.innerHTML = `
+          <div class="callout blue"><span class="callout-label">MEALS — MealController</span>
+            <code>POST /api/meals</code> (multipart file + hint) → Analyse Vision v1 (201)<br/>
+            <code>GET /api/meals</code> &amp; <code>GET /api/meals/{id}</code> → Historique &amp; versions<br/>
+            <code>GET /api/meals/{id}/image</code> → Image JPEG compressée ≤ 1024px<br/>
+            <code>POST /api/meals/{id}/reanalyze</code> → Ré-analyse IA v2 (AI_REFINED)<br/>
+            <code>POST /api/meals/{id}/manual-correction</code> → Édition manuelle (USER_MANUAL)<br/>
+            <code>DELETE /api/meals/{id}</code> → Suppression DB + fichier JPEG
+          </div>
+          <div class="callout mint"><span class="callout-label">DASHBOARD &amp; PROFIL</span>
+            <code>GET /api/dashboard?days=7</code> → Budget du jour + courbe 7 jours<br/>
+            <code>GET /api/profile</code> &amp; <code>PUT /api/profile</code> → Profil &amp; cibles TDEE Mifflin-St Jeor
+          </div>
+          <div class="callout violet"><span class="callout-label">COACH MCP — CoachController</span>
+            <code>POST /api/coach/suggest</code> { preferences } → Recette adaptée via Llama 3.3 70B + Open Food Facts MCP + @Tool Atwater
+          </div>
+        `;
+      } else {
+        title.textContent = '⬡ Stack technique & Qualité CI (≥ 80 %)';
+        body.innerHTML = `
+          <div class="callout mint"><span class="callout-label">BACKEND (fr.epita.NutriVision.itadaki)</span>
+            Java 21 · Spring Boot 4.2 · Spring AI 2.1 · H2 fichier · OpenAPI 3 · ArchUnit<br/>
+            <strong>34 / 34 tests</strong> · JaCoCo <strong>94,15 % lignes</strong> (gate CI bloquant ≥ 80 %)
+          </div>
+          <div class="callout blue"><span class="callout-label">FRONTEND (itadaki-front)</span>
+            Angular 19.2 (Signals, Standalone) · <strong>Taiga UI v5.36</strong> · Chart.js / ng2-charts<br/>
+            <strong>32 / 32 specs</strong> · Istanbul <strong>86,21 % lignes</strong> (gate CI bloquant ≥ 80 %)
+          </div>
+          <div class="callout amber"><span class="callout-label">IA, MCP &amp; DEVOPS</span>
+            Groq Cloud (<code>llama-4-scout-17b</code> Vision + <code>llama-3.3-70b-versatile</code> Coach)<br/>
+            MCP <code>openfoodfacts-mcp</code> (stdio read-only) · Docker Compose multi-stage · GitHub Actions
+          </div>
+        `;
+      }
+      $('refModal').classList.add('open');
+    }
+
+    // =========================================================================
+    // 8. EVENTS & BOOTSTRAP
+    // =========================================================================
+    $('prevStepBtn').addEventListener('click', prevStep);
+    $('nextStepBtn').addEventListener('click', nextStep);
+    $('replayBtn').addEventListener('click', replayStep);
+    $('pauseBtn').addEventListener('click', togglePause);
+    $('inspCloseBtn').addEventListener('click', closeInspector);
+    $('stageSvg').addEventListener('click', closeInspector);
+
+    $('openSearchBtn').addEventListener('click', openSearch);
+    $('searchModal').addEventListener('click', (e) => { if (e.target === $('searchModal')) closeSearch(); });
+    $('cmdInput').addEventListener('input', (e) => renderSearchResults(e.target.value));
+
+    $('closeRefModal').addEventListener('click', () => $('refModal').classList.remove('open'));
+    $('refModal').addEventListener('click', (e) => { if (e.target === $('refModal')) $('refModal').classList.remove('open'); });
+
+    document.querySelectorAll('.top-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.getAttribute('data-mode');
+        if (mode === 'learn') {
+          $('refModal').classList.remove('open');
+        } else {
+          openRefModal(mode);
+        }
+      });
+    });
+
+    $('themeToggleBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      $('themeToggleBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeSearch();
+        closeInspector();
+        $('refModal').classList.remove('open');
+        return;
+      }
+      if ($('searchModal').classList.contains('open')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+      else if (e.key.toLowerCase() === 'r') { e.preventDefault(); replayStep(); }
+      else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    });
+
+    // Parse initial hash (#module-id/step)
+    (function initFromHash() {
+      const h = location.hash.replace(/^#/, '');
+      if (h) {
+        const [modId, stepNum] = h.split('/');
+        const mIdx = MODULES.findIndex((m) => m.id === modId);
+        if (mIdx >= 0) {
+          state.moduleIdx = mIdx;
+          const s = Math.max(0, Math.min(MODULES[mIdx].steps.length - 1, (parseInt(stepNum, 10) || 1) - 1));
+          state.stepIdx = s;
+        }
+      }
+      renderAll();
+      animFrameId = requestAnimationFrame(animateLoop);
+    })();
+  </script>
+</body>
+</html>
