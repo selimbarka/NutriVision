@@ -1,6 +1,6 @@
 {
-  "name": "Itadaki · NutriVision",
-  "short_name": "Itadaki",
+  "name": "NutriVision",
+  "short_name": "NutriVision",
   "description": "Analyse nutritionnelle de plats par IA Vision, suivi TDEE et Coach Cuisine.",
   "start_url": "/chat",
   "display": "standalone",

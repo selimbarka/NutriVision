@@ -31,7 +31,7 @@ describe('AppComponent', () => {
     httpMock.expectOne('/api/dashboard?days=1').flush(null);
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-text')?.textContent).toContain('Itadaki');
+    expect(compiled.querySelector('.brand-text')?.textContent).toContain('NutriVision');
     expect(compiled.querySelectorAll('.primary-nav a').length).toBe(2);
   });
 

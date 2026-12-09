@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @OpenAPIDefinition(info = @Info(
-        title = "Itadaki – API NutriVision",
+        title = "NutriVision API",
         version = "v2",
         description = "Analyse nutritionnelle de repas par IA (Groq Vision + Structured Output), corrections versionnées, TDEE/Dashboard 7 jours et Coach Cuisine MCP."))
 public class OpenApiConfig {

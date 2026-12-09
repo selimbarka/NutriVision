@@ -760,7 +760,7 @@ export class DashboardComponent implements OnInit {
   readonly searchQuery = signal('');
 
   form: UpdateProfileRequest = {
-    name: 'Utilisateur Itadaki',
+    name: 'Utilisateur NutriVision',
     weightKg: 70,
     heightCm: 175,
     age: 25,

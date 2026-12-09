@@ -1,4 +1,4 @@
-# NutriVision – Itadaki
+# NutriVision
 
 Application full-stack d'analyse nutritionnelle de repas à partir de photos : **interface conversationnelle façon ChatGPT / DeepSeek** (mode sombre/clair, responsive mobile + bouton caméra), analyse IA Vision (Groq + Spring AI), recalcul calorique exact (Atwater), corrections en 2 modes (ré-analyse IA + édition manuelle) avec historique versionné, **Dashboard & Suivi 7 jours** (TDEE Mifflin-St Jeor + Chart.js), et **Coach Cuisine** équipé de `@Tool` et MCP.
 

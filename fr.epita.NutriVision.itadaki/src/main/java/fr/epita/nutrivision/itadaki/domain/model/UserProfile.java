@@ -34,7 +34,7 @@ public record UserProfile(
     public static UserProfile defaultProfile() {
         return new UserProfile(
                 null,
-                "Utilisateur Itadaki",
+                "Utilisateur NutriVision",
                 70.0,
                 175.0,
                 25,
