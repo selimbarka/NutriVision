@@ -11,7 +11,7 @@ services:
       ITADAKI_VISION_MODEL: "${ITADAKI_VISION_MODEL:-qwen/qwen3.8-27b}"
       ITADAKI_COACH_MODEL: "${ITADAKI_COACH_MODEL:-qwen/qwen3.8-27b}"
       ITADAKI_MCP_ENABLED: "${ITADAKI_MCP_ENABLED:-false}"
-      ITADAKI_SEED_ENABLED: "${ITADAKI_SEED_ENABLED:-true}"
+      ITADAKI_SEED_ENABLED: "${ITADAKI_SEED_ENABLED:-false}"
       ITADAKI_UPLOAD_DIR: /app/data/uploads
       SPRING_DATASOURCE_URL: jdbc:h2:file:/app/data/itadaki
     volumes:
