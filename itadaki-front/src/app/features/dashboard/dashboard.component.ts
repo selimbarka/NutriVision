@@ -20,7 +20,6 @@ import { ItadakiApiService } from '../../core/services/itadaki-api.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { WorkspaceStateService } from '../../core/services/workspace-state.service';
 import { formatHttpError } from '../../core/utils/http-error.util';
-import { SourceBadgeComponent } from '../../shared/components/source-badge.component';
 import { ProfileTdeeStudioComponent } from './profile-tdee-studio.component';
 
 type DashboardTab = 'overview' | 'gallery' | 'profile';
@@ -42,7 +41,6 @@ const TAB_ORDER: DashboardTab[] = ['overview', 'gallery', 'profile'];
     TuiProgress,
     TuiSegmented,
     TuiInput,
-    SourceBadgeComponent,
     ProfileTdeeStudioComponent,
   ],
   providers: [provideCharts(withDefaultRegisterables())],
@@ -291,16 +289,10 @@ const TAB_ORDER: DashboardTab[] = ['overview', 'gallery', 'profile'];
                   <article tuiCardLarge="compact" appearance="floating" class="meal-card">
                     <a class="thumb" [routerLink]="['/chat', meal.id]">
                       <img [src]="meal.imageUrl" [alt]="a?.dishName ?? 'Repas'" loading="lazy" />
-                      @if (meal.versionsCount > 1) {
-                        <span class="ver-pill">{{ meal.versionsCount }} versions</span>
-                      }
                     </a>
                     <div class="meal-body">
                       <div class="meal-meta">
                         <time class="muted tiny">{{ meal.eatenAt | date: 'dd/MM/yyyy · HH:mm' }}</time>
-                        @if (a) {
-                          <app-source-badge [source]="a.source" />
-                        }
                       </div>
                       <a class="meal-name" [routerLink]="['/chat', meal.id]">
                         {{ a?.dishName ?? 'Repas #' + meal.id }}

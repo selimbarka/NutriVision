@@ -26,7 +26,6 @@ import {
   PromptEffort,
 } from '../../shared/components/ai-prompt-input/ai-prompt-input.component';
 import { ItadakiOrbComponent } from '../../shared/components/itadaki-orb.component';
-import { SourceBadgeComponent } from '../../shared/components/source-badge.component';
 
 export type ChatMessage =
   | { id: string; role: 'user'; text?: string; imageUrl?: string; timestamp: string }
@@ -50,7 +49,6 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
     TuiIcon,
     TuiProgress,
     TuiInput,
-    SourceBadgeComponent,
     AiPromptInputComponent,
     ItadakiOrbComponent,
   ],

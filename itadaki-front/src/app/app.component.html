@@ -78,9 +78,6 @@
                 <span class="chat-item-title">{{ meal.currentAnalysis?.dishName ?? 'Repas #' + meal.id }}</span>
                 <span class="chat-item-sub tabular-nums">
                   {{ meal.currentAnalysis?.calories ?? 0 | number: '1.0-0' }} kcal
-                  @if (meal.versionsCount > 1) {
-                    · v{{ meal.versionsCount }}
-                  }
                 </span>
               </div>
               <button
