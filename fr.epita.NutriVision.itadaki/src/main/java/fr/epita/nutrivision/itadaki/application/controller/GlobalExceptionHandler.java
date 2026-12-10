@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ProblemDetail handleTooLarge(MaxUploadSizeExceededException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(413),
-                "Image trop volumineuse : 5 Mo maximum.");
+                "Image trop volumineuse : 20 Mo maximum.");
     }
 
     @ExceptionHandler(AiAnalysisException.class)

@@ -29,9 +29,9 @@ class GlobalExceptionHandlerTest {
         ProblemDetail notFound = handler.handleNotFound(new ResourceNotFoundException("Introuvable"));
         assertThat(notFound.getStatus()).isEqualTo(404);
 
-        ProblemDetail tooLarge = handler.handleTooLarge(new MaxUploadSizeExceededException(5_242_880));
+        ProblemDetail tooLarge = handler.handleTooLarge(new MaxUploadSizeExceededException(20_971_520));
         assertThat(tooLarge.getStatus()).isEqualTo(413);
-        assertThat(tooLarge.getDetail()).contains("5 Mo");
+        assertThat(tooLarge.getDetail()).contains("20 Mo");
 
         ProblemDetail aiFail = handler.handleAiFailure(new AiAnalysisException("Timeout", new RuntimeException("boom")));
         assertThat(aiFail.getStatus()).isEqualTo(502);

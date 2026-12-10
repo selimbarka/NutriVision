@@ -34,7 +34,7 @@ export type ChatMessage =
   | { id: string; role: 'assistant'; kind: 'recipe'; recipe: RecipeSuggestion; timestamp: string }
   | { id: string; role: 'assistant'; kind: 'error'; text: string };
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 @Component({
   selector: 'app-chat',
@@ -300,7 +300,7 @@ export class ChatComponent {
   private attachFile(file: File): void {
     this.clearPendingFile();
     if (file.size > MAX_FILE_BYTES) {
-      this.pushError('Image trop volumineuse : 5 Mo maximum.');
+      this.pushError('Image trop volumineuse : 20 Mo maximum.');
       return;
     }
     this.pendingFile.set(file);

@@ -141,8 +141,8 @@ describe('ChatComponent', () => {
     const comp = fixture.componentInstance;
     fixture.detectChanges();
 
-    // Oversized file (> 5MB)
-    const huge = new File([new Uint8Array(5 * 1024 * 1024 + 10)], 'huge.jpg', { type: 'image/jpeg' });
+    // Oversized file (> 20MB)
+    const huge = new File([new Uint8Array(20 * 1024 * 1024 + 10)], 'huge.jpg', { type: 'image/jpeg' });
     const dropEv = {
       preventDefault: jasmine.createSpy('preventDefault'),
       dataTransfer: { files: [huge] },
